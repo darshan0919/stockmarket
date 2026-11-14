@@ -17,7 +17,6 @@ Executes sequentially:
 4. **IPO Supply** (`yarn ipo-supply-daily`): IPO lock-in expiries and OFS announcements.
 5. **Policy Events Absorption** (`yarn workspace @stock/jobs-runtime policy-events run`): Zero-LLM daily check of basket return vs CNX500 (P1).
 6. **Signal Ledger Digest** (`yarn signal-ledger-digest`): Emails a consolidated transition digest only if state transitions occurred.
-7. **Data Push** (`yarn data:push`): Idempotent git sync.
 
 ## Execution Plan
 

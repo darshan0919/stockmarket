@@ -8,6 +8,7 @@ const { loadEnv, argValue } = require('./lib/env');
 const { cachePath } = require('./lib/db');
 const apiUsageTracker = require('./lib/apiUsageTracker');
 const { resolveJobName } = require('./lib/scriptJobName');
+const { computeIndexGains, indexGainsTableHtml } = require('./lib/indexGains');
 
 /**
  * Paginate StockscansClient#runScan to completion for this digest's saved
@@ -260,10 +261,14 @@ async function main() {
   const industrySorted = industryAll.slice(0, 5);
   const sectorSorted = sectorAll.slice(0, 5);
 
+  // Index gains: top-100 gainers by 1W return, grouped by industry (see lib/indexGains.js).
+  const indexGains = computeIndexGains(allGainers.map((g) => ({ ...g, returnPct: g.returns1W })));
+
   const htmlBody = `
 <div style="max-width:860px">
   ${tableHtml('Industry vs Count', industrySorted, cache.industryStreaks, cache.industryStreakScores, 'industry')}
   ${tableHtml('Sector vs Count', sectorSorted, cache.sectorStreaks, cache.sectorStreakScores, 'sector')}
+  ${indexGainsTableHtml(indexGains, { title: 'Industry Index Gains (top 100 weekly gainers)', periodLabel: '1W', renderIndustry: (n) => makeLink(n, 'industry') })}
   ${topGainersTableHtml(top50Gainers)}
   <p style="font:11px Arial;color:#999;margin:24px 0 0;border-top:1px solid #eee;padding-top:8px">${scanSourceHtml(payload.scan)}</p>
 </div>`;
@@ -284,6 +289,7 @@ async function main() {
         totalGainers: rows.length,
         topIndustries: industrySorted.slice(0, 5),
         topSectors: sectorSorted.slice(0, 5),
+        indexGains: indexGains.slice(0, 15),
         topGainers: top50Gainers.map((g) => ({
           name: g.name,
           companyId: g.companyId,

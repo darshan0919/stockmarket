@@ -21,6 +21,11 @@
     "data:rebuild-links": "node scripts/rebuildLinks.js",
     "data:auth": "node scripts/googleAuth.js",
     "ca-digest": "node corpActionsDigest.js",
+    "triggers:fetch": "node shareholdingTriggers/cli.js fetch",
+    "triggers:build": "node shareholdingTriggers/cli.js build",
+    "triggers:deploy": "node shareholdingTriggers/cli.js deploy",
+    "triggers:notify": "node shareholdingTriggers/cli.js notify",
+    "triggers:run": "node shareholdingTriggers/cli.js run",
     "deals-digest": "node dealsDigest.js",
     "verify-deals-digest": "node verifyDealsDigest.js",
     "post-market-digests-suite": "node postMarketDigestsSuite.js",
@@ -31,6 +36,8 @@
     "batch-quarterly-result-analysis": "node scripts/batchQuarterlyResultAnalysis.js",
     "daily-gainers-digest": "node dailyGainersDigest.js",
     "weekly-gainers-digest": "node weeklyGainersDigest.js",
+    "us-daily-gainers-digest": "node usGainersDigest.js --period daily",
+    "us-weekly-gainers-digest": "node usGainersDigest.js --period weekly",
     "near-highs-digest": "node nearHighsDigest.js",
     "market-regime-daily": "node marketRegimeDaily.js",
     "technical-setups-daily": "node technicalSetupsDaily.js",
@@ -45,6 +52,7 @@
     "results-history-pack-universe": "node resultsHistoryPackUniverse.js",
     "paper-supply-daily": "node paperSupplyDaily.js",
     "ipo-supply-daily": "node ipoSupplyDaily.js",
+    "ipo-lockin": "node ipoLockin.js",
     "sector-rotation-daily": "node sectorRotationDaily.js",
     "sector-lifecycle-weekly": "node sectorLifecycleWeekly.js",
     "sector-cluster-replay": "node sectorClusterReplay.js",
@@ -107,7 +115,8 @@
     "delivery-volume-report": "node deliveryVolumeTracker.js --mode report",
     "delivery-volume-snapshot-then-report": "node deliveryVolumeTracker.js --mode snapshot-then-report",
     "generate-top3-reports": "node scripts/generateTop3Reports.js",
-    "compose-gainers-content": "node scripts/composeGainersContent.js"
+    "compose-gainers-content": "node scripts/composeGainersContent.js",
+    "save-step4-reports": "node scripts/saveStep4Reports.js"
   },
   "dependencies": {
     "@stock/api": "workspace:*",

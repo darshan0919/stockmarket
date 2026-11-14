@@ -11,7 +11,7 @@
  *   3. db.saveConversation(dto)         ← raw transcript saved BEFORE extraction
  *   4. record artifact metadata (bytes resolved later; skill-persisted skipped)
  *   5. optional fan-out from a precomputed --extract sidecar (notes/reports)
- * Ends with `data.js push` + a files-touched manifest (DATA_RULES §7–8).
+ * Ends with a files-touched manifest (DATA_RULES §7–8). Data push is handled by the dedicated nightly sync job.
  *
  * The LLM-driven fan-out (rich notes/reports/feedback→memory) is produced by the
  * conversation-capture SKILL and passed in via --extract; this script itself is
@@ -28,7 +28,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const db = require('../lib/db');
 const ex = require('../lib/conversationExtractor');
@@ -235,11 +234,6 @@ function ingestCoworkArchive(dir) {
   return items;
 }
 
-function runPush() {
-  const out = execFileSync('node', [path.join(__dirname, 'data.js'), 'push'], { encoding: 'utf8' });
-  return out;
-}
-
 function main(argv) {
   const args = argv.slice(2);
   const flag = (name) => args.includes(name);
@@ -249,7 +243,6 @@ function main(argv) {
   };
 
   const dryRun = flag('--dry-run');
-  const noPush = flag('--no-push') || dryRun;
   const limit = val('--limit') ? parseInt(val('--limit'), 10) : Infinity;
   const extractSidecar = val('--extract')
     ? JSON.parse(fs.readFileSync(val('--extract'), 'utf8'))
@@ -301,10 +294,6 @@ function main(argv) {
   console.log('[capture]', JSON.stringify(stats));
   const touched = db.touchedFiles();
   if (touched.length) console.log('[capture] files touched:\n  ' + touched.join('\n  '));
-  if (!noPush && (stats.saved > 0 || stats.updated > 0)) {
-    console.log('[capture] pushing to Drive…');
-    console.log(runPush());
-  }
   return stats;
 }
 

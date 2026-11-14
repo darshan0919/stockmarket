@@ -152,7 +152,14 @@ async function transcribeAudio(fileObj, title, channel = '') {
       let waitSec = 25;
       if (retryDetails && retryDetails.retryDelay) {
         const parsedSec = parseInt(retryDetails.retryDelay, 10);
-        if (!isNaN(parsedSec)) waitSec = parsedSec + 5;
+        if (!isNaN(parsedSec)) {
+          if (parsedSec > 120) {
+            throw new Error(
+              `Rate limit / quota exhausted (requested retry delay of ${parsedSec}s exceeds 120s limit).`
+            );
+          }
+          waitSec = parsedSec + 5;
+        }
       }
       console.log(
         `Rate limit (429) hit, waiting ${waitSec}s before retry ${attempts}/${maxAttempts}...`
@@ -232,7 +239,14 @@ Output a structured, clear markdown summary.`;
       let waitSec = 25;
       if (retryDetails && retryDetails.retryDelay) {
         const parsedSec = parseInt(retryDetails.retryDelay, 10);
-        if (!isNaN(parsedSec)) waitSec = parsedSec + 5;
+        if (!isNaN(parsedSec)) {
+          if (parsedSec > 120) {
+            throw new Error(
+              `Rate limit / quota exhausted (requested retry delay of ${parsedSec}s exceeds 120s limit).`
+            );
+          }
+          waitSec = parsedSec + 5;
+        }
       }
       console.log(
         `Rate limit (429) hit, waiting ${waitSec}s before retry ${attempts}/${maxAttempts}...`

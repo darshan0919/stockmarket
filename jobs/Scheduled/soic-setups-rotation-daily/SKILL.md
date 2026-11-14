@@ -18,7 +18,6 @@ Executes sequentially:
 5. **Exit Watch** (`yarn exit-watch-daily`): Watchlist exit signals (X1-X7).
 6. **Funnel Gaps** (`yarn funnel-gaps-daily`): QoQ earnings gap lists.
 7. **Signal Ledger Digest** (`yarn signal-ledger-digest`): Emails a consolidated transition digest only if state transitions occurred.
-8. **Data Push** (`yarn data:push`): Idempotent git sync.
 
 ## Execution Plan
 

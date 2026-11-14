@@ -6,7 +6,7 @@ model: flash_lite
 
 ## Context
 
-Weekly top gainers digest. Scans weekly market gainers from Stockscans with multi-week streak scoring, organizes by Industry and Sector breakdown, and emails an HTML summary digest.
+Weekly top gainers digest. Scans weekly market gainers from Stockscans with multi-week streak scoring, organizes by Industry and Sector breakdown, adds an Industry Index Gains table (top 1/3/5/10 gainers per industry among the top 100 weekly gainers, market-cap weighted), and emails an HTML summary digest.
 
 ## Execution Plan
 

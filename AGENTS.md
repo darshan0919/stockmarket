@@ -70,6 +70,7 @@ are easy to violate by accident:
 - `data/` is gitignored — never `git add` anything under it.
 - Zero ad-hoc or scratch folders in repo root or cwd (e.g. `.pcsi_*`, `_scratch_*`, `.tmp_*`). Transient pipeline files belong in `os.tmpdir()` or `data/runs/` and must be deleted upon completion.
 - Strictly abide by existing scripts and the DB related handbook (`packages/jobs-runtime/lib/db.js`, `StorageService`). If anything outside of that is required, the agent/skill MUST ask the user for permission.
+- **Never call generic `data:push` in scheduled jobs or skills.** Generic full-repo `data:push` is prone to errors and prolonged compute time, and is exclusively reserved for the dedicated sync job (`upload-stock-reports-to-google-drive` / `yarn data:sync`). Only jobs generating an artifact that requires an immediate shareable Google Drive link (e.g. an asset PDF link in an email report like `dailyQuarterlyResultAnalysis`) may invoke targeted push (`yarn data:push --files <paths>`), never crawling the whole repository.
 - Every skill run ends with a files-touched manifest and a token-optimization suggestion (see conventions doc §9/§11).
 
 When adding a new external API integration, document its payload/response
@@ -260,7 +261,7 @@ There are core development principles that are **permanent** across all AI codin
 
 1. **Clean Code**: Reusability first, modularity, minimal code, zero session debris. Always check shared utilities (`packages/jobs-runtime/lib/`, `stock-api/src/utils/`) before writing new code.
 2. **Workspace Facade Pattern**: `package.json` is the only invocation surface. Always run scripts via `yarn <script>`, never via raw `node path/to/script.js`.
-3. **Data Layer Chokepoint**: Never write files under `data/` directly; only `packages/jobs-runtime/lib/db.js` persists data. `data/` is gitignored.
+3. **Data Layer Chokepoint**: Never write files under `data/` directly; only `packages/jobs-runtime/lib/db.js` persists data. `data/` is gitignored. Regular jobs and skills must NEVER call generic `data:push` — repository-wide sync is exclusively handled by the dedicated nightly job (`upload-stock-reports-to-google-drive`). Targeted push (`data:push --files <paths>`) is only permitted when an immediate shareable Drive link of an asset is explicitly required (e.g. for an email report).
 4. **Mandatory Quality Sweep**: Always format (`yarn format`), lint (`yarn lint`), and test (`yarn test`) before completing changes.
 5. **API Integrations**: Fully typed with JSDoc (`@param`, `@returns`, `@typedef`), documented in `docs/*-api-schemas.md`, modular by provider, never duplicated. Never call a third-party API directly (`fetch`/`axios`/`https.request` against its domain) from anywhere outside that provider's own client class — always add a method to the existing client and call that instead, so a future path/schema migration is a one-file fix.
 6. **Documentation Coverage**: Discoverable documentation for every script, API, skill, scheduled task, and workflow in the same change.
@@ -304,6 +305,13 @@ There are core development principles that are **permanent** across all AI codin
       1. _Cycle Placement_: Identify where the business sits in its cycle: Early Acceleration $\rightarrow$ Supply Crunch / Peak Margin $\rightarrow$ Capital Influx / Capacity Tsunami $\rightarrow$ Commoditization / Margin Mean-Reversion.
       2. _Peak Margin Traps_: In asset-heavy or technology-leasing sectors experiencing acute near-term supply shortages, peak operating margins must be treated as cyclical/transitory until long-term supply catches up. Never extrapolate peak margins or spot tariff spikes into terminal perpetuity.
       3. _Horizon Stratification_: Explicitly separate **Near-Term / Horizon 1 (1–2 Quarters)** operational momentum from **Medium-to-Long-Term / Horizon 2 & 3 (2–5 Years)** structural economics, taking into account hardware obsolescence, replacement capex, power bottlenecks, and emerging competition.
+
+19. **IPO Float-Unlock Visibility (≤24-month listings)**: Every thesis card, brief and report about a company listed on NSE/BSE within the last 24 months (mainboard or SME) must show the **next IPO lock-in expiry — date, days away, and how much it releases** (shares, % of equity, ₹ value, % of tradable float). Email cards do this automatically via `lib/thesisCardEmail.js`; agent-written reports run `yarn ipo-lockin show <companyId> --mcap <marketCapCr>` and print its first line. Spec: [`skills/_shared/ipo-lockin-watch.md`](skills/_shared/ipo-lockin-watch.md).
+20. **Research Depth & Anti-Trimming Mandate (Zero Degradation in Batch / Scheduled Execution)**:
+    Under no circumstances may any scheduled job, batch runner, or automated pipeline trim, dilute, or degrade the analytical depth, financial statement audit rigor, or research quality of any skill (including `/pead-predictor`, `/quarterly-result-analysis`, `/gainers-signal`, `/volume-rocketing`, `/rerating-catalysts`, etc.) compared to its single-company on-demand counterpart, unless explicitly instructed by the user.
+    - **No Blind "Cheap Tier" Boilerplates**: Batch jobs must never replace dynamic research, accounting health audits, or company-specific drivers with static or hardcoded boilerplate text.
+    - **Mandatory P&L Line Integrity in Batch Results**: Every company processed in a batch or scheduled result run must undergo full financial statement decomposition (e.g. `auditFinancialHealth` checking operating EBITDA, Core PBT, non-operating income ratios, and exceptional distortions). Any non-operating distortion ($\ge 25\%$ of PBT) must be explicitly flagged and reflected in the verdict chips, kpi strips, and thesis evaluation across all batch artifacts.
+    - **Preservation of Analytical Scenarios & Catalysts**: In `/pead-predictor`, `/gainers-signal`, and `/volume-rocketing`, the full Bear/Base/Bull scenario modeling, SureshKBN 5-gate scorecards, delivery accumulation analysis, and J-Curve catalyst evaluation must be executed in full across batch universes without truncation.
 
 ## 13. External skill packs — planning, productivity, and code review
 

@@ -50,6 +50,11 @@ node sync-skills.js --skills-root /path/to/skill-sources --check   # CI: fail if
 
 `scripts/_vendor/` in each skill is **generated** — edit `python/*` and re-sync.
 
+## Corporate Announcements Latency & Speed Benchmark
+
+- `alert-latency-benchmark`: Ingests real corporate announcement alerts received by the user via Gmail (`notifications@stockscans.in`) and Telegram, cross-references with official NSE (`exchdisstime`) and BSE (`DissemDT`) dissemination timestamps and Stockscans DB `createdAt` timestamps, and computes exact ingestion lag, alert dispatch latency, and total real-world alert lag. Generates canonical JSON DTO and formatted Excel (`.xlsx`) workbooks (`--days <n> --limit <count> --telegram <file> --out-json <path> --out-excel <path>`).
+- `announcement-latency-benchmark`: Benchmarks real-time corporate filing broadcast and ingestion speeds across Stockscans, NSE, and BSE. Identifies polling intervals, ingestion lag distributions, and the fastest dissemination source (`--companies <list> --limit <count> --format <table|json|markdown|csv> --out <file>`).
+
 ## Quarterly Result Extraction Scripts
 
 - `fetch-result-documents`: Fetches latest PPT, Result, and Transcripts for a company into an output folder.

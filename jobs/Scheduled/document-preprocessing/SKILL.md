@@ -21,7 +21,6 @@ yarn preprocess:queue next --limit 60 --batch-size 20
 # read each document via `read-pdf-with-meta`, fill its profile schema
 cat extracts.json | yarn preprocess:persist
 yarn preprocess:queue commit     # ONLY if every batch completed cleanly
-yarn data:push
 ```
 
 ## Cadence

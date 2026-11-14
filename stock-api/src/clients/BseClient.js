@@ -302,7 +302,7 @@ class BseClient {
           strPrevDate: fromDate,
           strToDate: toDate,
           strSearch: 'P',
-          strscrip: String(scripCode),
+          strScrip: String(scripCode),
           strType: 'C',
         },
         timeout: BSE_REQUEST_TIMEOUT_MS,
@@ -330,7 +330,7 @@ class BseClient {
 
   /**
    * Market-wide SAST / Takeover announcements from BSE (AnnSubCategoryGetData/w).
-   * Unscoped across all BSE-listed scrips when strscrip is empty.
+   * Unscoped across all BSE-listed scrips when strScrip is empty.
    * Discovered 17-Sep-2026: category 'Insider Trading / SAST' returns all Reg 29/31/10 disclosures.
    * @param {string} fromDate - YYYYMMDD
    * @param {string} toDate   - YYYYMMDD
@@ -348,7 +348,7 @@ class BseClient {
           strPrevDate: fromDate,
           strToDate: toDate,
           strSearch: 'P',
-          strscrip: '',
+          strScrip: '',
           strType: 'C',
         },
         timeout: BSE_REQUEST_TIMEOUT_MS,

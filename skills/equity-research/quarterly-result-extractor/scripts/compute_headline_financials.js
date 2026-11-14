@@ -64,7 +64,7 @@ function getEbitda(snap) {
   if (!snap) return null;
   if (snap.ebitda != null) return snap.ebitda;
   if (snap.revenue != null && snap.employeeCost != null && snap.otherExpenses != null) {
-    const mat = snap.costOfMaterials || 0;
+    const mat = (snap.costOfMaterials || 0) + (snap.purchasesOfStockInTrade || 0);
     const inv = snap.changeInInventories || 0;
     return snap.revenue - (mat + inv + snap.employeeCost + snap.otherExpenses);
   }

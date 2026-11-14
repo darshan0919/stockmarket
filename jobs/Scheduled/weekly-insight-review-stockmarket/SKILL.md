@@ -28,7 +28,7 @@ Steps:
    Map proposals to the six targets: PROMPTS/QUESTIONS (recurring intent/cluster → new skill), SKILLS (framework note → new skill or improvement), CODEBASE/SCRIPTS (bug/friction/data-quality → fix diff), TASKS (recurring manual ask → new/changed scheduled task), MEMORY (repeated correction/preference → memory add/update), RESEARCH (insight clustering → watchlist/thesis action or themed digest). Each must be concrete enough to apply without re-deriving.
 4. Digest at data/\_reviews/<YYYY-MM-DD>.md: counts reviewed, hygiene applied, each proposal (title + one line), top 3 themes. ~one page.
 5. Refresh the live dashboard: update_artifact id "stockmarket-insight-review-dashboard" (create_artifact if absent) with current numbers — insight counts by collection, PENDING proposals (data/\_proposals with status: pending, as a tick-list preview), last review date, heavy companies, top prompt intents. Also mirror the HTML to data/\_reviews/dashboard.html.
-6. Advance ledger: `node packages/jobs-runtime/scripts/reviewInsights.js --commit`. Then `node packages/jobs-runtime/scripts/rebuildLinks.js` and `node packages/jobs-runtime/scripts/data.js push`.
+6. Advance ledger: `node packages/jobs-runtime/scripts/reviewInsights.js --commit`. Then `node packages/jobs-runtime/scripts/rebuildLinks.js`.
 7. Report: delta reviewed, hygiene applied, proposals raised (titles + paths), digest path, dashboard updated. State clearly that proposals await Darshan's tick-to-apply (review-proposals skill) — you applied NO code/skill/task/memory change.
 
 If the delta is empty, do light hygiene only and report "nothing new to review". Research aid, not investment advice.

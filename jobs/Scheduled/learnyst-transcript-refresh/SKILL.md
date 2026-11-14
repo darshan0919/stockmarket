@@ -41,8 +41,7 @@ Call the following exact script:
    failed" / "LEARNYST\_<KEY>\_AUTH_TOKEN is likely expired", stop and clearly
    flag in the report which site's token needs manual refresh (see
    `docs/learnyst-api-schemas.md` — DevTools steps) rather than retrying.
-4. Execute: `yarn data:push` (idempotent, push-only — docs/DATA_RULES.md §5).
-5. End the report with a one-line token/cost-reduction suggestion for next
+4. End the report with a one-line token/cost-reduction suggestion for next
    run, based on what actually happened this run (conventions.md §11) — e.g.
    if `lessonsCachedSkipped` is high relative to `lessonsFetched`, note that
    the cache-first design is already doing its job and there's nothing

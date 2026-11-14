@@ -16,7 +16,7 @@ Indicators: `iip-yoy`, `credit-growth-yoy`, `pmi-manufacturing`, `pmi-services`,
 2. Run `yarn workspace @stock/jobs-runtime cycle-indicators run --dry-run` and read `report` to see which indicators already have the latest published period.
 3. For each indicator missing its newest published period (and for the 3 prior months if the indicator has <4 readings), WebSearch the official release (MoSPI, S&P Global/HSBC PMI, GST Council/PIB, RBI, Grid-India/CEA). Record the exact published number with an https source URL. NEVER estimate or fill from memory; if a number can't be sourced, skip it and say so.
 4. Write `[{indicator, period:'YYYY-MM', value, unit, sourceUrl}]` to a temp JSON; `yarn workspace @stock/jobs-runtime cycle-indicators add --file <json> --dry-run`, fix rejections, then without `--dry-run`.
-5. `yarn workspace @stock/jobs-runtime cycle-indicators run`, then `yarn workspace @stock/jobs-runtime data:push`.
+5. `yarn workspace @stock/jobs-runtime cycle-indicators run`.
 6. Report: readings added (with links), skipped and why, trend table, `filesTouched`. Set any note's `modelUsed` to the exact executing model.
 
 Final step: `python scripts/metrics/track_invocation.py --name cycle-indicators-monthly --type task --model <exact model>`.

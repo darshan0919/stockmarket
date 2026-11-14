@@ -69,6 +69,8 @@ describe('monthlyUpdates recency and date features', () => {
 
   test('extractMonthlyUpdates retains non-cohort days and filters noise keywords', async () => {
     const { extractMonthlyUpdates } = require('../monthlyUpdates/fetchUpdates');
+    const { StorageService } = require('@stock/cloud-utils');
+    const saveSpy = jest.spyOn(StorageService, 'saveJson').mockResolvedValue();
     const mockClient = {
       scanAnnouncements: jest.fn().mockResolvedValue({
         announcements: [
@@ -100,10 +102,11 @@ describe('monthlyUpdates recency and date features', () => {
     };
 
     const res = await extractMonthlyUpdates(mockClient, {
-      quarters: ['202609'],
+      quarters: ['test_202609'],
       months: 1,
       force: true,
     });
+    saveSpy.mockRestore();
 
     // AGM and Investor Presentation should be dropped by noise filter
     expect(res.stats.noiseFiltered).toBe(2);

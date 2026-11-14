@@ -141,9 +141,9 @@ In short:
   writing the same collection (see DATA_RULES §6 for the current slot map).
 - **Files-touched manifest (DATA_RULES §7):** the task's final run summary MUST
   list every file created/modified — from `db.touchedFiles()` /
-  `StorageService.touchedFiles()` in scripts, and the `data:push` `↑ <file>`
-  lines — with record counts for collections. Bake this into every generated
-  task prompt's reporting step.
+  `StorageService.touchedFiles()` in scripts — with record counts for collections.
+  Bake this into every generated task prompt's reporting step. Scheduled jobs must NOT
+  call generic `data:push` (reserved for the dedicated sync job).
 
 ### Step 3 — Create/update the task in the live Cowork scheduler
 
@@ -169,12 +169,9 @@ Call the following exact scripts/APIs in order:
 2. Execute skill: /path/to/stockmarket/skills/skill_name/SKILL.md
    (Fallback: https://raw.githubusercontent.com/darshan0919/stockmarket/main/skills/skill_name/SKILL.md)
 3. [etc...]
-N-1. (if the task persisted anything) Execute: `yarn data:push`
-   (idempotent, push-only — see docs/DATA_RULES.md §5), then include a
-   "Files touched" section in the run summary listing every file created or
-   modified (from the scripts' touchedFiles() output and the push ↑ lines —
-   docs/DATA_RULES.md §7)
 N. (FINAL STEP ALWAYS) Execute script: `python scripts/metrics/track_invocation.py --name [insert task name] --type task --model [the exact model string executing this run, e.g. claude-sonnet-5]`
+
+Do NOT call generic `yarn data:push` (data synchronization is handled by the dedicated nightly sync job). If the task persisted anything, include a "Files touched" section in the run summary listing every file created or modified (from the scripts' touchedFiles() output — docs/DATA_RULES.md §7). Only tasks that generate an asset requiring an immediate Drive share link for an email should invoke targeted push (`--files <paths>`).
 
 Do NOT run any logic, calculations, data fetching, or file modifications directly. Your only job is to orchestrate these existing scripts/skills exactly as specified.
 

@@ -43,7 +43,6 @@ function runStep(cmd, stepName, extraEnv = {}) {
 async function main() {
   loadEnv(argValue('--env-file'));
   const suiteResults = {};
-  const noPush = process.argv.includes('--no-push');
 
   // 1. MTF Flush Daily
   suiteResults.mtfFlushDaily = runStep('yarn mtf-flush-daily', 'MTF Flush Daily', {
@@ -63,11 +62,6 @@ async function main() {
     'MTF Flush Outcomes (Realised Returns)',
     { STOCKMARKET_JOB_NAME: 'mtf-flush-outcomes' }
   );
-
-  // 4. Data Push
-  if (!noPush) {
-    suiteResults.dataPush = runStep('yarn data:push', 'Idempotent Data Push');
-  }
 
   console.log('\n======================================================');
   console.log('✅ MTF Flush Suite Complete:');

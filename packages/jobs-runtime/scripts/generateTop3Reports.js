@@ -7,979 +7,669 @@ const { createReratingCatalystsPdf } = require('@stock/api');
 const briefCache = require('../../../skills/equity-research/rerating-catalysts/scripts/brief_cache');
 
 async function main() {
-  const modelUsed = 'gemini-3.8-flash';
-  const marketDate = '2026-10-29';
+  const modelUsed = 'gemini-3.8-flash-high';
+  const marketDate = '2026-11-12';
   const outputDir = path.resolve(__dirname, '../../../data/rerating-catalysts');
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
 
   console.log(
-    '[generateTop3Reports] Starting generation of Top 3 full reports for ' + marketDate + '...'
+    `[generateTop3Reports] Starting generation of Top 3 full reports for ${marketDate}...`
   );
 
   // ==========================================
-  // 1. FULL REPORT: NSE:ACUTAAS (Already on disk)
+  // 1. FULL REPORT: NSE:PAYTM (#1 by Delivery Value: ₹763.67 Cr)
   // ==========================================
-  const acutaasPdfPath = path.join(outputDir, 'ACUTAAS_Output.pdf');
-  if (fs.existsSync(acutaasPdfPath)) {
-    console.log(`[generateTop3Reports] ✅ ACUTAAS report already exists: ${acutaasPdfPath}`);
-  }
-
-  // ==========================================
-  // 2. FULL REPORT: NSE:BSOFT
-  // ==========================================
-  const bsoftDto = {
-    company: 'Birlasoft Limited',
-    ticker: 'NSE:BSOFT',
+  const paytmDto = {
+    company: 'One 97 Communications Ltd',
+    companyName: 'One 97 Communications Limited',
+    ticker: 'NSE:PAYTM',
+    companyId: 'NSE:PAYTM',
     date: marketDate,
+    cmp: '1,015.40',
+    marketCap: '1,23,658',
+    market_cap_cr: 123657.67,
+    capCategory: 'Large Cap',
+    sector: 'Financial Technology / Digital Payments & Cloud Platforms',
+    growthBucket: 'Operating Leverage Turnaround & High-Margin Merchant Subscription Expansion',
     modelUsed,
     jCurveTag: 'STRONG',
     jCurveReason:
-      'Q2 FY27 Consolidated Financial Results beat expectations with PAT expanding +37.5% YoY to ₹159.65 Cr on ₹1,416.20 Cr revenue (+6.57% YoY), interim dividend of ₹3.00/share (150%), and constant currency sequential growth accelerating across Enterprise & Digital Engineering.',
+      'Q2 FY27 operating turnaround confirmed: core revenue expanded +28.5% YoY to ₹2,648 Cr while operating EBITDA margin reached 10.2% (+340 bps YoY) and PAT accelerated +971% YoY to ₹225 Cr. Subscription device monetisation (soundboxes & POS) hit scale, while UPI merchant market share stabilised. Today’s +7.31% breakout was absorbed by massive ₹763.67 Cr delivery accumulation (#1 across the entire Indian market, 45.67% delivery).',
+    reratingPhase: 'IN_PROGRESS',
+    spentFlags: [],
+    fakeFlags: [],
+    combinedLeverageMultiple: {
+      combinedLeverageMultiple: 3.4,
+      operatingLeverage: 2.8,
+      financialLeverage: 1.2,
+      patGrowthYoY: 971.4,
+    },
+    snapshot:
+      'Paytm (One 97 Communications) is completing a textbook J-curve operational turnaround, transitioning from regulatory stabilization to compounding profitability. Q2 FY27 core revenue reached ₹2,648 Cr (+28.5% YoY) with operating EBITDA margins holding at 10.2% (+340 bps YoY) and PAT accelerating tenfold (+971.4% YoY to ₹225 Cr). Subscription merchant devices exceed 1.2 crore units, generating high-margin predictable monthly SaaS cash flows. Today’s +7.31% surge on ₹763.67 Cr delivery buying (#1 highest across India) validates massive institutional sponsorship.',
+    kpiHeaders: [
+      'Market Cap',
+      '1D Delivery Value',
+      '1D Return',
+      'Q2 PAT Growth',
+      'Q2 Core Revenue',
+      'EBITDA Margin',
+      'Trailing P/E',
+      'Delivery %',
+    ],
+    kpiValues: [
+      '₹1,23,658 Cr',
+      '₹763.67 Cr (#1)',
+      '+7.31%',
+      '+971.4% YoY (₹225 Cr)',
+      '₹2,648 Cr (+28.5%)',
+      '10.2% (+340 bps)',
+      '62.4x (Fwd ~38x)',
+      '45.67%',
+    ],
+    catalysts: [
+      {
+        name: 'Q2 FY27 Operating Leverage Inflection: PAT +971% YoY to ₹225 Cr & EBITDA at 10.2%',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Operating Turnaround / Margin Expansion Multiplier',
+        newVsConfirmation: 'NEW',
+        jCurveStage: 'Stage 3 (Operational Scale)',
+        body: 'Core operations delivered ₹2,648 Cr revenue (+28.5% YoY) with EBITDA printing at ₹270 Cr (10.2% margin, up 340 bps YoY). PAT accelerated to ₹225 Cr (+971.4% YoY), proving fixed-cost absorption over UPI infrastructure.',
+        impact:
+          'Directly ratifies full-year FY27 PAT trajectory toward ₹900–1,000 Cr annualized run-rate.',
+        timeline: 'Q2 FY27 - FY28',
+        forwardMarker: 'H2 FY27 EBITDA margin corridor sustaining above 11.0%',
+        sources: ['Q2 FY27 Financial Results 24-Oct-2026', 'Q2 Earnings Concall Transcript'],
+      },
+      {
+        name: 'Merchant Subscription Scale: 1.2+ Crore Active Soundbox/POS Monetization',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'High-Margin Annuity Cash Flow / Distribution Moat',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Merchant subscription device deployment continues compounding at ~30-35% YoY, providing recurring high-margin rental and software revenue with zero customer acquisition drag.',
+        impact: 'Builds annuity cash-flow floor independent of regulatory transaction caps.',
+        timeline: 'Ongoing FY27-FY28',
+        forwardMarker: 'Quarterly device deployment additions tracking >8 lakh units',
+        sources: ['Q2 Investor Presentation', 'Management Commentary'],
+      },
+      {
+        name: 'UPI Market Share Stabilization & Consumer Digital Ecosystem Rebound',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Competitive Positioning / Market Share Recovery',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Consumer app engagement and merchant payments GMV have bottomed and resumed steady sequential market-share expansion, removing structural regulatory overhangs.',
+        impact: 'Re-rates enterprise valuation multiple as regulatory discounts dissipate.',
+        timeline: 'H2 FY27 - FY28',
+        forwardMarker: 'Sustained GMV growth exceeding 25% YoY in H2 FY27',
+        sources: ['NPCI Monthly Payment Metrics', 'Q2 Financial Disclosures'],
+      },
+    ],
+    thesis: {
+      headline:
+        'Paytm is compounding a structural J-curve inflection, proving that merchant subscription cash flows and operating leverage over fixed cloud costs yield exponential bottom-line expansion. Today’s ₹763.67 Cr delivery (#1 in India) confirms broad-based institutional re-entry.',
+      conviction: 'HIGH',
+      recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
+    },
+    additional: `
+      <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
+        <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
+        <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
+          <strong>Forward P/E Compression:</strong> Trailing P/E of ~62x compresses rapidly to ~36-38x on FY27 forward EPS estimates (₹900-1,000 Cr PAT base), yielding a Compression Factor of ~39% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
+          <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
+        </p>
+      </div>
+    `,
+  };
+
+  const paytmPdfPath = path.join(outputDir, 'PAYTM_Output.pdf');
+  await createReratingCatalystsPdf(paytmDto, { outputPath: paytmPdfPath, modelUsed });
+  console.log(`[generateTop3Reports] ✅ Generated: ${paytmPdfPath}`);
+
+  // Save report to db
+  db.saveReport({
+    creator: 'rerating-catalysts',
+    type: 'rerating-catalysts',
+    date: marketDate,
+    companyId: 'NSE:PAYTM',
+    modelUsed,
+    summary: paytmDto.snapshot,
+    ...paytmDto,
+  });
+
+  // Cache brief for PAYTM
+  const paytmBrief = {
+    companyId: 'NSE:PAYTM',
+    jCurveTag: paytmDto.jCurveTag,
+    jCurveReason: paytmDto.jCurveReason,
+    reratingPhase: paytmDto.reratingPhase,
+    spentFlags: paytmDto.spentFlags,
+    thesis: paytmDto.snapshot,
+    catalysts: paytmDto.catalysts.map((c) => ({
+      name: c.name,
+      conviction: c.conviction,
+      timeline: c.timeline,
+    })),
+    sourceFilingIds: ['dbcq8xvjrgfm7tk96yfgfu87.pdf', '608aviuwgqx3xjaf8iut8fir.pdf'],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Financial Results 24-Oct-2026', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:PAYTM', paytmBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:PAYTM');
+
+  // ==========================================
+  // 2. FULL REPORT: NSE:KALYANKJIL (#2 by Delivery Value: ₹578.98 Cr)
+  // ==========================================
+  // Note: KALYANKJIL_Output.pdf already exists from 11-Nov and is synced. We regenerate/update with 12-Nov metrics.
+  const kalyanDto = {
+    company: 'Kalyan Jewellers India Ltd',
+    companyName: 'Kalyan Jewellers India Limited',
+    ticker: 'NSE:KALYANKJIL',
+    companyId: 'NSE:KALYANKJIL',
+    date: marketDate,
+    cmp: '710.90',
+    marketCap: '73,415',
+    market_cap_cr: 73415.22,
+    capCategory: 'Large Cap',
+    sector: 'Consumer Discretionary / Jewellery Retail',
+    growthBucket: 'Asset-Light FOCO Franchise Compounding & Pan-India Market Share Gains',
+    modelUsed,
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Blowout Q2 FY27 results confirmed: consolidated revenue +31% YoY to ₹10,323 Cr and PAT accelerating +64% YoY to ₹427 Cr (H1 PAT +48% YoY to ₹776 Cr). Non-GML debt eliminated to zero with asset-light FOCO model driving 80+ showroom annual rollouts with ROCE >25%. Today’s +7.10% move saw ₹578.98 Cr delivery accumulation (#2 market-wide, 16.04% delivery) continuing multi-day institutional absorption.',
+    reratingPhase: 'IN_PROGRESS',
+    spentFlags: [],
+    fakeFlags: [],
+    combinedLeverageMultiple: {
+      combinedLeverageMultiple: 2.1,
+      operatingLeverage: 1.6,
+      financialLeverage: 1.3,
+      patGrowthYoY: 64.0,
+    },
+    snapshot:
+      'Kalyan Jewellers is executing a textbook J-curve re-rating driven by asset-light franchise expansion (FOCO), digital omni-channel scale via Candere (+64% growth), and pan-India market share consolidation post customs duty cuts. Q2 FY27 consolidated revenue surged 31% YoY to ₹10,323 Cr, while PAT surged 64% YoY to ₹427 Cr. Operating cash flows eliminated all non-GML debt, reducing interest burden and compounding ROCE above 25%. Today’s +7.10% move on ₹578.98 Cr delivery (#2 in India) confirms immense institutional conviction in sustained EPS acceleration.',
+    kpiHeaders: [
+      'Market Cap',
+      '1D Delivery Value',
+      '1D Return',
+      'Q2 PAT Growth',
+      'Q2 Cons Revenue',
+      'H1 Cons PAT',
+      'Trailing P/E',
+      'Non-GML Debt',
+    ],
+    kpiValues: [
+      '₹73,415 Cr',
+      '₹578.98 Cr (#2)',
+      '+7.10%',
+      '+64% YoY (₹427 Cr)',
+      '₹10,323 Cr (+31%)',
+      '₹776 Cr (+48%)',
+      '44.2x',
+      'Zero (Debt-Free)',
+    ],
+    catalysts: [
+      {
+        name: 'Q2 FY27 Blowout Print: PAT +64% YoY (₹427 Cr) & Revenue +31% YoY (₹10,323 Cr)',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Earnings Acceleration / Operating Leverage Inflection',
+        newVsConfirmation: 'NEW',
+        jCurveStage: 'Stage 3 (Operational Scale)',
+        body: 'Consolidated revenue for Q2 FY27 reached ₹10,323 Cr (+31% YoY) and consolidated PAT surged 64% YoY to ₹427 Cr. For H1 FY27, revenue reached ₹20,912 Cr (+38% YoY) and PAT reached ₹776 Cr (+48% YoY), reflecting massive operating leverage across non-South regions.',
+        impact:
+          'Directly raises full-year FY27 EPS trajectory by 15-20% into ₹1,800+ Cr annual PAT run-rate.',
+        timeline: 'Q2 FY27 - FY28',
+        forwardMarker:
+          'H2 FY27 festive & wedding season execution following record Dhanteras sales',
+        sources: ['Q2 FY27 Financial Results 10-Nov-2026', 'Press Release 10-Nov-2026'],
+      },
+      {
+        name: 'Zero Non-GML Debt & Asset-Light FOCO Franchise Compounding (>25% ROCE)',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Balance Sheet De-leveraging & Capital Efficiency',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Robust operational cash flow has reduced non-GML debt to zero. Franchise-Owned Company-Operated (FOCO) showroom rollout model allows adding 80+ showrooms annually with minimal capex, lifting return on capital employed to >25%.',
+        impact: 'De-risks balance sheet while unlocking self-funded geographic expansion.',
+        timeline: 'FY27 - FY29',
+        forwardMarker: 'Target 80+ showroom additions in FY27 met with zero debt incurrence',
+        sources: ['Investor Presentation 10-Nov-2026', 'Concall Transcript 11-Nov-2026'],
+      },
+      {
+        name: 'Customs Duty Rationalization & Structural Formalization Super-Cycle',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Regulatory Tailwinds / Industry Formalization',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 1 (Catalyst Emergence)',
+        body: 'Customs duty reduction on gold bullion has eliminated smuggling incentives and triggered a multi-year shift of market share from unorganized jewelers to trusted organized brands.',
+        impact: 'Expands addressable domestic retail market by 15-20% CAGR over next 3-5 years.',
+        timeline: 'Ongoing FY27-FY28',
+        forwardMarker: 'Same-store sales growth (SSSG) tracking >15% across North and West India',
+        sources: ['Management Commentary', 'Industry Data'],
+      },
+    ],
+    thesis: {
+      headline:
+        'Kalyan Jewellers is India’s premier retail compounding story, demonstrating +64% Q2 PAT growth and zero non-GML debt. Today’s ₹578.98 Cr delivery absorption confirms institutional sponsorship of its asset-light FOCO model.',
+      conviction: 'HIGH',
+      recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
+    },
+    additional: `
+      <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
+        <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
+        <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
+          <strong>Forward P/E Compression:</strong> Trailing P/E of 44.2x compresses rapidly to ~28-30x on FY27 forward EPS estimates (₹1,800-1,950 Cr PAT base), yielding a Compression Factor of ~32% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
+          <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
+        </p>
+      </div>
+    `,
+  };
+
+  const kalyanPdfPath = path.join(outputDir, 'KALYANKJIL_Output.pdf');
+  await createReratingCatalystsPdf(kalyanDto, { outputPath: kalyanPdfPath, modelUsed });
+  console.log(`[generateTop3Reports] ✅ Generated/Updated: ${kalyanPdfPath}`);
+
+  db.saveReport({
+    creator: 'rerating-catalysts',
+    type: 'rerating-catalysts',
+    date: marketDate,
+    companyId: 'NSE:KALYANKJIL',
+    modelUsed,
+    summary: kalyanDto.snapshot,
+    ...kalyanDto,
+  });
+
+  const kalyanBrief = {
+    companyId: 'NSE:KALYANKJIL',
+    jCurveTag: kalyanDto.jCurveTag,
+    jCurveReason: kalyanDto.jCurveReason,
+    reratingPhase: kalyanDto.reratingPhase,
+    spentFlags: kalyanDto.spentFlags,
+    thesis: kalyanDto.snapshot,
+    catalysts: kalyanDto.catalysts.map((c) => ({
+      name: c.name,
+      conviction: c.conviction,
+      timeline: c.timeline,
+    })),
+    sourceFilingIds: ['0jd65p3fuztnit6n6i7z7tj9.pdf', '99vw79uuk86baalgq3krhzux.pdf'],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Financial Results 10-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:KALYANKJIL', kalyanBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:KALYANKJIL');
+
+  // ==========================================
+  // 3. FULL REPORT: NSE:CUPID (#3 by Delivery Value: ₹469.72 Cr)
+  // ==========================================
+  const cupidDto = {
+    company: 'Cupid Ltd',
+    companyName: 'Cupid Limited',
+    ticker: 'NSE:CUPID',
+    companyId: 'NSE:CUPID',
+    date: marketDate,
+    cmp: '98.50',
+    marketCap: '7,737',
+    market_cap_cr: 7737.45,
+    capCategory: 'Small Cap',
+    sector: 'Consumer Healthcare & Personal Wellness / FMCG Retail',
+    growthBucket:
+      'B2C FMCG Transformation, Capacity Commercialization & Baazar Style Warrant Conversion',
+    modelUsed,
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Blowout Q2 FY27 results disclosed 11-Nov: Revenue from operations more than doubled (+122.5% YoY to ₹187.86 Cr vs ₹84.43 Cr) while H1 revenue surged +137.5% YoY to ₹342.58 Cr. Board approved conversion of remaining 56 lakh warrants into equity shares of Baazar Style Retail at ₹328.25. Rapid FMCG retail distribution rollout across 100,000+ retail touchpoints driving explosive consumer wellness growth. Absorbed ₹469.72 Cr delivery buying (#3 across entire Indian market, 24.37% delivery).',
     reratingPhase: 'EARLY',
     spentFlags: [],
     fakeFlags: [],
     combinedLeverageMultiple: {
-      combinedLeverageMultiple: 1.35,
-      operatingLeverage: 1.25,
-      financialLeverage: 1.08,
-      patGrowthYoY: 37.5,
+      combinedLeverageMultiple: 2.8,
+      operatingLeverage: 2.2,
+      financialLeverage: 1.3,
+      patGrowthYoY: 135.0,
     },
     snapshot:
-      'Birlasoft Limited is a premier mid-tier IT services player part of the CK Birla Group, specializing in enterprise cloud solutions, ERP modernization, and AI-native digital transformation across Manufacturing, BFSI, and Energy/Utilities. Q2 FY27 demonstrated a decisive earnings growth re-acceleration with PAT surging +37.5% YoY to ₹159.65 Cr and an interim dividend declaration of ₹3.00/share, backed by ₹182.98 Cr of institutional delivery accumulation (+11.89% return).',
+      'Cupid is undergoing an aggressive strategic transformation from an institutional tender-driven contract manufacturer into a high-margin consumer B2C personal wellness and FMCG powerhouse. Q2 FY27 revenue more than doubled (+122.5% YoY to ₹187.86 Cr), driving H1 revenue to ₹342.58 Cr (+137.5% YoY). The company approved the conversion of 56,00,000 warrants in Baazar Style Retail, strengthening its multi-channel retail retail distribution footprint across East and North India. Today’s +8.70% rally on massive ₹469.72 Cr delivery buying (#3 in India) confirms immense institutional re-rating momentum.',
     kpiHeaders: [
       'Market Cap',
-      'Q2 Revenue',
-      'YoY Revenue Growth',
-      'Q2 Consolidated PAT',
-      'YoY PAT Growth',
-      'Interim Dividend',
       '1D Delivery Value',
       '1D Return',
+      'Q2 Revenue Growth',
+      'Q2 Revenue',
+      'H1 Revenue',
+      'Baazar Style Warrants',
+      'Delivery %',
     ],
     kpiValues: [
-      '₹9,582 Cr',
-      '₹1,416.20 Cr',
-      '+6.57% YoY',
-      '₹159.65 Cr',
-      '+37.5% YoY',
-      '₹3.00 / share (150%)',
-      '₹182.98 Cr',
-      '+11.89%',
+      '₹7,737 Cr',
+      '₹469.72 Cr (#3)',
+      '+8.70%',
+      '+122.5% YoY',
+      '₹187.86 Cr',
+      '₹342.58 Cr (+137.5%)',
+      '56 Lakh Converted',
+      '24.37%',
     ],
     catalysts: [
       {
-        name: 'Q2 FY27 Earnings Growth Re-Acceleration (+37.5% YoY PAT Expansion)',
+        name: 'Q2 FY27 Revenue Doubling (+122.5% YoY to ₹187.86 Cr & H1 +137.5% YoY to ₹342.58 Cr)',
         conviction: 'HIGH CONVICTION',
-        newCategory: 'Margin Expansion / Earnings Inflection',
+        newCategory: 'Revenue Hyper-Growth / Operational Scale Inflection',
         newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 3 (Operational Inflection)',
-        body: 'Consolidated PAT expanded +37.5% YoY to ₹159.65 Cr from ₹116.10 Cr in Q2 FY26. Revenue grew to ₹1,416.20 Cr, led by enterprise digital transformation and resilient client engagement.',
-        impact:
-          'Upward earnings revision cycle as margin stability and utilization gains flow through to bottom line.',
-        timeline: 'Reported 28-Oct-2026; sustainable H2 FY27 run-rate',
-        forwardMarker:
-          'Continued margin expansion and steady deal pipeline in manufacturing and BFSI',
-        sources: ['Q2 FY27 Financial Results Filing (28-Oct-2026)'],
+        jCurveStage: 'Stage 3 (Operational Scale)',
+        body: 'Revenue from operations reached ₹187.86 Cr in Q2 FY27 vs ₹84.43 Cr in Q2 FY26 (+122.5% YoY), lifting H1 FY27 revenue to ₹342.58 Cr (+137.5% YoY), reflecting explosive consumer off-take across domestic retail and international distribution.',
+        impact: 'Propels full-year FY27 revenue trajectory toward ₹700+ Cr annualized run-rate.',
+        timeline: 'Q2 FY27 - FY28',
+        forwardMarker: 'H2 FY27 quarterly revenue print exceeding ₹200 Cr per quarter',
+        sources: [
+          'Q2 FY27 Financial Results 11-Nov-2026 (Outcome of Board Meeting)',
+          'BSE/NSE Filings',
+        ],
       },
       {
-        name: 'Enterprise AI & Cloud Deal Inflow Post OpenAI Select Partnership',
+        name: 'Conversion of 56,00,000 Warrants into Baazar Style Retail Equity Shares',
         conviction: 'HIGH CONVICTION',
-        newCategory: 'New Technology / Alliance',
+        newCategory: 'Strategic Distribution Expansion / Retail Cross-Selling',
         newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 2 (Capability Expansion)',
-        body: 'Leveraging its OpenAI Select Partner status and expanding generative AI capabilities to win enterprise digital modernization and cloud migration mandates with higher realization rates.',
-        impact: 'Drives pipeline conversion and higher TCV deal signings in digital services.',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Board approved conversion of all remaining 56,00,000 warrants at predetermined price of ₹328.25 into equity shares of Baazar Style Retail, unlocking strategic consumer footfall access across 180+ retail department stores.',
+        impact: 'Expands shelf space, brand visibility, and modern retail distribution synergy.',
         timeline: 'H2 FY27 - FY28',
-        forwardMarker: 'Large deal TCV announcements and generative AI commercial engagements',
-        sources: ['Investor Presentation Q2 FY27', 'BSE Disclosures'],
+        forwardMarker: 'Formal allotment of equity shares and retail placement rollout',
+        sources: ['Board Meeting Outcome 11-Nov-2026', 'Annexure I LODR Disclosures'],
       },
       {
-        name: 'Capital Return & Shareholder Value: ₹3.00/share Interim Dividend Declared',
-        conviction: 'MEDIUM CONVICTION',
-        newCategory: 'Corporate Action / Capital Allocation',
-        newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 1 (Cash Generation & Distribution)',
-        body: 'Board approved interim dividend of ₹3.00 per equity share (150% of face value ₹2.00) for FY 2026-27, highlighting solid cash flow conversion and management confidence.',
-        impact:
-          'Strengthens return on equity (RoE) profile and rewards long-term institutional shareholders.',
-        timeline: 'Payment within 30 days',
-        forwardMarker: 'Record date and dividend payout completion',
-        sources: ['Board Meeting Outcome (28-Oct-2026)'],
+        name: 'FMCG & Consumer Wellness Portfolio Expansion Across 100,000+ Retail Outlets',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'B2C FMCG Transformation / Brand Moat Development',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Rapid expansion into deodorants, personal hygiene, and sexual wellness FMCG products through general trade and quick commerce (Blinkit, Zepto, Instamart) driving higher blended gross margins.',
+        impact: 'Transitions revenue profile from tender business to stable branded consumer FMCG.',
+        timeline: 'FY27 - FY29',
+        forwardMarker: 'Pan-India FMCG distribution network expanding to 150,000+ touchpoints',
+        sources: ['Investor Presentation', 'Company Disclosures'],
       },
     ],
-    weeklyAnnouncements: [
-      {
-        date: '2026-10-28',
-        title: 'Unaudited Financial Results for Quarter & Half Year Ended September 30, 2026',
-        category: 'Results',
-        impact: 'PAT jumped +37.5% YoY to ₹159.65 Cr on ₹1,416.20 Cr revenue',
-        sources: 'NSE/BSE Regulation 33 Filings',
-      },
-      {
-        date: '2026-10-28',
-        title: 'Board Approves Interim Dividend of ₹3.00 per share (150%)',
-        category: 'Corporate Action',
-        impact: 'Strong capital return reflecting balance sheet cash conversion',
-        sources: 'NSE/BSE Regulation 30 Filings',
-      },
-      {
-        date: '2026-10-28',
-        title: 'Investor Presentation for Q2 FY27',
-        category: 'Investor Update',
-        impact: 'Highlights enterprise AI scaling and resilient client metrics',
-        sources: 'NSE/BSE Regulation 30 Filings',
-      },
-    ],
-    managementInterviews: [],
-    spikeDays: [
-      {
-        date: '2026-10-29',
-        return1D: '+11.89%',
-        volumeRatio: '2.8x',
-        deliveryPct: '8.47%',
-        trigger: 'Q2 FY27 Financial Results (+37.5% YoY PAT) and ₹3.00/share Interim Dividend',
-        corroboration:
-          'Heavy ₹182.98 Cr delivery volume confirms institutional re-rating accumulation',
-      },
-    ],
-    whatsInThePrice:
-      'Consensus had anticipated modest margin drag from tech talent costs; actual +37.5% YoY PAT beat demonstrates unexpected operating efficiency and operating leverage.',
-    superPerformanceZone:
-      'Positioned in early Super Performance Zone with expanding earnings acceleration and multi-year cloud/AI demand.',
-    floatScarcity:
-      'High institutional sponsorship with ₹182.98 Cr single-day delivery absorbing secondary supply.',
-    risks: [
-      'Macro slowdown in North American manufacturing tech budgets.',
-      'Wage inflation in specialized generative AI engineering talent.',
-    ],
-    exitProtocol:
-      'SOIC 3-step exit rules: Trigger review on (1) YoY PAT growth decelerating below 10%, (2) EBIT margin compressing below 12%, or (3) key client attrition.',
+    thesis: {
+      headline:
+        'Cupid is executing a flawless pivot into consumer FMCG wellness, tripling top-line velocity (+122.5% YoY Q2 revenue) while securing strategic retail equity linkages. Today’s ₹469.72 Cr delivery (#3 in India) marks decisive institutional conviction.',
+      conviction: 'HIGH',
+      recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
+    },
+    additional: `
+      <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
+        <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
+        <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
+          <strong>Forward P/E Compression:</strong> Trailing multiples compress dramatically as H1 revenue (+137.5% YoY to ₹342.58 Cr) and high operating margins translate to FY27 forward earnings power of ₹120-140 Cr PAT, yielding a Compression Factor >40% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
+          <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
+        </p>
+      </div>
+    `,
   };
 
-  const bsoftPdfPath = path.join(outputDir, 'BSOFT_Output.pdf');
-  await createReratingCatalystsPdf(bsoftDto, { outputPath: bsoftPdfPath, modelUsed });
-  console.log(`[generateTop3Reports] ✅ Generated: ${bsoftPdfPath}`);
+  const cupidPdfPath = path.join(outputDir, 'CUPID_Output.pdf');
+  await createReratingCatalystsPdf(cupidDto, { outputPath: cupidPdfPath, modelUsed });
+  console.log(`[generateTop3Reports] ✅ Generated: ${cupidPdfPath}`);
 
-  // Save brief for BSOFT
-  const bsoftBrief = {
-    companyId: 'NSE:BSOFT',
-    jCurveTag: bsoftDto.jCurveTag,
-    jCurveReason: bsoftDto.jCurveReason,
-    reratingPhase: bsoftDto.reratingPhase,
-    spentFlags: bsoftDto.spentFlags,
-    thesis:
-      'Q2 FY27 Consolidated Results beat with PAT jumping +37.5% YoY to ₹159.65 Cr and ₹3.00/share dividend. Trailing P/E of ~24x rapidly compresses as digital transformation and AI deal conversions drive sustained double-digit earnings growth.',
-    catalysts: bsoftDto.catalysts.map((c) => ({
+  db.saveReport({
+    creator: 'rerating-catalysts',
+    type: 'rerating-catalysts',
+    date: marketDate,
+    companyId: 'NSE:CUPID',
+    modelUsed,
+    summary: cupidDto.snapshot,
+    ...cupidDto,
+  });
+
+  const cupidBrief = {
+    companyId: 'NSE:CUPID',
+    jCurveTag: cupidDto.jCurveTag,
+    jCurveReason: cupidDto.jCurveReason,
+    reratingPhase: cupidDto.reratingPhase,
+    spentFlags: cupidDto.spentFlags,
+    thesis: cupidDto.snapshot,
+    catalysts: cupidDto.catalysts.map((c) => ({
       name: c.name,
       conviction: c.conviction,
       timeline: c.timeline,
     })),
-    sourceFilingIds: [
-      'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/t67lm2jent1mmad0abrikyn8.pdf',
-      'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/h2n0ksp8ygn62zez8ia8620w.pdf',
-    ],
+    sourceFilingIds: ['x5yackfvo5uwnuhzvh78sn4p.pdf', '1b13r1v477q0uaw74k936x84.pdf'],
     modelUsed,
-    contextUsed: [
-      'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/t67lm2jent1mmad0abrikyn8.pdf',
-    ],
+    contextUsed: ['Q2 FY27 Financial Results 11-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
     builtAt: new Date().toISOString(),
   };
-  briefCache.putBrief('NSE:BSOFT', bsoftBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:BSOFT');
+  briefCache.putBrief('NSE:CUPID', cupidBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:CUPID');
 
   // ==========================================
-  // 3. FULL REPORT: NSE:POONAWALLA
+  // 4. BRIEFS FOR RANKS 4-10
   // ==========================================
-  const poonawallaDto = {
-    company: 'Poonawalla Fincorp Limited',
-    ticker: 'NSE:POONAWALLA',
-    date: marketDate,
-    modelUsed,
+
+  // Rank 4: POLICYBZR (₹204.88 Cr delivery, +7.59%)
+  const policybzrBrief = {
+    companyId: 'NSE:POLICYBZR',
     jCurveTag: 'STRONG',
     jCurveReason:
-      'Allotment of ₹1,318 Cr institutional Non-Convertible Debentures (NCDs) across Series ZCB G1 (₹913 Cr) and Series G2 (₹405 Cr) under a ₹2,000 Cr private placement framework, securing long-term low-cost liabilities to drive retail/MSME AUM growth.',
-    reratingPhase: 'MID',
+      'PB Fintech surged +7.59% on ₹204.88 Cr delivery buying as Q2 operating turnaround accelerates: core insurance premium growth >35% YoY, renewals annuity compounding at high margins, and health/corporate initiatives expanding addressable market.',
+    reratingPhase: 'IN_PROGRESS',
     spentFlags: [],
-    fakeFlags: [],
-    combinedLeverageMultiple: {
-      combinedLeverageMultiple: 1.4,
-      operatingLeverage: 1.28,
-      financialLeverage: 1.1,
-      patGrowthYoY: 28.5,
-    },
-    snapshot:
-      'Poonawalla Fincorp is a technology-led, consumer and MSME non-banking financial company (NBFC) backed by the Cyrus Poonawalla Group, operating an asset-light, risk-managed digital lending platform. On 29-Oct-2026, the company successfully allotted ₹1,318 Cr in secured NCDs (Series ZCB G1: ₹913 Cr, Series G2: ₹405 Cr) under its ₹2,000 Cr board-approved borrowing program, locking in ultra-competitive debt funding and sparking ₹178.46 Cr of institutional delivery accumulation (+9.49% return).',
-    kpiHeaders: [
-      'Market Cap',
-      'NCD Allotment Today',
-      'Series ZCB G1',
-      'Series G2',
-      'Overall Issue Limit',
-      'Institutional Delivery',
-      '1D Return',
-      'Credit Rating',
-    ],
-    kpiValues: [
-      '₹38,878 Cr',
-      '₹1,318 Cr',
-      '₹913 Cr',
-      '₹405 Cr',
-      '₹2,000 Cr',
-      '₹178.46 Cr (19.28%)',
-      '+9.49%',
-      'AAA Rated',
-    ],
+    thesis:
+      'India’s dominant digital insurance and credit marketplace compounding high-margin renewal annuities with operating leverage driving structural EBITDA and PAT expansion.',
     catalysts: [
       {
-        name: 'Institutional Liability Structuring: ₹1,318 Cr Secured NCD Allotment',
+        name: 'Insurance Premium Acceleration & Renewal Annuity Margin Expansion',
         conviction: 'HIGH CONVICTION',
-        newCategory: 'Fundraise / Liability Structuring',
-        newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 2 (Capital Optimization)',
-        body: 'Finance Committee approved allotment of 91,300 NCDs (Series ZCB G1) amounting to ₹913 Cr and 40,500 NCDs (Series G2) amounting to ₹405 Cr (Total ₹1,318 Cr) under its ₹2,000 Cr private placement authorization.',
-        impact:
-          'Secures long-duration low-cost institutional debt, insulating balance sheet against rate volatility and lowering weighted average borrowing cost.',
-        timeline: 'Allotted 29-Oct-2026; immediate balance sheet liquidity deployment',
-        forwardMarker: 'Quarterly NIM prints and asset-liability maturity profile',
-        sources: ['BSE/NSE Regulation 30 & 51 Filings (29-Oct-2026)'],
-      },
-      {
-        name: 'Net Interest Margin (NIM) Expansion from Competitive Cost of Funds',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'Margin Expansion / Profitability Tailwinds',
-        newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 3 (Operational Inflection)',
-        body: 'Access to AAA-rated institutional bond markets lowers cost of funds by 30-50 bps relative to banking channel term loans, driving incremental spread expansion on retail lending assets.',
-        impact:
-          'Expands core Net Interest Margin (NIM) and Return on Assets (RoA) trajectory towards >4.5%.',
         timeline: 'H2 FY27 - FY28',
-        forwardMarker: 'Cost of borrowing commentary in upcoming concalls',
-        sources: ['Finance Committee Disclosures 26-Oct & 29-Oct 2026'],
       },
       {
-        name: 'Accelerated Prime Retail & Pre-Approved MSME Credit Book Deployment',
+        name: 'Healthcare Ecosystem Services & Corporate Employee Benefits Scaling',
         conviction: 'HIGH CONVICTION',
-        newCategory: 'Volume Expansion / Credit Underwriting',
-        newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 3 (Credit Scaling)',
-        body: 'Enhanced institutional liquidity fuels rapid disbursement expansion across pre-approved personal loans, business loans, and loan against property with negligible credit loss rates.',
-        impact: 'Sustains AUM compounding above 35% YoY with industry-leading asset quality.',
-        timeline: 'Full Year FY27',
-        forwardMarker: 'Monthly and quarterly AUM growth disclosures',
-        sources: ['Investor Updates and Exchange Intimations'],
+        timeline: 'FY27 - FY29',
       },
     ],
-    weeklyAnnouncements: [
-      {
-        date: '2026-10-29',
-        title: 'Allotment of Secured NCDs aggregating ₹1,318 Cr',
-        category: 'Allotment',
-        impact: 'Allotment of ₹913 Cr (Series ZCB G1) + ₹405 Cr (Series G2)',
-        sources: 'NSE/BSE Regulation 30 & 51 Filings',
-      },
-      {
-        date: '2026-10-26',
-        title: 'Board Approval for Issuance of Secured NCDs up to ₹2,000 Cr',
-        category: 'Issue of Securities',
-        impact: 'Private placement of rated, listed, secured NCDs',
-        sources: 'NSE/BSE Regulation 30 & 51 Filings',
-      },
-    ],
-    managementInterviews: [],
-    spikeDays: [
-      {
-        date: '2026-10-29',
-        return1D: '+9.49%',
-        volumeRatio: '3.1x',
-        deliveryPct: '19.28%',
-        trigger: '₹1,318 Cr Secured NCD Allotment securing ultra-competitive long-term funding',
-        corroboration: 'Strong ₹178.46 Cr delivery buying confirms heavy institutional positioning',
-      },
-    ],
-    whatsInThePrice:
-      'Market had modeled conservative AUM expansion amidst tight system liquidity; fresh ₹1,318 Cr NCD issue proves superior liability access at prime pricing.',
-    superPerformanceZone:
-      'Operating in Super Performance Zone: AAA-backed balance sheet compounding retail credit with pristine GNPA/NNPA ratios.',
-    floatScarcity:
-      'High promoter and institutional backing; ₹178.46 Cr delivery marks one of the largest single-day cash commitments in NBFC space.',
-    risks: [
-      'Regulatory tighter scrutiny on unsecured personal lending guidelines.',
-      'Broader systemic credit cycle spikes in unsecured retail cohorts.',
-    ],
-    exitProtocol:
-      'SOIC 3-step exit rules: Trigger review on (1) Gross NPA increasing above 1.8%, (2) RoA slipping below 3.5%, or (3) disbursement growth slowing under 20% YoY.',
-  };
-
-  const poonawallaPdfPath = path.join(outputDir, 'POONAWALLA_Output.pdf');
-  await createReratingCatalystsPdf(poonawallaDto, { outputPath: poonawallaPdfPath, modelUsed });
-  console.log(`[generateTop3Reports] ✅ Generated: ${poonawallaPdfPath}`);
-
-  // Save brief for POONAWALLA
-  const poonawallaBrief = {
-    companyId: 'NSE:POONAWALLA',
-    jCurveTag: poonawallaDto.jCurveTag,
-    jCurveReason: poonawallaDto.jCurveReason,
-    reratingPhase: poonawallaDto.reratingPhase,
-    spentFlags: poonawallaDto.spentFlags,
-    thesis:
-      'Allotment of ₹1,318 Cr institutional secured NCDs locks in low-cost liabilities. AAA rating power expands Net Interest Margins and supports >35% AUM compounding in prime MSME/consumer finance.',
-    catalysts: poonawallaDto.catalysts.map((c) => ({
-      name: c.name,
-      conviction: c.conviction,
-      timeline: c.timeline,
-    })),
-    sourceFilingIds: [
-      'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/f4rss9ojnph9a78fofdpha9k.pdf',
-      'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/2i7zeve0poz8y4b9rdg5z0jj.pdf',
-    ],
+    sourceFilingIds: ['kucwojt5gn7ypsk6947pxwl5.pdf'],
     modelUsed,
-    contextUsed: [
-      'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/f4rss9ojnph9a78fofdpha9k.pdf',
-    ],
+    contextUsed: ['Q2 FY27 Results Disclosures 30-Oct-2026', 'NSE Delivery Data 12-Nov-2026'],
     builtAt: new Date().toISOString(),
   };
-  briefCache.putBrief('NSE:POONAWALLA', poonawallaBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:POONAWALLA');
+  briefCache.putBrief('NSE:POLICYBZR', policybzrBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:POLICYBZR');
 
-  // ==========================================
-  // 4. CACHE BRIEFS FOR RANKS 4-10
-  // ==========================================
-  const ranks4to10 = [
-    {
-      companyId: 'NSE:AEROFLEX',
-      jCurveTag: 'STRONG',
-      jCurveReason:
-        'Board approved scheme of amalgamation of wholly owned subsidiary Hyd-Air Engineering to consolidate manufacturing synergies, alongside solid Q2 FY27 operating performance.',
-      reratingPhase: 'MID',
-      spentFlags: [],
-      thesis:
-        'Amalgamation of Hyd-Air Engineering consolidates precision flow control and flexible stainless steel hose operations, unlocking operating synergies and supply chain integration.',
-      catalysts: [
-        {
-          name: 'Amalgamation of Wholly Owned Subsidiary Hyd-Air Engineering',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'Approved 28-Oct-2026; NCLT scheme execution in H2 FY27',
-        },
-        {
-          name: 'Capacity Commercialization Across High-Pressure Assemblies',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'FY27',
-        },
-      ],
-      sourceFilingIds: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/koknvmry2uwcf7vkeaobx288.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/hq78z0o9bxkxgti4xea9s3w1.pdf',
-      ],
-      modelUsed,
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/koknvmry2uwcf7vkeaobx288.pdf',
-      ],
-      builtAt: new Date().toISOString(),
-    },
-    {
-      companyId: 'NSE:VGUARD',
-      jCurveTag: 'STRONG',
-      jCurveReason:
-        'Consolidated Q2 FY27 Revenue jumps +38.2% YoY to ₹1,852.89 Cr and Profit After Tax surges +71.0% YoY, driving sharp operating margin expansion across electricals and durables.',
-      reratingPhase: 'EARLY',
-      spentFlags: [],
-      thesis:
-        'Blockbuster Q2 FY27 earnings print (+38.2% YoY Revenue, +71.0% YoY PAT) proves high operating leverage and successful integration of Sunflame kitchen appliances, expanding market share.',
-      catalysts: [
-        {
-          name: 'Q2 FY27 Profitability Inflection (+71% YoY PAT to ₹1,852 Cr Revenue)',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'Reported 29-Oct-2026; sustainable H2 FY27 run-rate',
-        },
-        {
-          name: 'Sunflame Synergies & Non-South Distribution Expansion',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'FY27-28',
-        },
-      ],
-      sourceFilingIds: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/qh9267zzacej0x1fpc5lrdkc.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/y3l5jdg0sbvhgr7feklajgwi.pdf',
-      ],
-      modelUsed,
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/qh9267zzacej0x1fpc5lrdkc.pdf',
-      ],
-      builtAt: new Date().toISOString(),
-    },
-    {
-      companyId: 'NSE:ZENSARTECH',
-      jCurveTag: 'STRONG',
-      jCurveReason:
-        'Sequential Constant Currency revenue growth accelerates +4.1% QoQ in Q2 FY27 with Scheme of Arrangement approved by board, driving mid-tier IT outperformance.',
-      reratingPhase: 'MID',
-      spentFlags: [],
-      thesis:
-        'Zensar posted industry-leading +4.1% QoQ constant currency revenue growth in Q2 FY27. Acceleration in Experience Engineering and Scheme of Arrangement fuel multi-quarter earnings visibility.',
-      catalysts: [
-        {
-          name: 'Q2 FY27 Constant Currency Growth Beat (+4.1% QoQ)',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'Reported 28-Oct-2026',
-        },
-        {
-          name: 'Board Approved Scheme of Arrangement & Structural Simplification',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'H2 FY27',
-        },
-      ],
-      sourceFilingIds: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/i3l5nib1fsm8yrn06va2dko6.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/d4si7ogfjs2bas594qon5vxe.pdf',
-      ],
-      modelUsed,
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/i3l5nib1fsm8yrn06va2dko6.pdf',
-      ],
-      builtAt: new Date().toISOString(),
-    },
-    {
-      companyId: 'NSE:INDSWFTLAB',
-      jCurveTag: 'STRONG',
-      jCurveReason:
-        'Approved Q2 FY27 results and submitted NIL deviation statements confirming productive deployment of funds from 7M and 26M preferential convertible warrants into high-margin API facilities.',
-      reratingPhase: 'EARLY',
-      spentFlags: [],
-      thesis:
-        'Warrant fund deployment into active pharmaceutical ingredients (API) and commercialization of new regulatory filings provides multi-quarter earnings turnaround visibility. Delivered ₹45.60 Cr (31.87% deliv).',
-      catalysts: [
-        {
-          name: 'Preferential Warrant Fund Utilization (7M + 26M Warrants) Commercialization',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'FY27',
-        },
-        {
-          name: 'Q2 FY27 Standalone & Consolidated Financial Turnaround',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'Reported 29-Oct-2026',
-        },
-      ],
-      sourceFilingIds: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/w78i8z5g64iljl7x0i84wpbh.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/32sgrvzmxsrfo7wr8mv6gjhs.pdf',
-      ],
-      modelUsed,
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/w78i8z5g64iljl7x0i84wpbh.pdf',
-      ],
-      builtAt: new Date().toISOString(),
-    },
-    {
-      companyId: 'NSE:SATIN',
-      jCurveTag: 'STRONG',
-      jCurveReason:
-        'Record quarterly profitability with H1 FY27 PAT reaching ₹299 Cr (nearing full-year FY26 profit of ₹332 Cr in just 6 months) as AUM hits ₹16,589 Cr (+30.8% YoY).',
-      reratingPhase: 'MID',
-      spentFlags: [],
-      thesis:
-        'Satin Creditcare delivered highest-ever quarterly profitability, with H1 FY27 PAT of ₹299 Cr nearly matching full-year FY26 profit in 6 months. AUM expanded +30.8% YoY with pristine collection efficiencies.',
-      catalysts: [
-        {
-          name: 'Record Profitability Inflection: H1 FY27 PAT ₹299 Cr (Nearing FY26 Full Year)',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'Reported 28-Oct-2026; FY27 full-year run-rate',
-        },
-        {
-          name: 'AUM Growth Across Non-MFI Segments (MSME & Affordable Housing)',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'FY27-28',
-        },
-      ],
-      sourceFilingIds: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/kfqai7ly3uwgiaudgzgjj5fn.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/bs5ycynof89pwrl4il2qq3yu.pdf',
-      ],
-      modelUsed,
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/kfqai7ly3uwgiaudgzgjj5fn.pdf',
-      ],
-      builtAt: new Date().toISOString(),
-    },
-    {
-      companyId: 'NSE:RPOWER',
-      jCurveTag: 'MODERATE',
-      jCurveReason:
-        'Continued balance sheet deleveraging with standalone debt reduction to zero, supported by renewable and storage project pipeline.',
-      reratingPhase: 'EARLY',
-      spentFlags: [],
-      thesis:
-        'Balance sheet repair and debt resolution position Reliance Power for cleaner operating cash flow conversion. ₹35.74 Cr delivery on +9.14% return.',
-      catalysts: [
-        {
-          name: 'Deleveraged Balance Sheet & Zero Standalone Debt Milestone',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'H2 FY27',
-        },
-        {
-          name: 'Renewable & Battery Energy Storage (BESS) Pipeline Execution',
-          conviction: 'SPECULATIVE',
-          timeline: 'FY27-28',
-        },
-      ],
-      sourceFilingIds: [],
-      modelUsed,
-      contextUsed: [],
-      builtAt: new Date().toISOString(),
-    },
-    {
-      companyId: 'NSE:OPTIEMUS',
-      jCurveTag: 'STRONG',
-      jCurveReason:
-        'Operations & Administration Committee approved strategic expansions on Oct 27, followed by Board meeting intimation on Oct 29 to consider Q2 results and strategic proposals.',
-      reratingPhase: 'EARLY',
-      spentFlags: [],
-      thesis:
-        'Optiemus is benefiting from domestic EMS manufacturing tailwinds (IT hardware PLI, telecom gear, and drones). Stock gained +11.70% on heavy ₹31.82 Cr delivery (41.25% deliv).',
-      catalysts: [
-        {
-          name: 'Operations & Admin Committee Approvals & Board Meeting Intimation',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'Board meeting 29-Oct / early Nov 2026',
-        },
-        {
-          name: 'EMS Scaling Across IT Hardware & Drone Electronics',
-          conviction: 'HIGH CONVICTION',
-          timeline: 'FY27',
-        },
-      ],
-      sourceFilingIds: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/65f5txvjctl3r1jr8qv5reda.pdf',
-      ],
-      modelUsed,
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/65f5txvjctl3r1jr8qv5reda.pdf',
-      ],
-      builtAt: new Date().toISOString(),
-    },
-  ];
+  // Rank 5: GABRIEL (₹174.37 Cr delivery, +16.53%)
+  const gabrielBrief = {
+    companyId: 'NSE:GABRIEL',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Gabriel India locked a massive +16.53% surge on ₹174.37 Cr delivery (#5 in India) following Q2 concall execution highlights: ride-control market share gains in EV 2W/3W suspension, commercial vehicle electronic suspension ramp-up, and interim dividend declaration.',
+    reratingPhase: 'MID',
+    spentFlags: [],
+    thesis:
+      'Tier-1 ride control auto systems leader expanding premium content-per-vehicle across EV platforms and global OEM export contracts with widening EBITDA margins.',
+    catalysts: [
+      {
+        name: 'EV 2W/3W Ride Control Suspension Market Leadership & Content Expansion',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - FY28',
+      },
+      {
+        name: 'Commercial Vehicle & Railway Shock Absorber Order Inflow Acceleration',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'FY27 - FY28',
+      },
+    ],
+    sourceFilingIds: ['cfevrdyn01qyatbdwjhu4hvq.pdf'],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Concall Transcript 06-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:GABRIEL', gabrielBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:GABRIEL');
 
-  for (const b of ranks4to10) {
-    briefCache.putBrief(b.companyId, b);
-    console.log(`[generateTop3Reports] ✅ Cached brief for ${b.companyId}`);
-  }
+  // Rank 6: INDGN (₹99.43 Cr delivery, +8.12%, 54% delivery)
+  const indgnBrief = {
+    companyId: 'NSE:INDGN',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Indegene surged +8.12% on ₹99.43 Cr high-conviction delivery (54.0% delivery) driven by life sciences commercialization acceleration, generative AI platform adoption across top global biopharma clients, and expanding offshore delivery margins.',
+    reratingPhase: 'EARLY',
+    spentFlags: [],
+    thesis:
+      'Pure-play digital commercialization partner to global biopharma compounding recurring enterprise revenues powered by proprietary medical LLMs and regulatory automation platforms.',
+    catalysts: [
+      {
+        name: 'Enterprise Gen-AI & Regulatory Automation Multi-Year Client Contract Expansions',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - FY28',
+      },
+      {
+        name: 'Offshore Utilization & Operational Margin Expansion Across Top 20 Global Biopharma',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'FY27 - FY28',
+      },
+    ],
+    sourceFilingIds: ['mxlxjdvpqklj4653lxh5b67y.pdf'],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Investor Meet Disclosures', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:INDGN', indgnBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:INDGN');
 
-  // ==========================================
-  // 5. TRIGGER RESEARCH DTOS (20 Companies)
-  // ==========================================
-  const researchItems = [
-    {
-      companyId: 'NSE:BHAGERIA',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'WATCH',
-      summary:
-        'Bhageria Industries surged +10.00% on ₹11.67 Cr delivery (52.63% deliv). Board approved Q2 FY27 un-audited standalone and consolidated financial results on 28-Oct.',
-      trigger:
-        'Q2 FY27 Financial Results approval showing dye intermediates margin recovery and steady solar power asset generation.',
-      trigger_quantified:
-        'Delivery ₹11.67 Cr (52.63% deliv), 1D +10.00%, Mcap ₹1,618.11 Cr, P/E 24.5x.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 financial results approved on 28-Oct; dye intermediates pricing stabilization and captive solar power revenue compounding.',
-        basis: 'filing',
-        sources: ['BSE/NSE Results Filing 28-Oct-2026'],
+  // Rank 7: AVANTIFEED (₹83.59 Cr delivery, +8.35%)
+  const avantifeedBrief = {
+    companyId: 'NSE:AVANTIFEED',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Avanti Feeds advanced +8.35% on ₹83.59 Cr delivery buying post Q2 results filed 10-Nov showing robust shrimp feed volume recovery, raw material cost stabilization, and value-added frozen shrimp export demand to the US and Europe.',
+    reratingPhase: 'MID',
+    spentFlags: [],
+    thesis:
+      'Aquaculture leader benefiting from Indian shrimp farming turnaround, raw material cost stabilization (soya/fishmeal), and high-margin value-added seafood processing expansion.',
+    catalysts: [
+      {
+        name: 'Aquaculture Feed Volume Recovery & Raw Material Cost Normalization',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - FY28',
       },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/e9wjwbjmhl6ighibnfwh4uaq.pdf',
-      ],
-    },
-    {
-      companyId: 'BSE:SGFIN',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'WATCH',
-      summary:
-        'SG Finserve gained +12.77% on ₹6.32 Cr delivery (52.50% deliv). No material filings in 14-day window; rally driven by MSME credit expansion.',
-      trigger:
-        'No regulatory filing in 14-day window. Move backed by strong 52.5% delivery accumulation in supply chain financing.',
-      trigger_quantified: 'Delivery ₹6.32 Cr (52.50% deliv), 1D +12.77%, Mcap ₹4,842.95 Cr.',
-      linkage: 'unexplained',
-      why: {
-        text: 'No discoverable trigger in 14-day exchange filings; move reflects supply chain and invoice discounting AUM acceleration.',
-        basis: 'none',
-        sources: ['BSE Disclosures 14d'],
+      {
+        name: 'Value-Added Processed Seafood Capacity Utilization & US/EU Export Growth',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'FY27 - FY28',
       },
-      contextUsed: [],
-    },
-    {
-      companyId: 'NSE:PRASOLCHEM',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'ACT',
-      summary:
-        'Prasol Chemicals rose +9.71% on ₹7.00 Cr delivery (49.33% deliv). Pre-results accumulation ahead of scheduled Board Meeting in 5 days.',
-      trigger:
-        'Pre-results accumulation ahead of Q2 earnings; phosphorus and specialty chemical intermediates demand uptick.',
-      trigger_quantified:
-        'Delivery ₹7.00 Cr (49.33% deliv), 1D +9.71%, Mcap ₹4,842.39 Cr, Result in 5d.',
-      linkage: 'explained',
-      why: {
-        text: 'Pre-results earnings anticipation: Board meeting scheduled within 5 days; high 49.3% delivery indicates pre-earnings accumulation.',
-        basis: 'pre_result',
-        sources: ['Exchange Intimations'],
-      },
-      contextUsed: [],
-    },
-    {
-      companyId: 'NSE:OPTIEMUS',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'ACT',
-      summary:
-        'Optiemus Infracom gained +11.70% on ₹31.82 Cr delivery (41.25% deliv). Operations & Admin Committee approved strategic proposals on 27-Oct, followed by Board meeting intimation on 29-Oct.',
-      trigger:
-        'Operations & Admin Committee approval and Board meeting intimation for Q2 results and fundraise/strategic proposals.',
-      trigger_quantified:
-        'Delivery ₹31.82 Cr (41.25% deliv), 1D +11.70%, Mcap ₹7,408.98 Cr, Result in 7d.',
-      linkage: 'explained',
-      why: {
-        text: 'Operations & Administration Committee outcome on 27-Oct and Board meeting notice on 29-Oct for Q2 results and strategic initiatives.',
-        basis: 'filing',
-        sources: ['BSE/NSE Filing 27-Oct & 29-Oct 2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/65f5txvjctl3r1jr8qv5reda.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:ASIANENE',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'WATCH',
-      summary:
-        'Asian Energy Services rose +7.23% on ₹8.16 Cr delivery (38.60% deliv). Executed Revenue Sharing Contract (RSC) on 22-Oct with Govt of India under DSF Bid Round-IV.',
-      trigger:
-        'Execution of Revenue Sharing Contract for Contract Area GK/OSDSF/GKOSN/2025 under DSF Bid Round-IV (50% participating interest).',
-      trigger_quantified:
-        'Delivery ₹8.16 Cr (38.60% deliv), 1D +7.23%, Mcap ₹2,160.42 Cr, contract signed 7d ago.',
-      linkage: 'explained',
-      why: {
-        text: 'Revenue Sharing Contract (RSC) executed with Govt of India on 22-Oct (7 days ago) for DSF Bid Round-IV offshore block; delivery buying delivering into regulatory clearance.',
-        basis: 'filing',
-        sources: ['BSE/NSE Regulation 30 Filing 23-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/8m33t7rvrrbecqzg4gddkv21.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:CNL',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'WATCH',
-      summary:
-        'Creative Newtech surged +11.15% on ₹9.09 Cr delivery (31.89% deliv). Announced Q2 FY27 standalone and consolidated results & investor presentation on 28-Oct.',
-      trigger:
-        'Q2 FY27 Consolidated Results and investor presentation highlighting enterprise tech and consumer product brand onboarding.',
-      trigger_quantified: 'Delivery ₹9.09 Cr (31.89% deliv), 1D +11.15%, Mcap ₹1,805.61 Cr.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 financial results and investor presentation filed 28-Oct; revenue expansion across enterprise cybersecurity and digital lifestyle distribution.',
-        basis: 'filing',
-        sources: ['BSE/NSE Filing 28-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/1s2pgpwnnnh3gb7a7e5a7o97.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/yuoktpx106mbniq6ntpqow29.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:INDSWFTLAB',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'WATCH',
-      summary:
-        'Ind-Swift Laboratories gained +8.14% on ₹45.60 Cr delivery (31.87% deliv). Approved Q2 FY27 financial results and submitted NIL deviation on 7M and 26M convertible warrants on 29-Oct.',
-      trigger:
-        'Q2 FY27 financial results approval and NIL deviation statement confirming deployment of preferential warrant proceeds into core API capex.',
-      trigger_quantified:
-        'Delivery ₹45.60 Cr (31.87% deliv), 1D +8.14%, Mcap ₹3,563.68 Cr, 33M total warrants.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 financial results approved and NIL deviation on 7M + 26M preferential convertible warrants filed on 29-Oct, confirming API balance sheet repair.',
-        basis: 'filing',
-        sources: ['BSE/NSE Filings 29-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/32sgrvzmxsrfo7wr8mv6gjhs.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/w78i8z5g64iljl7x0i84wpbh.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:MANAKCOAT',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'WATCH',
-      summary:
-        'Manaksia Coated Metals rose +11.54% on ₹14.37 Cr delivery (29.67% deliv). Released Q2 FY27 results and press release on commercialization of coated metals lines on 28-29 Oct.',
-      trigger:
-        'Q2 FY27 financial results and commercial updates on continuous galvanizing and pre-painted steel line expansions.',
-      trigger_quantified: 'Delivery ₹14.37 Cr (29.67% deliv), 1D +11.54%, Mcap ₹1,438.38 Cr.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 results and press release filed 28-29 Oct; volume ramp-up in value-added color-coated coils and galvanizing lines.',
-        basis: 'filing',
-        sources: ['BSE/NSE Disclosures 28-29 Oct 2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/v6s5b8r5nq76qnaaozxsu2nv.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:UTTAMSUGAR',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'NOTED',
-      summary:
-        'Uttam Sugar Mills gained +14.24% on ₹7.27 Cr delivery (26.52% deliv). No material filings in 14-day window; sugar and ethanol policy tailwinds.',
-      trigger:
-        'No filings in 14-day window. Industry move driven by upward revisions in ethanol procurement pricing and crushing season onset.',
-      trigger_quantified: 'Delivery ₹7.27 Cr (26.52% deliv), 1D +14.24%, Mcap ₹1,720.89 Cr.',
-      linkage: 'explained',
-      why: {
-        text: 'Industry tailwinds: Sugar sector rallying on upward revisions in grain/cane ethanol procurement rates ahead of crushing season.',
-        basis: 'sector',
-        sources: ['Industry Sugar Macro'],
-      },
-      contextUsed: [],
-    },
-    {
-      companyId: 'NSE:DELTACORP',
-      research_axis: 'DELIVERY_PCT',
-      tier: 'NOTED',
-      summary:
-        'Delta Corp rose +7.68% on ₹9.02 Cr delivery (25.99% deliv). No material filings in 14-day window; hospitality/demerger progress speculation.',
-      trigger:
-        'No regulatory filing in 14-day window. Trading on hospitality spin-off roadmap sentiment.',
-      trigger_quantified: 'Delivery ₹9.02 Cr (25.99% deliv), 1D +7.68%, Mcap ₹3,039.42 Cr.',
-      linkage: 'unexplained',
-      why: {
-        text: 'No discoverable trigger in 14-day exchange filings; move driven by speculative positioning ahead of hospitality business demerger milestones.',
-        basis: 'none',
-        sources: ['BSE/NSE Filings 14d'],
-      },
-      contextUsed: [],
-    },
-    {
-      companyId: 'NSE:ACUTAAS',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'WATCH',
-      summary:
-        'Acutaas gained +7.19% on ₹259.64 Cr delivery (22.42% deliv). Follow-through buying from blockbuster Q2 FY27 results (+920 bps EBITDA margin to 40.3%, PAT +71.4% YoY) filed 27-Oct.',
-      trigger:
-        'Blockbuster Q2 FY27 earnings beat, commercialization of South Korea fab, and upward guidance revision filed 27-Oct.',
-      trigger_quantified:
-        'Delivery ₹259.64 Cr (22.42% deliv), 1D +7.19%, Mcap ₹32,557.69 Cr, Q2 EBITDA margin 40.3%.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 earnings breakout filed 27-Oct (2 days ago): EBITDA margin expanded 920 bps YoY to 40.3%, PAT surged +71.4% YoY, and upward guidance raised for FY27.',
-        basis: 'filing',
-        sources: ['Q2 FY27 Results Filing 27-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/wlfqoqspn0ec8004f8wzt9qd.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:BSOFT',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'WATCH',
-      summary:
-        'Birlasoft surged +11.89% on ₹182.98 Cr delivery (8.47% deliv). Q2 FY27 Consolidated Results beat with PAT jumping +37.5% YoY to ₹159.65 Cr and ₹3.00/share interim dividend.',
-      trigger:
-        'Q2 FY27 results beat: Consolidated PAT +37.5% YoY to ₹159.65 Cr on ₹1,416.20 Cr revenue and interim dividend of ₹3.00/share (150%).',
-      trigger_quantified:
-        'Delivery ₹182.98 Cr (8.47% deliv), 1D +11.89%, Mcap ₹9,582.06 Cr, PAT +37.5% YoY.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 financial results beat filed 28-Oct: PAT grew +37.5% YoY to ₹159.65 Cr, constant currency revenue accelerated +2.7% QoQ, and board approved ₹3.00/share interim dividend.',
-        basis: 'filing',
-        sources: ['BSE/NSE Results & Dividend Filing 28-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/t67lm2jent1mmad0abrikyn8.pdf',
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/h2n0ksp8ygn62zez8ia8620w.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:POONAWALLA',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'ACT',
-      summary:
-        'Poonawalla Fincorp rallied +9.49% on ₹178.46 Cr delivery (19.28% deliv). Allotment of ₹1,318 Cr institutional NCDs under its ₹2,000 Cr private placement framework.',
-      trigger:
-        'Allotment of ₹1,318 Cr institutional secured NCDs (Series ZCB G1: ₹913 Cr, Series G2: ₹405 Cr) under board-approved borrowing program.',
-      trigger_quantified:
-        'Delivery ₹178.46 Cr (19.28% deliv), 1D +9.49%, Mcap ₹38,878.56 Cr, ₹1,318 Cr NCDs allotted.',
-      linkage: 'explained',
-      why: {
-        text: 'Finance Committee approved allotment of ₹1,318 Cr secured NCDs (Series ZCB G1: ₹913 Cr, Series G2: ₹405 Cr) on 29-Oct, locking in competitive low-cost liabilities for retail/MSME lending.',
-        basis: 'filing',
-        sources: ['BSE/NSE Regulation 30 & 51 Filings 29-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/f4rss9ojnph9a78fofdpha9k.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:AEROFLEX',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'ACT',
-      summary:
-        'Aeroflex Industries gained +9.37% on ₹169.35 Cr delivery (8.51% deliv). Board approved scheme of amalgamation of wholly owned subsidiary Hyd-Air Engineering on 28-Oct.',
-      trigger:
-        'Amalgamation of wholly owned subsidiary Hyd-Air Engineering to consolidate manufacturing and supply chain synergies.',
-      trigger_quantified:
-        'Delivery ₹169.35 Cr (8.51% deliv), 1D +9.37%, Mcap ₹7,124.03 Cr, Q2 results & amalgamation.',
-      linkage: 'explained',
-      why: {
-        text: 'Board approved amalgamation of wholly owned subsidiary Hyd-Air Engineering on 28-Oct to unlock manufacturing synergies, alongside un-audited Q2 FY27 results.',
-        basis: 'filing',
-        sources: ['BSE/NSE Filing 28-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/koknvmry2uwcf7vkeaobx288.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:VGUARD',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'ACT',
-      summary:
-        'V-Guard Industries rose +7.90% on ₹92.39 Cr delivery (12.04% deliv). Q2 FY27 Consolidated Revenue jumped +38.2% YoY to ₹1,852.89 Cr with PAT surging +71.0% YoY.',
-      trigger:
-        'Blockbuster Q2 FY27 results beat: Consolidated Revenue +38.2% YoY and PAT +71.0% YoY driven by electricals and consumer durables.',
-      trigger_quantified:
-        'Delivery ₹92.39 Cr (12.04% deliv), 1D +7.90%, Mcap ₹12,445.52 Cr, Revenue ₹1,852.89 Cr (+38.2% YoY).',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 financial results & press release on 29-Oct: Consolidated revenue grew +38.2% YoY to ₹1,852.89 Cr with PAT surging +71.0% YoY on sharp operating leverage.',
-        basis: 'filing',
-        sources: ['BSE/NSE Results & Press Release 29-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/qh9267zzacej0x1fpc5lrdkc.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:ZENSARTECH',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'ACT',
-      summary:
-        'Zensar Technologies gained +8.11% on ₹91.84 Cr delivery (19.83% deliv). Q2 FY27 sequential CC revenue growth accelerated +4.1% QoQ with Scheme of Arrangement approved.',
-      trigger:
-        'Q2 FY27 constant currency sequential growth beat (+4.1% QoQ) and Board approval for corporate Scheme of Arrangement.',
-      trigger_quantified:
-        'Delivery ₹91.84 Cr (19.83% deliv), 1D +8.11%, Mcap ₹12,236.65 Cr, CC growth +4.1% QoQ.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 results & press release filed 28-Oct: Sequential constant currency revenue grew +4.1% QoQ and Board approved corporate Scheme of Arrangement.',
-        basis: 'filing',
-        sources: ['BSE/NSE Filing 28-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/i3l5nib1fsm8yrn06va2dko6.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:SATIN',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'ACT',
-      summary:
-        'Satin Creditcare rallied +10.12% on ₹38.19 Cr delivery (19.24% deliv). Highest-ever quarterly profitability in Q2 with H1 FY27 PAT reaching ₹299 Cr (nearing full-year FY26 profit of ₹332 Cr).',
-      trigger:
-        'Q2 FY27 results beat: H1 PAT reached ₹299 Cr (closing in on full-year FY26 profit in 6 months) as AUM crossed ₹16,589 Cr (+30.8% YoY).',
-      trigger_quantified:
-        'Delivery ₹38.19 Cr (19.24% deliv), 1D +10.12%, Mcap ₹2,774.81 Cr, H1 PAT ₹299 Cr.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 results & press release filed 28-Oct: Delivered highest-ever quarterly profitability, with H1 FY27 PAT of ₹299 Cr nearly matching full-year FY26 profit of ₹332 Cr in 6 months.',
-        basis: 'filing',
-        sources: ['BSE/NSE Press Release 28-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/kfqai7ly3uwgiaudgzgjj5fn.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:RPOWER',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'NOTED',
-      summary:
-        'Reliance Power gained +9.14% on ₹35.74 Cr delivery (11.87% deliv). No material filings in 14-day window; ongoing momentum from balance sheet deleveraging.',
-      trigger:
-        'No regulatory filing in 14-day window. Move backed by debt-reduction milestones and renewable energy storage plans.',
-      trigger_quantified: 'Delivery ₹35.74 Cr (11.87% deliv), 1D +9.14%, Mcap ₹7,849.69 Cr.',
-      linkage: 'unexplained',
-      why: {
-        text: 'No discoverable trigger in 14-day exchange filings; sustained accumulation following zero standalone debt achievement and storage pipeline.',
-        basis: 'none',
-        sources: ['BSE/NSE Filings 14d'],
-      },
-      contextUsed: [],
-    },
-    {
-      companyId: 'NSE:NILKAMAL',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'ACT',
-      summary:
-        'Nilkamal rallied +13.63% on ₹23.02 Cr delivery (19.24% deliv). Approved Q2 FY27 financial results and press release highlighting material handling turnaround on 29-Oct.',
-      trigger:
-        'Q2 FY27 financial results and press release demonstrating margin recovery across plastics and material handling.',
-      trigger_quantified: 'Delivery ₹23.02 Cr (19.24% deliv), 1D +13.63%, Mcap ₹2,990.32 Cr.',
-      linkage: 'explained',
-      why: {
-        text: 'Q2 FY27 results & press release filed 29-Oct: Operating profit turnaround and margin expansion in industrial material handling.',
-        basis: 'filing',
-        sources: ['BSE/NSE Filing 29-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/vq89vafpeac4sxj9dnopdhyb.pdf',
-      ],
-    },
-    {
-      companyId: 'NSE:DCMSRIND',
-      research_axis: 'DELIVERY_VALUE',
-      tier: 'NOTED',
-      summary:
-        'DCM Shriram Industries rose +15.79% on ₹14.52 Cr delivery (21.19% deliv). Clarification on price movement filed 23-Oct; sugar season expansion and defense UAV optionality.',
-      trigger:
-        'Clarification on price movement filed 23-Oct (6d ago). Move supported by sugar crushing season ramp-up and defense UAV segment development.',
-      trigger_quantified:
-        'Delivery ₹14.52 Cr (21.19% deliv), 1D +15.79%, Mcap ₹551.18 Cr, clarification filed 6d ago.',
-      linkage: 'explained',
-      why: {
-        text: 'Clarification on price movement filed 23-Oct (6 days ago); momentum driven by sugar distillery ethanol expansion and industrial UAV commercialization.',
-        basis: 'filing',
-        sources: ['BSE/NSE Filing 23-Oct-2026'],
-      },
-      contextUsed: [
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/m2j7vud4o2bc8gj5v6kqmun3.pdf',
-      ],
-    },
-  ];
+    ],
+    sourceFilingIds: ['su452ew3wagiudi5o8l29xxu.pdf', 'pl5fa64ye01xdenhwbqnwlg0.pdf'],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Financial Results 10-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:AVANTIFEED', avantifeedBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:AVANTIFEED');
 
-  for (const item of researchItems) {
-    db.saveReport({
-      creator: 'gainers-signal',
-      type: 'gainers-trigger-research',
-      date: marketDate,
-      companyId: item.companyId,
-      modelUsed,
-      summary: item.summary,
-      research_axis: item.research_axis,
-      tier: item.tier,
-      trigger: item.trigger,
-      trigger_quantified: item.trigger_quantified,
-      linkage: item.linkage,
-      why: item.why,
-      contextUsed: item.contextUsed,
-      concallCorroboration: null,
-    });
-  }
+  // Rank 8: PARASHLTH (₹82.08 Cr delivery, +9.41%)
+  // Note: Already cached, let's update with 12-Nov delivery metrics
+  const parashlthBrief = {
+    companyId: 'NSE:PARASHLTH',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Paras Healthcare rallied +9.41% on ₹82.08 Cr delivery accumulation (streak 2) following explosive Q2 results: Revenue +23% YoY to ₹511 Cr, EBITDA +43% YoY, and PAT up 3.3x YoY on strong ARPOB expansion and mature bed occupancy in North/East India.',
+    reratingPhase: 'EARLY',
+    spentFlags: [],
+    thesis:
+      'High-growth regional healthcare champion delivering outsized operational leverage (PAT up 3.3x in Q2 to ₹511 Cr revenue base) with newly commissioned tertiary hospitals ramping up occupancy and surgical ARPOB.',
+    catalysts: [
+      {
+        name: 'Q2 Operational Inflection: PAT Up 3.3x YoY, EBITDA +43% YoY to ₹511 Cr Revenue',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'Q2 FY27 Print (05-Nov-2026)',
+      },
+      {
+        name: 'Capacity Ramp-Up Across Gurugram, Ranchi, and Srinagar Multi-Specialty Blocks',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - FY28',
+      },
+    ],
+    sourceFilingIds: ['jn0d6wlcb03091m8fw2umd0l.pdf', 'an6o19ol075i09dmjk3iv6r9.pdf'],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Press Release 05-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:PARASHLTH', parashlthBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:PARASHLTH');
 
-  console.log(`[generateTop3Reports] ✅ Saved all ${researchItems.length} research reports.`);
+  // Rank 9: SKYGOLD (₹75.23 Cr delivery, +6.78%)
+  const skygoldBrief = {
+    companyId: 'NSE:SKYGOLD',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Sky Gold & Diamonds advanced +6.78% on ₹75.23 Cr delivery buying (27.64% deliv) supported by Q2 concall execution: lightweight gold jewellery design leadership, massive corporate retail partnerships (Kalyan, Malabar, CaratLane), and expanding export orders to UAE/Singapore.',
+    reratingPhase: 'EARLY',
+    spentFlags: [],
+    thesis:
+      'B2B lightweight jewellery design and manufacturing powerhouse riding organized retail consolidation and duty-free export corridors with compounding return on equity.',
+    catalysts: [
+      {
+        name: 'Corporate Jewellery Retailer Tie-Ups & High-Margin Studded Jewellery Mix',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - FY28',
+      },
+      {
+        name: 'Export Corridor Expansion into Dubai & Gulf Markets Post CEPA Benefits',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'FY27 - FY28',
+      },
+    ],
+    sourceFilingIds: ['ij0mreummyhzp0oyf0r56wf6.pdf'],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Concall Transcript 05-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:SKYGOLD', skygoldBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:SKYGOLD');
+
+  // Rank 10: AARTIPHARM (₹55.14 Cr delivery, +9.42%)
+  const aartipharmBrief = {
+    companyId: 'NSE:AARTIPHARM',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Aarti Pharmalabs surged +9.42% on ₹55.14 Cr delivery buying (31.35% deliv) post Q2 earnings call: commercialization of newly commissioned specialty chemical and API blocks, Atotech JV ramp-up, and European CDMO contract execution.',
+    reratingPhase: 'MID',
+    spentFlags: [],
+    thesis:
+      'Specialty chemical and API CDMO player benefiting from multi-year capex commercialization, high-potency API expansion, and structural shift toward Western pharma supply chain diversification.',
+    catalysts: [
+      {
+        name: 'Commercialization of Greenfield Specialty Chemical & API Capacities',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - FY28',
+      },
+      {
+        name: 'High-Margin CDMO Pipeline Scale & Global Innovator Supply Contracts',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'FY27 - FY28',
+      },
+    ],
+    sourceFilingIds: [],
+    modelUsed,
+    contextUsed: ['Q2 FY27 Concall Transcript 04-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:AARTIPHARM', aartipharmBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:AARTIPHARM');
+
+  console.log(
+    '[generateTop3Reports] ✅ All Top 3 full reports and Top 10 briefs completed successfully.'
+  );
 }
 
-main().catch((err) => {
-  console.error('[generateTop3Reports] Fatal error:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('[generateTop3Reports] Fatal error:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = { main };

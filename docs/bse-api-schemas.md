@@ -11,16 +11,16 @@ Documentation for official BSE India API endpoints integrated in `@stock/api` (`
 
 ### Request Parameters
 
-| Parameter     | Type     | Required | Description                                                                                                                        |
-| :------------ | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| `strCat`      | `string` | Yes      | Category filter: `'Insider Trading / SAST'` for takeover/SAST disclosures; `'-1'` for all categories.                              |
-| `subcategory` | `string` | Yes      | `'-1'` for all subcategories within category.                                                                                      |
-| `strPrevDate` | `string` | Yes      | `YYYYMMDD` (e.g. `'20260916'`)                                                                                                     |
-| `strToDate`   | `string` | Yes      | `YYYYMMDD` (e.g. `'20260916'`)                                                                                                     |
-| `strSearch`   | `string` | Yes      | `'P'` (period filter)                                                                                                              |
-| `strscrip`    | `string` | Yes      | **Leave empty (`''`) for market-wide search across ALL BSE scrips**. Pass a BSE scrip code (e.g. `'530073'`) for a single company. |
-| `strType`     | `string` | Yes      | `'C'` (company announcements)                                                                                                      |
-| `pageno`      | `number` | Yes      | Page number (1-indexed).                                                                                                           |
+| Parameter     | Type     | Required | Description                                                                                                                                                                                                 |
+| :------------ | :------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strCat`      | `string` | Yes      | Category filter: `'Insider Trading / SAST'` for takeover/SAST disclosures; `'-1'` for all categories.                                                                                                       |
+| `subcategory` | `string` | Yes      | `'-1'` for all subcategories within category.                                                                                                                                                               |
+| `strPrevDate` | `string` | Yes      | `YYYYMMDD` (e.g. `'20260916'`)                                                                                                                                                                              |
+| `strToDate`   | `string` | Yes      | `YYYYMMDD` (e.g. `'20260916'`)                                                                                                                                                                              |
+| `strSearch`   | `string` | Yes      | `'P'` (period filter)                                                                                                                                                                                       |
+| `strScrip`    | `string` | Yes      | Case-sensitive: must be `strScrip` (capital `S`, otherwise returns 403). **Leave empty (`''`) for market-wide search across ALL BSE scrips**. Pass a BSE scrip code (e.g. `'530073'`) for a single company. |
+| `strType`     | `string` | Yes      | `'C'` (company announcements)                                                                                                                                                                               |
+| `pageno`      | `number` | Yes      | Page number (1-indexed).                                                                                                                                                                                    |
 
 ### Response Schema
 

@@ -13,7 +13,6 @@ a local cache rather than re-deriving it from source documents.
 
 ```bash
 yarn stockscans:warm --days 30 --limit 40
-yarn data:push
 ```
 
 `--limit` bounds one run's work; the cache makes runs resumable, so a capped run is

@@ -23,9 +23,7 @@ Run the `forward-guidance-extractor` skill daily at 11:45 PM to extract manageme
    - Enable PEAD ranking: `yes` (chains into `pead-surprise-ranker` automatically)
    - Output: Persisted forward-guidance and pead-ranking records to data collections with `creator: "forward-guidance-extractor"`
 
-3. Execute data push: `yarn data:push` (push all generated records and workbooks to Google Drive — idempotent, push-only).
-
-4. (FINAL STEP) Execute tracking: `python scripts/metrics/track_invocation.py --name daily-forward-guidance-with-pead --type task --model <the exact model executing this run, e.g. claude-sonnet-5>`.
+3. (FINAL STEP) Execute tracking: `python scripts/metrics/track_invocation.py --name daily-forward-guidance-with-pead --type task --model <the exact model executing this run, e.g. claude-sonnet-5>`.
 
 ## Critical Dependency Gate
 

@@ -60,6 +60,18 @@ const SIDECAR_OVERRIDES = {
     cron: '0 20 * * 0',
     model: 'flash_lite',
   },
+  'us-daily-gainers-digest': {
+    sidecarFolder: 'us-daily-gainers-digest',
+    displayName: 'US Daily Gainers Digest',
+    cron: '30 3 * * 2-6',
+    model: 'flash_lite',
+  },
+  'us-weekly-gainers-digest': {
+    sidecarFolder: 'us-weekly-gainers-digest',
+    displayName: 'US Weekly Gainers Digest',
+    cron: '0 4 * * 6',
+    model: 'flash_lite',
+  },
   'periodic-dead-code-scan': {
     sidecarFolder: 'dead-code-tasks',
     displayName: 'Dead Code Tasks',

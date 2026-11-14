@@ -726,10 +726,18 @@ function classify(g, sectorCatalystIndustries, novelty, extra = {}) {
 
   if (d.strong) {
     score += 2;
-    reasons.push(`delivery ${d.pct.toFixed(0)}% / ₹${d.valueCr.toFixed(0)} Cr`);
+    reasons.push(
+      d.valueCr != null
+        ? `delivery ${d.pct.toFixed(0)}% / ₹${d.valueCr.toFixed(0)} Cr`
+        : `delivery ${d.pct.toFixed(0)}%`
+    );
   } else if (d.decent) {
     score += 1;
-    reasons.push(`decent delivery ${d.pct.toFixed(0)}% / ₹${d.valueCr.toFixed(0)} Cr`);
+    reasons.push(
+      d.valueCr != null
+        ? `decent delivery ${d.pct.toFixed(0)}% / ₹${d.valueCr.toFixed(0)} Cr`
+        : `decent delivery ${d.pct.toFixed(0)}%`
+    );
   } else if (d.weak) {
     score -= 1;
     reasons.push('low delivery — intraday churn');

@@ -27,7 +27,7 @@ Process ALL pending conversations this run — new AND dirty (re-chatted since l
    - If you resolved tickers a conversation was missing, set them via db.saveConversation on the body.
 4. Mark each processed id in the cursor `done` map (store the conversation's current `contentHash` from data/conversations.json alongside it, e.g. `done[id] = { contentHash, lastEnrichedAt }`, so future runs and Darshan can see what version was last mined); write the cursor back.
 5. CLEAR THE DIRTY FLAG: for every conversation you just processed that had `dirty: true`, read its full body via db.readConversation(id), set `dirty: false` on it, and call db.saveConversation(body) to persist that (saveConversation upserts by deterministic id — this will not create a duplicate). This is what tells the NEXT run "already handled, no need to reprocess unless it changes again."
-6. Run node packages/jobs-runtime/scripts/rebuildLinks.js then node packages/jobs-runtime/scripts/data.js push (idempotent; deterministic ids ⇒ re-runs never duplicate).
+6. Run node packages/jobs-runtime/scripts/rebuildLinks.js.
 7. Deliver a short review report: each conversation processed with prompts/notes/reports created (ids + one-line each), which were NEW vs RE-ENRICHED (dirty), which artifacts were read, source ids, any data/\_proposals written, plus a "Files touched" section. Keep it concise for spot-checking.
 
 When the cursor shows all conversations processed and none are dirty, do nothing and report "enrichment backlog clear". Research aid, not investment advice.

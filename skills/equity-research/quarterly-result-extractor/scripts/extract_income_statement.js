@@ -242,7 +242,7 @@ function coreEbitda(p) {
   if (p.revenue == null || p.employeeCost == null || p.otherExpenses == null) {
     return null;
   }
-  const mat = p.costOfMaterials || 0;
+  const mat = (p.costOfMaterials || 0) + (p.purchasesOfStockInTrade || 0);
   const inv = p.changeInInventories || 0;
   return p.revenue - (mat + inv + p.employeeCost + p.otherExpenses);
 }

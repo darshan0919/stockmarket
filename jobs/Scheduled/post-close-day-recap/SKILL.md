@@ -21,7 +21,6 @@ Before doing anything else, run `export STOCKMARKET_JOB_NAME=post-close-day-reca
    delivery, market cap and volume ratio. A ticker missing delivery data is
    normal for BSE-only names (absent from the NSE delivery file) — say which,
    rather than reporting it as a failure.
-4. `yarn data:push`.
 
 Per Step 9 of the skill, this is deliberately the ONE email that spans the whole
 trading day rather than a single slot window: the slot digests each cover their

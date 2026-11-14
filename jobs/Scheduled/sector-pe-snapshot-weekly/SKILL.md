@@ -12,8 +12,7 @@ Stockscans exposes only the current 'Industry PE Median', so history is accumula
 
 1. `export STOCKMARKET_JOB_NAME=sector-pe-snapshot-weekly`
 2. Execute script (bash): `yarn sector-pe-snapshot-weekly`
-3. Execute script (bash): `yarn workspace @stock/jobs-runtime data:push`
-4. Report from step 2's JSON: week, industries, `filesTouched`.
+3. Report from step 2's JSON: week, industries, `filesTouched`.
 
 If step 2 exits non-zero, surface the exact error. Suggested slot: Sunday.
 

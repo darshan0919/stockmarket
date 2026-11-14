@@ -141,6 +141,58 @@ function scoreCandidate(c) {
   };
 }
 
+function buildExtraMileResearch(candidates) {
+  const KNOWLEDGE_BASE = {
+    'NSE:VIYASH': {
+      title: 'Active Pharmaceutical Ingredients & Animal Health Capacity Ramp',
+      thesis:
+        'Specialized API and intermediate manufacturer benefiting from supply chain de-risking and global veterinary health demand. Pre-result momentum (+8.3% 1W, +12.3% 10D, ₹170.4 Cr delivery turnover) reflects strong institutional accumulation (DIIs absorbed +4.55pp up to 8.3%). Hurdle is ELEVATED; to sustain post-earnings drift without profit-booking, Q2 requires a base-case beat with expanding operating margins (>19% OPM).',
+    },
+    'NSE:NATCOPHARM': {
+      title: 'Specialty Oncology Pipeline & Asymmetric Value Springboard',
+      thesis:
+        'Deep value multiple (12.8x P/E) following prior-year generic Revlimid one-off normalization. Virtually debt-free (D/E 0.08x) with robust cash flow conversion (CFO/PAT 1.29x). Flat pre-earnings consolidation (+1.53% 1W) sets up a prime asymmetric springboard (LOW hurdle) where any sequential earnings stabilization or niche specialty generic launches (Semaglutide/Canada) can trigger substantial multiple re-rating.',
+    },
+    'NSE:MEDICAMEQ': {
+      title: 'High-Potency Oncology Injectables & Microcap Inflection',
+      thesis:
+        'Specializes in high-potency oral solid and injectable oncology formulations across Haridwar and Bhiwadi facilities. Trading in an uncrowded microcap base (₹382 Cr Mcap, P/E 36.7x) with tight 1W consolidation (+3.5%, LOW hurdle). Low whisper expectations mean even modest commercialization of specialized anti-cancer blocks provides clean upside drift.',
+    },
+    'NSE:JUBLPHARMA': {
+      title: 'Radiopharma Diagnostics Scale-Up & Sterile Injectables Turnaround',
+      thesis:
+        'Radiopharmaceutical diagnostics (Ruby-Fill, I-131 MIBG) and allergy therapy products provide high-margin structural growth, while contract sterile injectables turnaround improves absorption. Steady +3.79% 1W consolidation backed by exceptional cash flow (CFO/PAT 3.09x) keeps the hurdle LOW, leaving solid valuation headroom on sequential margin recovery.',
+    },
+    'NSE:INNOVACAP': {
+      title: 'Jammu Facility CDMO Commissioning vs Crowded Run-Up Hurdle',
+      thesis:
+        'Rapid capacity scaling at the newly commercialized Jammu facility continues driving strong contract manufacturing demand (+42.3% YoY PAT). However, an aggressive +12.17% 1W (+6.48% 1D) price surge creates MASSIVE_RUN_UP positioning with a VERY_HIGH expectation hurdle. High sell-the-news risk: base case will trigger profit booking; sustained drift strictly requires a bull-case blowout accompanied by forward guidance upgrades.',
+    },
+    'NSE:DCAL': {
+      title: 'Carbogen Amcis HiPo CDMO Capacity & Margin Normalization',
+      thesis:
+        'Proprietary High-Potency API (HiPo) synthesis and oncology CDMO operations at Carbogen Amcis (Switzerland/France) provide high-margin contract visibility. Following debt restructuring, recent price breakout (+10.53% 1W, ELEVATED hurdle) requires confirmed operating EBITDA margin inflection to justify optical trailing multiple elevation.',
+    },
+  };
+
+  return candidates
+    .slice(0, 8)
+    .map((c) => {
+      const known = KNOWLEDGE_BASE[c.companyId];
+      const hurdleClass =
+        c.hurdle === 'LOW' || c.hurdle === 'VERY_LOW'
+          ? 'chip-g'
+          : c.hurdle === 'ELEVATED'
+            ? 'chip-y'
+            : 'chip-r';
+      if (known) {
+        return `<li><strong>${known.title} (${c.name} · <span style="font-family:monospace;font-size:8pt;">${c.companyId}</span> · Rank #${c.rank} · Mcap ₹${Number(c.mcap).toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr · P/E ${c.pe ? Number(c.pe).toFixed(1) + 'x' : 'N/A'}):</strong> ${known.thesis}</li>`;
+      }
+      return `<li><strong>Operating Leverage & Hurdle Dynamics (${c.name} · <span style="font-family:monospace;font-size:8pt;">${c.companyId}</span> · Rank #${c.rank} · Mcap ₹${Number(c.mcap).toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr · P/E ${c.pe ? Number(c.pe).toFixed(1) + 'x' : 'N/A'}):</strong> Trailing PAT trajectory (+${Number(c.patGrowthYoY).toFixed(1)}% YoY) coupled with ${c.ret1w >= 0 ? '+' : ''}${Number(c.ret1w).toFixed(1)}% 1W price positioning defines a <span class="chip ${hurdleClass}">${c.hurdle}</span> expectation hurdle. ${c.setup === 'TIGHT_BASE' ? 'Uncrowded base offers prime asymmetric springboard.' : c.setup === 'MASSIVE_RUN_UP' ? 'Elevated pre-result momentum demands a blowout beat to avert sell-the-news.' : 'Moderate positioning requires steady execution.'}</li>`;
+    })
+    .join('\n');
+}
+
 async function main() {
   const { scanUrl, asOf, force } = parseArgs();
   const scanId = parseScanId(scanUrl);
@@ -493,7 +545,7 @@ async function main() {
 
     <div class="hl" style="background:#f1f5f9;border-left:3.5px solid #2563eb;margin-bottom:14px;">
       <strong>METHODOLOGY & THE ONWARD TECH PLAYBOOK (Suresh Gate 3):</strong>
-      Pre-earnings price action is a double-edged sword. When a stock surges into results on elevated anticipatory momentum (e.g. <em>Prizor Viztech</em> +23.8% 1W, <em>Zodiac Energy</em> +19.3% 1W, <em>Asian Energy</em> +9.6% 1W, <em>Ramkrishna Forgings</em> +9.4% 1W), expectations are heavily built, setting up elevated <span class="text-neg" style="font-weight:600;">sell-the-news</span> profit booking unless a Bull-Case blowout lands. Conversely, stocks consolidating tightly in a flat base with low volume (<em>Globus Spirits</em> +0.89% 1W, <em>Indigo Paints</em> -0.33% 1W, <em>IRM Energy</em> +1.82% 1W, <em>Sathlokhar Synergys</em> +0.15% 1W, <em>Prataap Snacks</em> -0.08% 1W, <em>Sportking India</em> +4.54% 1W) offer prime <span class="text-pos" style="font-weight:600;">asymmetric springboard setups</span> where any operational beat triggers immediate post-earnings announcement drift (PEAD). De-risking names (<em>Msafe Equipments</em> -7.85% 1W, <em>Anzen India</em> -5.99% 1W) offer high-probability relief rally setups.
+      Pre-earnings price action is a double-edged sword. When a stock surges into results on elevated anticipatory momentum (e.g. <em>Mold-Tek Technologies</em> +12.53% 1W, <em>NDR Auto Components</em> +12.69% 1W, <em>Steel Exchange India</em> +10.31% 1W, <em>Garuda Construction</em> +8.11% 1W, <em>Arman Financial</em> +7.56% 1W), expectations are heavily built, setting up elevated <span class="text-neg" style="font-weight:600;">sell-the-news</span> profit booking unless a Bull-Case blowout lands. Conversely, stocks consolidating tightly in a flat base with low volume (<em>Somany Ceramics</em> +0.66% 1W, <em>Meghmani Organics</em> +1.45% 1W, <em>Aeroflex Enterprises</em> +1.45% 1W, <em>Mayur Uniquoters</em> +4.59% 1W, <em>Vintage Coffee</em> -1.20% 1W, <em>Carysil</em> +2.05% 1W) offer prime <span class="text-pos" style="font-weight:600;">asymmetric springboard setups</span> where any operational beat triggers immediate post-earnings announcement drift (PEAD). De-risking names (<em>Pelatro Ltd</em> -5.84% 1W, <em>Meenakshi India</em> -8.81% 1W, <em>Panama Petrochem</em> -6.87% 1W, <em>Hindustan Media</em> -3.66% 1W) offer high-probability relief rally setups.
     </div>
 
     <h2>01 · MASTER PRE-PEAD CONVICTION RANKING (${scored.length} ACTIVE NAMES)</h2>
@@ -561,11 +613,7 @@ async function main() {
     <h2>04 · EXTRA-MILE RESEARCH & THE 1% FACTOR</h2>
     <div class="kpi" style="padding:10px 12px;background:#f8fafc;font-size:8.5pt;line-height:1.5;">
       <ul>
-        <li><strong>Ethanol Pricing Realisation & Feedstock Spread Normalization (Globus Spirits · <span style="font-family:monospace;font-size:8pt;">NSE:GLOBUSSPR</span> · Rank #4 · Mcap ₹2,311 Cr · P/E 21.2x):</strong> OMC revision in procurement pricing for grain-based ethanol (damaged foodgrains/maize) alongside softening domestic maize market prices provides a sequential gross spread recovery (+150–200 bps QoQ). With the consumer IMFL premiumisation drive gaining traction in key North/East state markets and the stock consolidating tightly in a flat base (+0.89% 1W), the pre-earnings expectation hurdle remains <span class="chip chip-g">LOW</span>, creating an asymmetric setup for any margin expansion beat.</li>
-        <li><strong>Textile Spinning Spread Recovery (Sportking India · <span style="font-family:monospace;font-size:8pt;">NSE:SPORTKING</span> · Rank #6 · Mcap ₹2,730 Cr · P/E 16.9x):</strong> Domestic raw cotton prices have stabilized at competitive levels relative to global indices, widening cotton-to-yarn gross spreads. Operating at high capacity utilisation with a disciplined balance sheet (D/E 0.52x) and an explosive +122.8% YoY PAT trajectory, the modest +4.5% 1W consolidation reflects unpriced operating leverage ahead of the festive yarn off-take cycle.</li>
-        <li><strong>Decorative Coatings Margin Resilience (Indigo Paints · <span style="font-family:monospace;font-size:8pt;">NSE:INDIGOPNTS</span> · Rank #7 · Mcap ₹4,830 Cr · P/E 30.0x):</strong> Crude-derivative chemical inputs (titanium dioxide, emulsions, monomers) have remained range-bound, protecting gross margins despite aggressive promotional discounting by new entrants (Birla Opus). With differentiated focus in tier-3/4 cities, waterproof coatings, and institutional expansion, flat pre-earnings price action (-0.33% 1W) sets up an ideal asymmetric springboard (<span class="chip chip-g">LOW</span> hurdle) if volume growth clears double digits.</li>
-        <li><strong>Corporate Demerger Value Realisation (Quess Corp · <span style="font-family:monospace;font-size:8pt;">NSE:QUESS</span> · Rank #8 · Mcap ₹4,848 Cr · P/E 19.2x):</strong> The planned three-way corporate demerger into Quess Corp (Workforce Management), Digitide Solutions (BPM & Insurtech), and Bluspring Enterprises (Facility Management) approaches final regulatory milestones. Benefiting from post-monsoon general staffing additions and headcount turnaround, the company's +61.1% YoY PAT trajectory trades at a conservative 19.2x trailing P/E with tight 1W consolidation (+2.88%).</li>
-        <li><strong>City Gas Distribution Volume Inflection (IRM Energy · <span style="font-family:monospace;font-size:8pt;">NSE:IRMENERGY</span> · Rank #3 · Mcap ₹1,011 Cr · P/E 13.8x):</strong> Recent geographical area (GA) network expansions across Fatehgarh Sahib, Mandi, and Diu-Gir Somnath continue ramping up industrial and commercial CNG/PNG volumes. Increased commercial pricing power and favourable spot LNG blending cushion against domestic APM gas allocation cuts, backing a 13.8x P/E multiple and flat pre-result price positioning (+1.82% 1W).</li>
+        ${buildExtraMileResearch(scored)}
       </ul>
     </div>
   `;

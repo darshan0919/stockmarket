@@ -13,8 +13,7 @@ From `kba_x-soic-handles_process-playbook_results-season-prep`. Stockscans-nativ
 1. `export STOCKMARKET_JOB_NAME=results-season-prep-daily`
 2. Execute script (bash): `yarn results-season-prep-daily`
 3. Execute script (bash): `yarn signal-ledger-digest`
-4. Execute script (bash): `yarn workspace @stock/jobs-runtime data:push`
-5. Report from step 2's JSON: counts, sample, `filesTouched`.
+4. Report from step 2's JSON: counts, sample, `filesTouched`.
 
 If step 2 exits non-zero, surface the exact error. Do NOT run logic directly.
 

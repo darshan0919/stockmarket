@@ -15,8 +15,7 @@ Suggested slot: Sunday, after sector-pe-snapshot-weekly (first run fetches ~1,00
 1. `export STOCKMARKET_JOB_NAME=sector-lifecycle-weekly`
 2. Execute script (bash): `yarn sector-lifecycle-weekly`
 3. Execute script (bash): `yarn signal-ledger-digest`
-4. Execute script (bash): `yarn workspace @stock/jobs-runtime data:push`
-5. Report from step 2's JSON: flagged industries (flags, phase, priceX, months since low), fading industries, errors, `filesTouched`. Judgment only: name any flagged industry that holds an open position or a focus-name.
+4. Report from step 2's JSON: flagged industries (flags, phase, priceX, months since low), fading industries, errors, `filesTouched`. Judgment only: name any flagged industry that holds an open position or a focus-name.
 
 If step 2 exits non-zero, surface the exact error. Do NOT run logic directly.
 

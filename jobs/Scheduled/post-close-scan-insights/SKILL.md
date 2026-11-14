@@ -61,8 +61,7 @@ missed day.
 7. **Step 7** — `send-digest --slot <slot> --cutoff-human <...> --stats-file <...>`
    plus `--knowledge-gaps <...>` if any gaps were hit. Assemble the stats file
    across Steps 1-4 and check it reconciles against `total`.
-8. **Step 8** — `commit-window` (ONLY if everything above completed cleanly),
-   then `yarn data:push` (mandatory even on partial failure).
+8. **Step 8** — `commit-window` (ONLY if everything above completed cleanly).
 
 Do NOT run any logic directly — every fetch, filter, categorisation, PDF read,
 note write and digest send goes through the documented commands. This job prompt

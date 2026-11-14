@@ -63,4 +63,6 @@ module.exports = {
   calculateCapacityProgression: require('./capexScalingCalculator').calculateCapacityProgression,
   calculateRevenuePotential: require('./capexScalingCalculator').calculateRevenuePotential,
   ...require('./resultTimingAnalyzer'),
+  ...require('./announcementLatencyBenchmark'),
+  ...require('./alertLatencyBenchmark'),
 };

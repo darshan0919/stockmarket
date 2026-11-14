@@ -16,6 +16,8 @@
   "type": "commonjs",
   "scripts": {
     "test": "jest",
+    "alert-latency-benchmark": "node bin/alert-latency-benchmark.js",
+    "announcement-latency-benchmark": "node bin/announcement-latency-benchmark.js",
     "compute-pat-bridge": "node bin/compute-pat-bridge.js",
     "announcement-keyword-explorer": "node bin/announcement-keyword-explorer.js",
     "bulk-filing-scan": "node bin/bulk-filing-scan.js",

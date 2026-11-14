@@ -107,8 +107,14 @@ rejected at write time.
 - **Context first**: a company-scoped generating skill calls
   `buildCompanyContext(companyId)` (`lib/companyContext.js`) before generating and
   records `contextUsed: [ids]` in its DTO (conventions §8).
-- **End every run** with `node packages/jobs-runtime/scripts/data.js push`
-  (`yarn data:push`). Push-only: keeps all local files; idempotent (sha256
+- **No generic `data:push` in regular jobs/skills**: Scheduled jobs and skills must NOT call generic
+  `yarn data:push` (`node packages/jobs-runtime/scripts/data.js push`). Generic repository-wide sync crawls the entire
+  data tree, causing prolonged compute times and error exposure. Full sync is exclusively reserved for the dedicated
+  nightly job (`upload-stock-reports-to-google-drive` / `yarn data:sync`).
+- **Targeted push only when explicitly required**: If a job generates an artifact that requires an immediate
+  shareable Google Drive link (e.g. an asset PDF link shared in an email report like `dailyQuarterlyResultAnalysis`),
+  it pushes ONLY those specific files via targeted push (`yarn data:push --files <paths>` or a job-level `--push` flag).
+- Push-only & idempotent: keeping all local files; idempotent (sha256
   sync-state + Drive md5 adoption) — safe to re-run after interruption.
   Local-only folders (`pdf-corpus/`, `xbrl-corpus/`: study corpora) and scratch/temp patterns are
   excluded by `packages/jobs-runtime/lib/dataSyncPolicy.js` (`NEVER_SYNC`); add new local-only dirs there.
@@ -121,8 +127,7 @@ rejected at write time.
   deals-digest 19:36, daily-ipo-subscription-analysis 20:11 (only job writing
   `ipos.json` — no 60-min collection constraint applies), mtf-flush-daily 22:50 weekdays, mtf-flush-recovery 23:15 weekdays, mtf-flush-outcomes Sat 11:40
   (≥60 min after the 21:45 ledger writers; indiamtf publishes ~22:05 IST); weekly Sat 10:04).
-- The job's last step is `data:push`; never the legacy offload semantics
-  (upload-then-delete is retired).
+- Data persistence is strictly local-first and safe in-flight; data synchronization to Drive is decoupled and performed by the dedicated nightly `upload-stock-reports-to-google-drive` job (`yarn data:sync`).
 
 ## 7. Files-touched manifest (every run, no exceptions)
 
@@ -133,8 +138,7 @@ summary. Sources (deterministic — never reconstruct from memory):
 - `require('packages/jobs-runtime/lib/db').touchedFiles()` — every data-root file
   this process wrote through db.js (collections, report bodies, thesis history).
 - `StorageService.touchedFiles()` — every `runs/`/`cache/`/`assets/` file written.
-- The `data:push` output — one `[data push] ↑ <file>` line per uploaded file plus
-  the `uploaded/merged/skipped` summary.
+- If a targeted push was performed, the push output (`↑ <file>` lines).
 
 Format in the final report: a short "Files touched" section listing data-root-
 relative paths, with record counts for collections (from the `{inserted, updated,
@@ -150,8 +154,7 @@ SKILL.md / job prompt MUST:
 2. Instruct writes via the `db.js` helpers (never raw file writes to collections).
 3. Include the envelope fields it will set (`creator` = the skill's kebab-case name).
 4. Include the `buildCompanyContext` + `contextUsed` step if company-scoped.
-5. End with the `data:push` step followed by the §7 "Files touched" manifest in
-   its final report.
+5. End with the §7 "Files touched" manifest in its final report. Do NOT add generic `data:push` commands.
 6. If it introduces a new collection or a new `type`, walk §3/§2's checklist and
    update the two docs named there.
 

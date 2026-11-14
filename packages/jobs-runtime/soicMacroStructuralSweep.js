@@ -45,7 +45,6 @@ function runStep(cmd, stepName, extraEnv = {}) {
 async function main() {
   loadEnv(argValue('--env-file'));
   const suiteResults = {};
-  const noPush = process.argv.includes('--no-push');
   const noEmail = process.argv.includes('--no-email');
   const emailFlag = noEmail ? ' --no-email' : '';
 
@@ -84,11 +83,6 @@ async function main() {
     'Signal Ledger Digest',
     { STOCKMARKET_JOB_NAME: 'soic-macro-structural-daily' }
   );
-
-  // 6. Data Push
-  if (!noPush) {
-    suiteResults.dataPush = runStep('yarn data:push', 'Idempotent Data Push');
-  }
 
   console.log('\n======================================================');
   console.log('✅ SOIC Macro & Structural Suite Complete:');
