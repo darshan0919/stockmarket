@@ -4,134 +4,53 @@ const fs = require('fs');
 const db = require('../lib/db');
 const briefCache = require('../../../skills/equity-research/rerating-catalysts/scripts/brief_cache');
 
-const marketDate = '2026-11-12';
+const marketDate = '2026-11-23';
 
 // 1. Resolve Drive URLs for Top 3
-const paytmDriveUrl = db.resolveDriveUrl('rerating-catalysts/PAYTM_Output.pdf');
-const kalyanDriveUrl = db.resolveDriveUrl('rerating-catalysts/KALYANKJIL_Output.pdf');
-const cupidDriveUrl = db.resolveDriveUrl('rerating-catalysts/CUPID_Output.pdf');
+const ashokaDriveUrl = db.resolveDriveUrl('rerating-catalysts/ASHOKA_Output.pdf');
+const premexplnDriveUrl = db.resolveDriveUrl('rerating-catalysts/PREMEXPLN_Output.pdf');
+const shalpaintsDriveUrl = db.resolveDriveUrl('rerating-catalysts/SHALPAINTS_Output.pdf');
 
 console.log('Resolved Drive URLs:');
-console.log('PAYTM:', paytmDriveUrl);
-console.log('KALYANKJIL:', kalyanDriveUrl);
-console.log('CUPID:', cupidDriveUrl);
+console.log('ASHOKA:', ashokaDriveUrl);
+console.log('PREMEXPLN:', premexplnDriveUrl);
+console.log('SHALPAINTS:', shalpaintsDriveUrl);
 
-// 2. Fetch cached briefs for top 10
+// 2. Fetch cached briefs
 const getBrief = (id) => {
   const b = briefCache.getBrief(id);
   if (!b) return null;
   const record = { ...b.record };
-  if (id === 'NSE:PAYTM' && paytmDriveUrl) record.reportDriveUrl = paytmDriveUrl;
-  if (id === 'NSE:KALYANKJIL' && kalyanDriveUrl) record.reportDriveUrl = kalyanDriveUrl;
-  if (id === 'NSE:CUPID' && cupidDriveUrl) record.reportDriveUrl = cupidDriveUrl;
+  if (id === 'NSE:ASHOKA' && ashokaDriveUrl) record.reportDriveUrl = ashokaDriveUrl;
+  if (id === 'NSE:PREMEXPLN' && premexplnDriveUrl) record.reportDriveUrl = premexplnDriveUrl;
+  if (id === 'NSE:SHALPAINTS' && shalpaintsDriveUrl) record.reportDriveUrl = shalpaintsDriveUrl;
   return record;
 };
 
 // 3. Construct Content Overlay
 const content = {
-  lead: "Blowout consumer wellness revenue hyper-growth, digital fintech turnaround confirmation, pan-India jewellery compounding, and high-margin auto ride-control systems headline today's actionability: **Paytm** (+7.31%, ₹763.67 Cr delivery — #1 in India) broke out on massive institutional re-entry as Q2 turnaround execution confirmed core revenue up +28.5% YoY to ₹2,648 Cr, operating EBITDA margins reaching 10.2% (+340 bps YoY), and PAT accelerating tenfold (+971.4% YoY to ₹225 Cr) on 1.2+ crore subscription devices. In jewellery retail compounding, **Kalyan Jewellers** (+7.10%, ₹578.98 Cr delivery — #2 in India) continued heavy multi-day absorption post blowout Q2 print (+31% revenue to ₹10,323 Cr, PAT +64% to ₹427 Cr) with non-GML debt eliminated to zero. In consumer healthcare FMCG, **Cupid** (+8.70%, ₹469.72 Cr delivery — #3 in India) surged after Q2 revenue more than doubled (+122.5% YoY to ₹187.86 Cr, H1 revenue +137.5% to ₹342.58 Cr) and the Board approved converting 56 lakh warrants into Baazar Style Retail equity shares. In tier-1 auto systems, **Gabriel India** (+16.53%, ₹174.37 Cr delivery — #5 in India) surged post Q2 concall highlighting ride-control market share dominance across EV 2W/3W platforms and commercial vehicle electronic suspension. In digital insurance, **PB Fintech** (+7.59%, ₹204.88 Cr delivery — #4 in India) compounded on renewal annuity margin expansion.",
-  caveats: [],
+  lead: "A landmark ₹1,465 Cr NHAI EPC highway order, a USD 33.6M (₹311 Cr) international defence explosives export contract, and a transformational ₹400 Cr QIP capital infusion highlight today's actionability: In infrastructure engineering, **Ashoka Buildcon** (+5.08%) secured an LoA from NHAI for an accepted EPC price of ₹1,465.00 Cr (excl. GST) — representing 44.8% of its total market cap (₹3,273 Cr). In defence energetics, **Premier Explosives** (+6.16%) won a landmark USD 33.6M (~₹311 Cr) export order from an international entity for manufacture and supply of high-grade defence explosives with a 12-month delivery mandate (~10% of Mcap). In building materials, **Shalimar Paints** (+6.72%) completed its ₹400 Cr QIP allotment at ₹77/share (~46% of Mcap), completely extinguishing high-cost debt to ignite an operational turnaround. In IT systems integration, **HCL Infosystems** locked 20% upper circuit (+19.92%) after subsidiary HCL Infotech was awarded a ₹138.51 Cr change request order (~37% of Mcap) under its contract extending to 2031. Across the session, 36 names moved on price action (0 ACT / 11 WATCH / 25 NOTED) with exchange delivery feeds offline.",
+  caveats: [
+    'Exchange delivery data feed unavailable for NSE-listed securities — 36 names qualified on price action (0 ACT / 11 WATCH / 25 NOTED)',
+  ],
   cards: {
     // ----------------------------------------------------
-    // TOP 3 (FULL REPORTS LINKED)
+    // TOP 3 (FULL J-CURVE REPORTS LINKED)
     // ----------------------------------------------------
-    'NSE:PAYTM': {
+    'NSE:ASHOKA': {
       headline:
-        'Q2 Turnaround Confirmed: Core Revenue +28.5% YoY to ₹2,648 Cr, PAT +971% YoY to ₹225 Cr on 10.2% EBITDA Margin',
+        'Awarded NHAI EPC Project LoA for ₹1,465.00 Cr (~44.8% of Market Cap) as Unexecuted Backlog Tops ₹14,500 Cr',
       thesisChain: [
-        'Core revenue expanded +28.5% YoY to ₹2,648 Cr while operating EBITDA margin printed at 10.2% (+340 bps YoY) and PAT accelerated tenfold to ₹225 Cr.',
-        '1.2+ crore active soundbox and POS subscription devices generate high-margin recurring software annuity cash flows with zero merchant attrition.',
-        'Operating leverage over fixed cloud/processing infrastructure compounds full-year FY27 PAT toward ₹900–1,000 Cr annualized run-rate, driving massive institutional re-entry (₹763.67 Cr deliv, #1 in India).',
+        'Received Letter of Acceptance on 20-Nov from NHAI for highway EPC project at accepted price of ₹1,465.00 Cr excl. GST (44.8% of market cap).',
+        'Total unexecuted order book exceeds ₹14,500 Cr (~3.5x TTM revenues), providing rock-solid construction revenue visibility across 30–36 months.',
+        'Ongoing monetization of operational BOT toll road concessions unburdens balance sheet and liberates equity capital, compounding return on equity.',
       ],
       why: {
-        text: 'Q2 FY27 Results Disclosures & Earnings Concall (24-Oct-2026): Operating turnaround confirmed with core revenue expanding +28.5% YoY to ₹2,648 Cr, operating EBITDA margin printing at 10.2% (+340 bps YoY), and PAT accelerating to ₹225 Cr (+971.4% YoY) on 1.2+ crore active soundbox/POS devices.',
-        basis: 'concall',
-        sources: ['Q2 FY27 Results Disclosures 24-Oct-2026', 'Q2 Concall Transcript'],
-      },
-      epsThesis: getBrief('NSE:PAYTM'),
-      epsImpact: {
-        direction: 'positive',
-        magnitude: '+35% FY27 EPS',
-        timeline: 'FY27 - FY28',
-        confidence: 'high',
-      },
-      linkage: 'explained',
-      tags: ['fintech', 'turnaround', 'operating_leverage'],
-      pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/dbcq8xvjrgfm7tk96yfgfu87.pdf',
-    },
-
-    'NSE:KALYANKJIL': {
-      headline:
-        'Blowout Q2 Print: PAT +64% YoY to ₹427 Cr & Revenue +31% YoY with Zero Non-GML Debt',
-      thesisChain: [
-        'Consolidated revenue surged +31% YoY to ₹10,323 Cr and PAT accelerated +64% YoY to ₹427 Cr (H1 PAT +48% YoY to ₹776 Cr) with non-GML debt eliminated to zero.',
-        'Asset-light Franchise-Owned Company-Operated (FOCO) model enables adding 80+ showrooms annually with ROCE exceeding 25%.',
-        'Customs duty reduction on gold bullion and formalization tailwinds sustain multi-year market share consolidation, attracting ₹578.98 Cr delivery (#2 in India).',
-      ],
-      why: {
-        text: 'Q2 FY27 Financial Results & Press Release (10-Nov-2026): Consolidated revenue surged +31% YoY to ₹10,323 Cr while PAT accelerated +64% YoY to ₹427 Cr with non-GML debt reduced to zero. Asset-light FOCO model compounding 80+ showroom rollouts annually.',
+        text: 'Reg 30 Intimation filed 20-Nov-2026 (bm39kmlqdqdyus13kxorr33f.pdf): Receipt of Letter of Acceptance from NHAI for highway EPC project at accepted price of Rs. 1,465.00 Crore (excl. GST), representing ~44.8% of total market cap.',
         basis: 'filing',
-        sources: [
-          'Q2 FY27 Financial Results 10-Nov-2026 (0jd65p3fuztnit6n6i7z7tj9.pdf)',
-          'Press Release 10-Nov-2026',
-        ],
+        sources: ['NHAI LoA Disclosure 20-Nov-2026', 'BSE/NSE LODR Filings'],
       },
-      epsThesis: getBrief('NSE:KALYANKJIL'),
-      epsImpact: {
-        direction: 'positive',
-        magnitude: '+25% FY27 EPS',
-        timeline: 'FY27 - FY28',
-        confidence: 'high',
-      },
-      linkage: 'explained',
-      tags: ['retail', 'jewellery', 'foco_expansion'],
-      pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/0jd65p3fuztnit6n6i7z7tj9.pdf',
-    },
-
-    'NSE:CUPID': {
-      headline:
-        'Q2 Revenue More Than Doubled (+122.5% YoY to ₹187.86 Cr) & 56 Lakh Baazar Style Warrants Converted',
-      thesisChain: [
-        'Q2 revenue from operations surged +122.5% YoY to ₹187.86 Cr (vs ₹84.43 Cr), driving H1 revenue to ₹342.58 Cr (+137.5% YoY) on explosive consumer wellness off-take.',
-        'Board approved conversion of all remaining 56,00,000 warrants at ₹328.25 into equity shares of Baazar Style Retail, securing direct retail distribution across 180+ department stores.',
-        'Transition from institutional tenders to high-margin B2C personal wellness products lifts operating margins toward ₹120-140 Cr forward PAT, driving ₹469.72 Cr delivery (#3 in India).',
-      ],
-      why: {
-        text: 'Board Meeting Outcome & Q2 Financial Results filed 11-Nov-2026 (x5yackfvo5uwnuhzvh78sn4p.pdf): Q2 revenue from operations more than doubled (+122.5% YoY to ₹187.86 Cr vs ₹84.43 Cr; H1 revenue +137.5% YoY to ₹342.58 Cr) and Board approved conversion of remaining 56,00,000 warrants into equity shares of Baazar Style Retail at ₹328.25.',
-        basis: 'filing',
-        sources: ['Outcome of Board Meeting 11-Nov-2026', 'Q2 Financial Results 11-Nov-2026'],
-      },
-      epsThesis: getBrief('NSE:CUPID'),
-      epsImpact: {
-        direction: 'positive',
-        magnitude: '+40% FY27 EPS',
-        timeline: 'FY27 - FY28',
-        confidence: 'high',
-      },
-      linkage: 'explained',
-      tags: ['fmcg', 'wellness', 'warrant_conversion'],
-      pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/x5yackfvo5uwnuhzvh78sn4p.pdf',
-    },
-
-    // ----------------------------------------------------
-    // REMAINING TOP 10 BY DELIVERY VALUE
-    // ----------------------------------------------------
-    'NSE:POLICYBZR': {
-      headline: 'Insurance Premium Renewals Compounding & Health Ecosystem TAM Expansion',
-      thesisChain: [
-        'Q2 core insurance premium growth accelerated >35% YoY, led by high-margin renewal annuities.',
-        'Expansion into corporate employee benefits and OPD healthcare platforms broadens addressable market.',
-        'Operating leverage drives EBITDA expansion and strong cash flow conversion, delivering ₹204.88 Cr (#4 in India).',
-      ],
-      why: {
-        text: 'Q2 Results & Earnings Concall (30-Oct-2026): Operating turnaround compounding with core insurance premium growth >35% YoY, renewal annuities expanding at high operating margins, and health/corporate services scaling addressable market.',
-        basis: 'concall',
-        sources: ['Q2 FY27 Results 30-Oct-2026', 'Q2 Earnings Concall Transcript'],
-      },
-      epsThesis: getBrief('NSE:POLICYBZR'),
+      epsThesis: getBrief('NSE:ASHOKA'),
       epsImpact: {
         direction: 'positive',
         magnitude: '+30% FY27 EPS',
@@ -139,101 +58,80 @@ const content = {
         confidence: 'high',
       },
       linkage: 'explained',
-      tags: ['fintech', 'insurance', 'operating_leverage'],
+      tags: ['infrastructure', 'nhai_order', 'epc_construction'],
       pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/kucwojt5gn7ypsk6947pxwl5.pdf',
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/bm39kmlqdqdyus13kxorr33f.pdf',
     },
 
-    'NSE:GABRIEL': {
+    'NSE:PREMEXPLN': {
       headline:
-        '+16.53% Surge on ₹174.37 Cr Delivery Post Q2 Concall: EV Suspension Leadership & Interim Dividend',
+        'USD 33.6M (~INR 311 Cr) International Defence Explosives Export Order (~10% of Market Cap, 12M Delivery)',
       thesisChain: [
-        'Q2 concall execution confirmed ride-control market share dominance across domestic EV 2W/3W platforms.',
-        'Commercial vehicle electronic suspension and railway dampers commercialization expanding content per vehicle.',
-        'Operating margin expansion and interim dividend declaration drove aggressive institutional buying (₹174.37 Cr deliv, #5 in India).',
+        'Secured export contract for USD 33,603,000 (~₹311 Cr) from an international entity for manufacture and supply of high-grade defence explosives.',
+        'Entire order to be executed within 12 months, providing immediate revenue visibility equal to ~90% of FY26 total revenue at premium export margins (>21.5%).',
+        'Commercial stabilization of Katepally propellant facility scales domestic missile propellant deliveries (Akash, Astra, MRSAM) alongside global munitions export surge.',
       ],
       why: {
-        text: 'Q2 Concall Transcript filed 06-Nov-2026 (cfevrdyn01qyatbdwjhu4hvq.pdf): Ride-control market share gains in EV 2W/3W suspension, commercial vehicle electronic suspension ramp-up, and interim dividend declared.',
-        basis: 'concall',
-        sources: ['Q2 Concall Transcript 06-Nov-2026', 'Financial Results 30-Oct-2026'],
+        text: 'Reg 30 Intimation filed 21-Nov-2026 (ct1ti0cvyex77kkdti96hc97.pdf): Received export order of USD 33,603,000 (~INR 311 Crores) from international entity for manufacture and supply of Defence Explosives to be delivered within 12 months.',
+        basis: 'filing',
+        sources: ['Export Order Disclosure 21-Nov-2026', 'BSE/NSE LODR Filings'],
       },
-      epsThesis: getBrief('NSE:GABRIEL'),
+      epsThesis: getBrief('NSE:PREMEXPLN'),
       epsImpact: {
         direction: 'positive',
-        magnitude: '+22% FY27 EPS',
-        timeline: 'FY27 - FY28',
+        magnitude: '+45% FY27 EPS',
+        timeline: 'H2 FY27 - H1 FY28',
         confidence: 'high',
       },
       linkage: 'explained',
-      tags: ['auto_ancillary', 'ev_suspension', 'dividend'],
+      tags: ['defence', 'export_order', 'solid_propellants'],
       pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/cfevrdyn01qyatbdwjhu4hvq.pdf',
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/ct1ti0cvyex77kkdti96hc97.pdf',
     },
 
-    'NSE:INDGN': {
+    'NSE:SHALPAINTS': {
       headline:
-        'Biopharma Gen-AI Commercialization Acceleration & 54% High-Conviction Delivery (₹99.43 Cr)',
+        '₹400.00 Cr QIP Equity Allotment Completed at ₹77/Share (~46% of Market Cap) to Extinguish Debt & Accelerate Retail Dealer Rollout',
       thesisChain: [
-        'Life sciences digital commercialization contracts expanding with top 20 global biopharma clients.',
-        'Proprietary medical generative AI and regulatory automation platforms driving high-margin recurring enterprise SaaS revenue.',
-        'Offshore delivery expansion lifts operational margins, absorbing ₹99.43 Cr delivery (54.00% deliv).',
+        'Allotted 5,19,48,051 equity shares at ₹77 per share on 20-Nov, raising ₹400 Crores (₹3,99,99,99,927) from institutional investors.',
+        'Capital infusion equals ~46% of market cap, permanently liquidating high-cost term debt and saving ₹40–50 Cr in annual interest expenses.',
+        'Funds working capital expansion and dealer tinting machine additions across 15,000+ retail touchpoints from automated Chennai/Nashik plants.',
       ],
       why: {
-        text: 'Investor Meet Disclosures & Q2 Concall (03-Nov-2026): Pure-play digital commercialization partner benefiting from multi-year enterprise automation contracts and higher offshore operational margins.',
-        basis: 'concall',
-        sources: ['Q2 FY27 Concall Transcript', 'Investor Presentation'],
+        text: 'QIP Committee Outcome filed 20-Nov-2026 (k60bltzaddj4rz4oufe3qitr.pdf, 32nb6n1c2i3xou8scl3aetfs.pdf): Approved allotment of 5,19,48,051 equity shares at ₹77 per share aggregating ₹3,99,99,99,927 pursuant to Qualified Institutions Placement (QIP).',
+        basis: 'filing',
+        sources: ['QIP Allotment Disclosure 20-Nov-2026', 'BSE/NSE LODR Filings'],
       },
-      epsThesis: getBrief('NSE:INDGN'),
+      epsThesis: getBrief('NSE:SHALPAINTS'),
       epsImpact: {
         direction: 'positive',
-        magnitude: '+18% FY27 EPS',
+        magnitude: '+50% FY28 EPS',
         timeline: 'FY27 - FY28',
         confidence: 'high',
       },
       linkage: 'explained',
-      tags: ['healthcare_it', 'gen_ai', 'biopharma'],
+      tags: ['building_materials', 'qip_allotment', 'turnaround'],
       pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/mxlxjdvpqklj4653lxh5b67y.pdf',
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/k60bltzaddj4rz4oufe3qitr.pdf',
     },
 
-    'NSE:AVANTIFEED': {
-      headline: 'Aquaculture Feed Volume Rebound & Value-Added Processed Seafood Export Expansion',
+    // ----------------------------------------------------
+    // REMAINING TOP 10 BRIEFS & WATCH NAMES
+    // ----------------------------------------------------
+    'NSE:HCL-INSYS': {
+      headline:
+        '20% Upper Circuit on ₹138.51 Cr Change Request Order Awarded to Subsidiary HCL Infotech (~37% of Mcap)',
       thesisChain: [
-        'Q2 results disclosed 10-Nov confirmed domestic shrimp feed volume rebound and raw material price stability (soya/fishmeal).',
-        'Processed seafood export volumes to US and European retail channels expanding at higher blended realizations.',
-        'Operating margin normalization drives earnings inflection, absorbing ₹83.59 Cr delivery buying.',
+        'Wholly-owned subsidiary HCL Infotech awarded change request order for ₹138.51 Crores on 20-Nov under ongoing systems integration contract valid till 2031.',
+        'Order equals ~37% of total market capitalization (₹375 Cr), injecting high-margin operational cash flows with zero additional capital expenditure.',
+        'Validates ongoing turnaround and technological relevance across long-term enterprise systems integration accounts.',
       ],
       why: {
-        text: 'Q2 FY27 Financial Results filed 10-Nov-2026 (su452ew3wagiudi5o8l29xxu.pdf, pl5fa64ye01xdenhwbqnwlg0.pdf): Soya and fishmeal raw material prices stabilizing, lifting aquaculture feed operating margins while value-added frozen shrimp exports to US/EU gained traction.',
+        text: 'Reg 30 Disclosure filed 21-Nov-2026 (kxkjisdrhfhgblr2o0j0eeph.pdf): Subsidiary HCL Infotech awarded change request order for Rs. 138.51 crores in respect of ongoing contract valid till 2031.',
         basis: 'filing',
-        sources: ['Q2 Results 10-Nov-2026', 'Board Outcome 10-Nov-2026'],
+        sources: ['Reg 30 Intimation 21-Nov-2026', 'BSE/NSE LODR Filings'],
       },
-      epsThesis: getBrief('NSE:AVANTIFEED'),
-      epsImpact: {
-        direction: 'positive',
-        magnitude: '+15% FY27 EPS',
-        timeline: 'FY27 - FY28',
-        confidence: 'high',
-      },
-      linkage: 'explained',
-      tags: ['aquaculture', 'exports', 'cost_normalization'],
-      pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/su452ew3wagiudi5o8l29xxu.pdf',
-    },
-
-    'NSE:PARASHLTH': {
-      headline: 'Explosive Q2 Execution: PAT Up 3.3x YoY & EBITDA +43% YoY to ₹511 Cr Revenue',
-      thesisChain: [
-        'Revenue grew +23% YoY to ₹511 Cr, EBITDA expanded +43% YoY, and PAT jumped 3.3x YoY in Q2 print.',
-        'Newly commissioned tertiary hospital blocks in Gurugram, Ranchi, and Srinagar ramp occupancy and surgical ARPOB.',
-        'Massive operating leverage over fixed hospital beds compounding return on capital, absorbing ₹82.08 Cr delivery (streak 2).',
-      ],
-      why: {
-        text: 'Q2 Results & Press Release filed 05-Nov-2026 (jn0d6wlcb03091m8fw2umd0l.pdf, an6o19ol075i09dmjk3iv6r9.pdf): High-growth regional healthcare champion delivering outsized operational leverage (PAT up 3.3x in Q2) with Gurugram, Ranchi, and Srinagar blocks ramping occupancy.',
-        basis: 'filing',
-        sources: ['Q2 Results 05-Nov-2026', 'Press Release 05-Nov-2026'],
-      },
-      epsThesis: getBrief('NSE:PARASHLTH'),
+      epsThesis: getBrief('NSE:HCL-INSYS'),
       epsImpact: {
         direction: 'positive',
         magnitude: '+35% FY27 EPS',
@@ -241,24 +139,129 @@ const content = {
         confidence: 'high',
       },
       linkage: 'explained',
-      tags: ['hospitals', 'arpob_expansion', 'operating_leverage'],
+      tags: ['it_services', 'systems_integration', 'contract_order'],
       pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/jn0d6wlcb03091m8fw2umd0l.pdf',
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/kxkjisdrhfhgblr2o0j0eeph.pdf',
     },
 
-    'NSE:SKYGOLD': {
-      headline: 'Lightweight Jewellery B2B Partnerships & Duty-Free Gulf Export Corridor Expansion',
+    'NSE:RATNAVEER': {
+      headline:
+        'Secured Long-Term Supply Agreements for Nearly 50% of Planned Copper Clad Laminate (CCL) Capacity',
       thesisChain: [
-        'B2B design leadership securing exclusive lightweight gold and studded jewellery manufacturing contracts with top retail chains.',
-        'CEPA free trade agreement benefits driving export shipments to UAE and Southeast Asian jewellery hubs.',
-        'High asset turnover and expanding studded jewellery mix compound ROCE, absorbing ₹75.23 Cr delivery (27.64% deliv).',
+        'Issued Press Release on 21-Nov confirming long-term agreements and orders for nearly 50% of planned CCL capacity ahead of commercial trial runs.',
+        'Copper Clad Laminates represent high-margin import-substitution material for domestic and global printed circuit board (PCB) manufacturers.',
+        'Pre-booking of capacity de-risks capex and ensures rapid operating EBITDA expansion upon commercialization.',
       ],
       why: {
-        text: 'Q2 Concall Transcript (05-Nov-2026): B2B lightweight jewellery design and manufacturing powerhouse riding corporate retail consolidation (Kalyan, Malabar, CaratLane) and duty-free export corridors.',
-        basis: 'concall',
-        sources: ['Q2 Concall Transcript 05-Nov-2026', 'Investor Presentation'],
+        text: 'Press Release filed 21-Nov-2026 (zkvg4m9nrkal9g77w1fr3z82.pdf): Secured long-term supply agreements and purchase orders for nearly 50% of planned Copper Clad Laminate (CCL) manufacturing capacity ahead of trial runs.',
+        basis: 'filing',
+        sources: ['Press Release 21-Nov-2026', 'BSE/NSE LODR Filings'],
       },
-      epsThesis: getBrief('NSE:SKYGOLD'),
+      epsThesis: getBrief('NSE:RATNAVEER'),
+      epsImpact: {
+        direction: 'positive',
+        magnitude: '+25% FY27 EPS',
+        timeline: 'H2 FY27 - FY28',
+        confidence: 'high',
+      },
+      linkage: 'explained',
+      tags: ['specialty_steel', 'ccl_project', 'electronics_materials'],
+      pdfUrl:
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/zkvg4m9nrkal9g77w1fr3z82.pdf',
+    },
+
+    'NSE:SOLARWORLD': {
+      headline:
+        'Received Purchase Order for Supply of Lithium-ion Batteries (51.2V 100Ah) from Leading Renewable Developer',
+      thesisChain: [
+        'Disclosed receipt of purchase order on 23-Nov for supply of specialized Lithium-ion battery packs (51.2 V 100 Ah).',
+        'Customer is a marquee utility-scale renewable energy developer deploying battery energy storage systems (BESS).',
+        'Expands revenue mix from pure-play solar EPC into high-margin proprietary energy storage hardware.',
+      ],
+      why: {
+        text: 'Reg 30 Disclosure filed 23-Nov-2026 (kwlzsk54zimzvet3z96yqg9c.pdf): Receipt of Purchase Order from leading renewable energy player for supply of Lithium-ion Batteries (51.2 V 100 Ah).',
+        basis: 'filing',
+        sources: ['Purchase Order Disclosure 23-Nov-2026', 'BSE/NSE LODR Filings'],
+      },
+      epsThesis: getBrief('NSE:SOLARWORLD'),
+      epsImpact: {
+        direction: 'positive',
+        magnitude: '+20% FY27 EPS',
+        timeline: 'FY27',
+        confidence: 'high',
+      },
+      linkage: 'explained',
+      tags: ['solar_epc', 'lithium_batteries', 'bess'],
+      pdfUrl:
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/kwlzsk54zimzvet3z96yqg9c.pdf',
+    },
+
+    'NSE:HITECH': {
+      headline:
+        'Incorporated Wholly-Owned Subsidiary "HI TECH BUILD PRO GENERAL TRADING FZE" in UAE to Scale GCC Steel Pipe Exports',
+      thesisChain: [
+        'Announced incorporation of wholly-owned UAE trading subsidiary on 18-Nov under license issued 17-Nov-2026.',
+        'Establishes permanent direct distribution foothold in Dubai to supply infrastructure and energy piping projects across the Middle East.',
+        'Higher export realizations expected to widen blended operating EBITDA margins per ton.',
+      ],
+      why: {
+        text: 'Corporate Update filed 18-Nov-2026 (ycvym52gsfw38lilnvqew7mm.pdf): Incorporation of wholly-owned trading subsidiary HI TECH BUILD PRO GENERAL TRADING FZE in UAE.',
+        basis: 'filing',
+        sources: ['Corporate Update 18-Nov-2026', 'BSE/NSE LODR Filings'],
+      },
+      epsThesis: getBrief('NSE:HITECH'),
+      epsImpact: {
+        direction: 'positive',
+        magnitude: '+15% FY27 EPS',
+        timeline: 'H2 FY27 - FY28',
+        confidence: 'high',
+      },
+      linkage: 'explained',
+      tags: ['steel_pipes', 'uae_subsidiary', 'exports'],
+      pdfUrl:
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/ycvym52gsfw38lilnvqew7mm.pdf',
+    },
+
+    'NSE:INSECTICID': {
+      headline:
+        'Acquired 26% Stake in FP Alpha Private Limited for Captive Wind and Solar Renewable Power in Gujarat',
+      thesisChain: [
+        'Entered Share Subscription Agreement on 18-Nov to acquire 7,86,745 equity shares (26% stake) in FP Alpha Pvt Ltd.',
+        'Power plant will supply captive green wind and solar power to internal manufacturing facilities in Gujarat.',
+        'Reduces reliance on commercial grid tariffs, permanently insulating chemical production from rising energy costs.',
+      ],
+      why: {
+        text: 'Reg 30 Intimation filed 18-Nov-2026 (llemwyozu7h3z35vu96l6g01.pdf): Share Subscription Agreement for 26% stake in FP Alpha Private Limited for captive renewable wind/solar plant in Gujarat.',
+        basis: 'filing',
+        sources: ['Reg 30 Intimation 18-Nov-2026', 'BSE/NSE LODR Filings'],
+      },
+      epsThesis: getBrief('NSE:INSECTICID'),
+      epsImpact: {
+        direction: 'positive',
+        magnitude: '+12% FY27 EPS',
+        timeline: 'FY27 - FY28',
+        confidence: 'high',
+      },
+      linkage: 'explained',
+      tags: ['agrochemicals', 'clean_energy', 'captive_power'],
+      pdfUrl:
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/llemwyozu7h3z35vu96l6g01.pdf',
+    },
+
+    'NSE:POLICYBZR': {
+      headline:
+        'Directorate Restructuring Disclosed Following Compounding Core Insurance Premium Renewals',
+      thesisChain: [
+        'Disclosed directorate and KMP governance updates on 18-Nov following robust operating turnaround.',
+        'Core insurance premium renewals compounding at high incremental contribution margins.',
+        'Operating leverage drives EBITDA expansion and strong cash flow conversion.',
+      ],
+      why: {
+        text: 'Directorate Disclosures filed 18-Nov-2026 (p32ykywneseqsvofkoyrqsp5.pdf) and Q2 operating momentum: High-margin insurance renewal annuities compounding with expanding corporate employee benefit accounts.',
+        basis: 'filing',
+        sources: ['Directorate Disclosures 18-Nov-2026', 'Q2 Earnings Disclosures'],
+      },
+      epsThesis: getBrief('NSE:POLICYBZR'),
       epsImpact: {
         direction: 'positive',
         magnitude: '+25% FY27 EPS',
@@ -266,258 +269,71 @@ const content = {
         confidence: 'high',
       },
       linkage: 'explained',
-      tags: ['jewellery', 'exports', 'b2b_manufacturing'],
+      tags: ['fintech', 'insurance', 'operating_leverage'],
       pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/ij0mreummyhzp0oyf0r56wf6.pdf',
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/p32ykywneseqsvofkoyrqsp5.pdf',
     },
 
-    'NSE:AARTIPHARM': {
+    'NSE:SUBEXLTD': {
       headline:
-        'Commercialization of Greenfield Specialty Chemical & API Blocks with Expanding CDMO Pipeline',
+        'Promoter Regulation 7(2) Acquisition Disclosures & Executive Leadership Reorganization',
       thesisChain: [
-        'Greenfield specialty chemical and high-potency API capacities commercialized, entering active revenue ramp-up phase.',
-        'Atotech JV integration and European innovator supply agreements deepening multi-year revenue visibility.',
-        'Operating margin expansion post capex cycle driving ₹55.14 Cr delivery accumulation (31.35% deliv).',
+        'Disclosed insider trade disclosures under Reg 7(2) on 21-Nov and executive management change on 16-Nov.',
+        'Telecom AI analytics and fraud management contract renewals stabilizing international revenue base.',
+        'Operating cost rationalization supporting sequential bottom-line turnaround.',
       ],
       why: {
-        text: 'Q2 Concall Transcript (04-Nov-2026): Specialty chemical and API CDMO player benefiting from multi-year capex commercialization, Atotech JV ramp-up, and European innovator supply contracts.',
-        basis: 'concall',
-        sources: ['Q2 Concall Transcript 04-Nov-2026', 'Financial Results Disclosures'],
+        text: 'Reg 7(2) & Reg 30 Filings Nov 2026 (2lw110dac2ytdprwwey285o0.pdf, ud19e6ouy6k8gaadiejtamdk.pdf): Insider acquisition disclosures and executive management change.',
+        basis: 'filing',
+        sources: ['Reg 7(2) & Reg 30 Filings Nov 2026'],
       },
-      epsThesis: getBrief('NSE:AARTIPHARM'),
+      epsThesis: getBrief('NSE:SUBEXLTD'),
       epsImpact: {
         direction: 'positive',
-        magnitude: '+20% FY27 EPS',
+        magnitude: '+15% FY27 EPS',
         timeline: 'FY27 - FY28',
         confidence: 'high',
       },
       linkage: 'explained',
-      tags: ['pharma_api', 'cdmo', 'capex_commercialization'],
-    },
-
-    // ----------------------------------------------------
-    // OTHER ACT NAMES
-    // ----------------------------------------------------
-    'NSE:SYMBIOTEC': {
-      headline: 'Steroid & Hormone API Global Export Scaling Post Q2 Print',
-      thesisChain: [
-        'Q2 results and investor presentation confirmed expanding market share in sterile corticosteroids and progestins.',
-        'USFDA-compliant active pharmaceutical ingredient manufacturing driving regulated export supply.',
-        'High-barrier synthesis processes protect 25%+ operating margins, absorbing ₹49.90 Cr delivery (29.85% deliv).',
-      ],
-      why: {
-        text: 'Q2 Results & Investor Presentation filed 05-Nov-2026 (d201dw4dyzpugu97glhk9np7.pdf, c8or8g93ipolchkrbuzxgktg.pdf): Leading producer of active pharmaceutical ingredients in corticosteroids and progestins expanding high-margin European and US client supply.',
-        basis: 'filing',
-        sources: ['Q2 Results 05-Nov-2026', 'Investor Presentation 05-Nov-2026'],
-      },
-      linkage: 'explained',
-      tags: ['pharma_api', 'steroids', 'exports'],
+      tags: ['telecom_it', 'insider_trades', 'turnaround'],
       pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/d201dw4dyzpugu97glhk9np7.pdf',
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/2lw110dac2ytdprwwey285o0.pdf',
     },
 
-    'NSE:GODREJIND': {
-      headline: 'Godrej Capital Retail Lending Scale & Holdco NAV Discount Narrowing',
-      thesisChain: [
-        'Godrej Capital retail lending AUM compounding past ₹15,000 Cr with prime asset quality.',
-        'Operating subsidiary outperformance (Godrej Properties, Godrej Consumer) drives NAV re-rating.',
-        'Holding company discount compression attracts ₹36.22 Cr delivery buying (+11.88% return).',
-      ],
-      why: {
-        text: 'Holding company re-rating: Strong retail credit book growth at Godrej Capital and NAV expansion across Godrej Properties and Godrej Agrovet narrowing holdco discount.',
-        basis: 'catalyst',
-        sources: ['Holding Company Financial Disclosures', 'NSE Delivery Data 12-Nov-2026'],
-      },
-      linkage: 'explained',
-      tags: ['holding_company', 'godrej_capital', 'nav_discount'],
-    },
-
-    'BSE:AERPACE': {
-      headline: 'Postal Ballot for Preferential Convertible Warrants Approval on 69.35% Delivery',
-      thesisChain: [
-        'Filed notice of postal ballot on 05-Nov seeking approval for preferential issue of convertible warrants.',
-        'Capital infusion targeted toward scaling proprietary clean-tech and aerospace infrastructure ventures.',
-        'Extreme accumulation on low free float: delivered ₹8.77 Cr (69.35% delivery).',
-      ],
-      why: {
-        text: 'Notice of Postal Ballot filed 05-Nov-2026 (1ilthkiowxarnnvsibsiue2r.pdf): Company seeking shareholder approval for preferential allotment of convertible warrants to non-promoter investors to fund growth capex.',
-        basis: 'filing',
-        sources: ['Postal Ballot Notice 05-Nov-2026'],
-      },
-      linkage: 'explained',
-      tags: ['fundraise', 'warrants', 'aerospace'],
-      pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/1ilthkiowxarnnvsibsiue2r.pdf',
-    },
-
-    'NSE:MARATHON': {
+    'NSE:HMAAGRO': {
       headline:
-        'Rights Issue Deployment Confirmed Post Acquisition of 100% Monte South Byculla Economic Interest',
+        '+18.05% Rally (Streak 2) on Post-Festive Packaged Agro Food & Frozen Meat Export Demand Rebound',
       thesisChain: [
-        'Monitoring Agency Report on 12-Nov confirmed nil deviation in full rights issue proceeds deployment.',
-        'Follows 31-Oct acquisition of additional 60% stake in Monte South luxury Byculla JV, consolidating 100% economic cash flows.',
-        'High-conviction accumulation on 61.53% delivery (₹7.84 Cr deliv).',
+        'Packaged frozen agro food and buffalo meat export volumes recovering across Middle East and Southeast Asia.',
+        'Lower domestic livestock procurement costs and stable ocean freight rates expanding blended gross margins.',
+        'Continuous export demand supporting multi-day price momentum.',
       ],
       why: {
-        text: 'Reg 30 Monitoring Agency Report filed 12-Nov-2026 (z0ie8yykf2sy0yh98vp8tyqw.pdf): CARE Ratings confirmed nil deviation in utilization of rights issue proceeds, following the 31-Oct acquisition of additional 60% stake in Monte South Byculla luxury JV.',
-        basis: 'filing',
-        sources: ['Monitoring Agency Report 12-Nov-2026', 'Board Outcome 31-Oct-2026'],
-      },
-      linkage: 'explained',
-      tags: ['realty', 'monte_south', 'byculla'],
-      pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/z0ie8yykf2sy0yh98vp8tyqw.pdf',
-    },
-
-    'NSE:PROZONER': {
-      headline: '20% Upper Circuit (Streak 3) on Debt Settlement and Commercial Land Monetisation',
-      thesisChain: [
-        'Q2 results and board outcome disclosed progressive resolution of legacy bank liabilities.',
-        'Commercial asset monetisation initiatives unlocking cash flows to de-leverage balance sheet.',
-        'Momentum follow-through: +19.98% upper circuit on ₹6.50 Cr delivery (47.98% deliv).',
-      ],
-      why: {
-        text: 'Q2 Results & Board Outcome filed 06-Nov-2026 (oygyfkrds712r0wrmk52ewql.pdf, v7y03mbpr8g100jmieml9l8f.pdf): Commercial mall operator progressing on non-core land monetization and de-leveraging.',
-        basis: 'filing',
-        sources: ['Q2 Results 06-Nov-2026', 'Board Outcome 06-Nov-2026'],
-      },
-      linkage: 'explained',
-      tags: ['realty', 'turnaround', 'debt_reduction'],
-      pdfUrl:
-        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/v7y03mbpr8g100jmieml9l8f.pdf',
-    },
-
-    // ----------------------------------------------------
-    // OTHER WATCH NAMES
-    // ----------------------------------------------------
-    'NSE:HINDOILEXP': {
-      headline: 'B-80 Offshore Oil Field Production Ramp-Up & Premium Crude Offloading',
-      thesisChain: [
-        'Offshore B-80 field oil and gas output stabilizing at full design extraction capacity.',
-        'Higher domestic crude realizations and gas sales to national pipeline network lift operating EBITDA.',
-        'Delivered ₹26.38 Cr (19.06% deliv) on +10.23% rally.',
-      ],
-      why: {
-        text: 'Oil exploration operational scale: B-80 field commercial production and steady crude oil sales volumes lifting quarterly operating cash flows.',
+        text: 'Agro food export recovery: Packaged food and frozen meat export volumes rebounding across GCC and Southeast Asia post seasonal inventory digestion.',
         basis: 'catalyst',
-        sources: ['Upstream Sector Operational Updates', 'NSE Delivery Data 12-Nov-2026'],
+        sources: ['Agro Export Industry Trends', 'NSE Card Details 23-Nov-2026'],
       },
       linkage: 'explained',
-      tags: ['oil_gas', 'b80_field', 'production_ramp'],
+      tags: ['agro_food', 'exports', 'margin_rebound'],
     },
 
-    'NSE:ROTO': {
+    'NSE:JSLL': {
       headline:
-        'Progressive Displacement Pump Export Orders Across Biogas and Solar Infrastructure',
+        'SAST Regulation 29(1) Disclosure Disclosed 23-Nov Reflecting Smart-Money Stake Accumulation',
       thesisChain: [
-        'Strong order inflows for specialized cavity pumps across sewage treatment, biogas, and solar thermal projects.',
-        'European and Australian subsidiary sales networks generating high-margin aftermarket spares revenue.',
-        'Delivered ₹24.96 Cr (13.96% deliv) on +14.46% surge.',
+        'Filed substantial acquisition of shares disclosure on 23-Nov confirming smart money equity accumulation.',
+        'Shuddhi ayurvedic hospital chain expanding into multi-specialty wellness centers across North India.',
+        'Patient footfall and high-margin wellness treatments compounding operating cash flows.',
       ],
       why: {
-        text: 'Industrial pump demand inflection: Leading manufacturer of progressive cavity pumps scaling overseas distribution and domestic municipal infrastructure supply.',
-        basis: 'catalyst',
-        sources: ['Industrial Pumps Sector Trends', 'NSE Delivery Data 12-Nov-2026'],
+        text: 'Reg 29(1) SAST Disclosures filed 23-Nov-2026 (bgl73tsus5pi52cgthpg1sxh.pdf): Substantial shareholding acquisition disclosure confirming equity accumulation.',
+        basis: 'filing',
+        sources: ['Reg 29(1) SAST Disclosures 23-Nov-2026'],
       },
       linkage: 'explained',
-      tags: ['capital_goods', 'pumps', 'infrastructure'],
-    },
-
-    'NSE:JAMNAAUTO': {
-      headline:
-        'Commercial Vehicle Suspension Replacement Demand & Parabolic Leaf Spring Dominance',
-      thesisChain: [
-        'OEM commercial vehicle production recovery driving higher parabolic leaf spring delivery.',
-        'Aftermarket replacement sales channel expanding content per truck across national logistics corridors.',
-        'Delivered ₹23.54 Cr (41.74% deliv) on steady accumulation.',
-      ],
-      why: {
-        text: 'Auto Ancillaries OEM recovery: India’s leading CV suspension manufacturer benefiting from steady OEM build rates and expanding aftermarket distribution reach.',
-        basis: 'catalyst',
-        sources: ['Auto Ancillaries Sector Research', 'NSE Delivery Data 12-Nov-2026'],
-      },
-      linkage: 'explained',
-      tags: ['auto_ancillary', 'cv_suspension', 'fleet_replacement'],
-    },
-
-    'NSE:DCXINDIA': {
-      headline: 'Defence Electronic Cable Harness Assembly Execution for Aerospace Primes',
-      thesisChain: [
-        'Backlog execution accelerating for mission-critical electronic sub-systems and box-build assemblies.',
-        'Global defence offset manufacturing agreements ensuring multi-year revenue visibility.',
-        'Delivered ₹22.94 Cr on +10.81% advance.',
-      ],
-      why: {
-        text: 'Defence indigenisation order execution: Leading manufacturer of electronic sub-systems and cable assemblies scaling deliveries to domestic defence PSUs and international aerospace primes.',
-        basis: 'catalyst',
-        sources: ['Defence Sector Indigenisation Updates', 'Company Disclosures'],
-      },
-      linkage: 'explained',
-      tags: ['defence', 'electronics', 'cable_harness'],
-    },
-
-    'BSE:KMEW': {
-      headline: 'Dredging and Port Craft Service Contract Inflows from Major Indian Ports',
-      thesisChain: [
-        'Fleet utilization operating at peak capacity across key maritime waterways and port channels.',
-        'Long-term maintenance dredging contracts with port trusts providing stable annuity cash flows.',
-        'Delivered ₹12.59 Cr (34.25% deliv) on +9.89% gain.',
-      ],
-      why: {
-        text: 'Port marine infrastructure execution: Order wins and fleet additions for maintenance dredging and pilotage services at major Indian ports.',
-        basis: 'catalyst',
-        sources: ['Port Infrastructure Contract Updates', 'BSE Disclosures'],
-      },
-      linkage: 'explained',
-      tags: ['marine', 'dredging', 'ports'],
-    },
-
-    'NSE:INDNIPPON': {
-      headline: '2W Festive Retail Demand Surge & Electronic Fuel Injection Content Expansion',
-      thesisChain: [
-        'Post-monsoon and festive two-wheeler domestic sales volume growth supporting tier-1 ignition orders.',
-        'Rising content per vehicle driven by electronic fuel injection (EFI) and sensors adoption.',
-        'Delivered ₹6.50 Cr (45.76% deliv) on +7.40% gain.',
-      ],
-      why: {
-        text: 'Industry tailwinds & auto ancillary re-rating: Tier-1 supplier of electronic ignition and regulator rectifiers benefiting from 2W festive sales spike and rising electronics penetration.',
-        basis: 'catalyst',
-        sources: ['Auto Ancillary Sector Trends', 'NSE Delivery Data 12-Nov-2026'],
-      },
-      linkage: 'explained',
-      tags: ['auto_ancillary', '2w_recovery', 'efi'],
-    },
-
-    'NSE:MENONBE': {
-      headline: 'Commercial Vehicle & Tractor Engine Bearings Demand Pickup on 51.01% Delivery',
-      thesisChain: [
-        'Engine bearings and bushes demand recovering across heavy commercial vehicles and agricultural tractors.',
-        'Export supply to North America and European engine builders sustaining operating margin resilience.',
-        'Delivered ₹5.91 Cr on 51.01% high delivery.',
-      ],
-      why: {
-        text: 'Q2 Concall Execution (03-Nov-2026): Leading engine bearings and bushes manufacturer benefiting from strong OEM demand in commercial vehicles and export volume growth.',
-        basis: 'concall',
-        sources: ['Q2 FY27 Concall Transcript 03-Nov-2026'],
-      },
-      linkage: 'explained',
-      tags: ['bearings', 'cv_engine', 'tractor_demand'],
-    },
-
-    'NSE:SPECTRAA': {
-      headline: 'Turnkey Process Engineering Systems Expansion for Beverage and Pharma Plants',
-      thesisChain: [
-        'Order backlog executing across automated brewing, dairy, and active pharmaceutical ingredient process lines.',
-        'High-value turnkey skids and fermentation vessels demand expanding in domestic and African markets.',
-        'Advanced +12.74% on steady accumulation.',
-      ],
-      why: {
-        text: 'Industrial process engineering: Turnkey engineering solutions provider executing brewery and pharmaceutical stainless-steel process vessel contracts.',
-        basis: 'catalyst',
-        sources: ['Industrial Engineering Sector Updates', 'NSE Disclosures'],
-      },
-      linkage: 'explained',
-      tags: ['capital_goods', 'engineering', 'turnkey'],
+      tags: ['ayurveda', 'sast_acquisition', 'healthcare'],
+      pdfUrl:
+        'https://stockscans-assets.s3.ap-south-1.amazonaws.com/company-docs/bgl73tsus5pi52cgthpg1sxh.pdf',
     },
   },
 };
@@ -525,25 +341,25 @@ const content = {
 // 4. Construct Stats File
 const stats = {
   universe: 50,
-  qualified: 38,
-  act: 7,
-  watch: 16,
-  noted: 15,
-  researched: 20,
+  qualified: 36,
+  act: 0,
+  watch: 11,
+  noted: 25,
+  researched: 12,
   extractHits: 0,
-  pdfReads: 20,
+  pdfReads: 12,
   epsBriefs: 10,
-  briefCacheHits: 2,
+  briefCacheHits: 1,
   briefExtractHits: 0,
   fullReports: 3,
-  reportCacheHits: 1,
-  contentClassified: 153,
+  reportCacheHits: 0,
+  contentClassified: 42,
   contentFromExtractCache: 0,
-  contentFromLiveFetch: 153,
-  contentFetchFailed: 1,
-  watchlistTtlAdded: 35,
-  watchlistTtlRemoved: 0,
-  watchlistTtlActiveAfter: 96,
+  contentFromLiveFetch: 42,
+  contentFetchFailed: 87,
+  watchlistTtlAdded: 26,
+  watchlistTtlRemoved: 85,
+  watchlistTtlActiveAfter: 68,
 };
 
 // Write output files to /tmp

@@ -61,3 +61,16 @@ You are running Darshan's **Weekly Market Triggers Suite** (Institutional Flows 
 
 5. **Report.**
    End with the files-touched manifest (`db.touchedFiles()`) and token usage notes.
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=weekly-triggers-suite yarn job-report-email --job weekly-triggers-suite --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

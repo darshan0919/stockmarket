@@ -20,10 +20,8 @@ const fs = require('fs');
 const path = require('path');
 const { TradingViewClient } = require('@stock/api');
 const { sendHtmlEmail } = require('@stock/cloud-utils');
-const { loadEnv, argValue } = require('./lib/env');
+const { argValue } = require('./lib/env');
 const { cachePath } = require('./lib/db');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const { computeIndexGains, indexGainsTableHtml, TOP_UNIVERSE_SIZE } = require('./lib/indexGains');
 
 /** Per-period configuration. `field` is the UsStockRow property holding that period's return. */
@@ -288,25 +286,21 @@ async function main({ period, jobName, noEmail = false, force = false, client } 
 }
 
 if (require.main === module) {
-  loadEnv(argValue('--env-file'));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
   const period = argValue('--period');
   const cfg = PERIODS[period];
   if (!cfg) {
     console.error(`usGainersDigest: --period must be one of: ${Object.keys(PERIODS).join(', ')}`);
     process.exit(1);
   }
-  const jobName = resolveJobName(cfg.defaultJob);
-  main({
-    period,
-    jobName,
-    noEmail: process.argv.includes('--no-email'),
-    force: process.argv.includes('--force'),
-  })
-    .catch((e) => {
-      console.error('usGainersDigest failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  runMainWithFailureReport(cfg.defaultJob, async (jobName) => {
+    await main({
+      period,
+      jobName,
+      noEmail: process.argv.includes('--no-email'),
+      force: process.argv.includes('--force'),
+    });
+  });
 }
 
 module.exports = {

@@ -1336,10 +1336,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-  try {
-    main();
-  } catch (err) {
-    console.error(err);
-    process.exit(1);
-  }
+  const { runMainWithFailureReport } = require('./jobFailureTracker');
+  runMainWithFailureReport('daily-gainers-signal-stockmarket', async () => main(), {
+    stage: 'classifier',
+  });
 }

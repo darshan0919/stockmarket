@@ -118,7 +118,7 @@ Official high-speed in-memory endpoints exposed by NSE via Streamable HTTP (JSON
   - Bhavcopy / Historical / Master: `https://mcp.nseindia.in/bhavcopy/cm/mcp`
   - Live Capital Market: `https://mcp.nseindia.in/cmmkt/mcp`
 - **Protocol**: JSON-RPC 2.0 over Streamable HTTP (Content-Type: `application/json`, Accept: `application/json, text/event-stream`).
-- **Auth**: No API key (public beta). Requires handshake initialization (`method: "initialize"` with protocolVersion `2024-11-05`), session header (`Mcp-Session-Id`), and browser headers (`Origin: https://www.nseindia.com`, `Referer: https://www.nseindia.com/`, standard `User-Agent`).
+- **Auth**: No API key (public beta). Requires handshake initialization (`method: "initialize"` with protocolVersion `2025-11-25`), optional session header (`Mcp-Session-Id` when returned; NSE's 2025-11-25 servers operate statelessly without returning `Mcp-Session-Id`), and browser headers (`Origin: https://www.nseindia.com`, `Referer: https://www.nseindia.com/`, standard `User-Agent`).
 - **Response Format**: SSE event stream (`event:message\ndata:{"jsonrpc":"2.0",...}\n\n`). Unpacked `result.content[0].text` contains JSON string payloads.
 
 ### 4.1 Historical Daily OHLCV (`get_stock_history`)
@@ -360,6 +360,77 @@ Response:
 
 ---
 
+### 4.6 Top Gainers / Losers (`get_top_movers`)
+
+- **Server**: `https://mcp.nseindia.in/bhavcopy/cm/mcp`
+- **Client Method**: `NseClient.prototype.getTopMovers({ date, n, direction })`
+- **Tool Name**: `get_top_movers`
+
+| Parameter   | Type      | Required | Description                                   |
+| :---------- | :-------- | :------- | :-------------------------------------------- |
+| `date`      | `string`  | Yes      | `YYYY-MM-DD` or `'today'`                     |
+| `n`         | `integer` | Yes      | Number of stocks (1–50, default 50 in client) |
+| `direction` | `string`  | Yes      | `'gain'` for top gainers, `'loss'` for losers |
+
+#### Response
+
+```json
+{
+  "date": "2026-12-01",
+  "requested_date": "2026-12-02",
+  "direction": "gainers",
+  "count": 5,
+  "stocks": [
+    {
+      "symbol": "CORONA",
+      "close": 2216.47,
+      "prev_close": 1730.0,
+      "high": 2216.47,
+      "low": 2216.47,
+      "volume": 2311851,
+      "pct_change": 28.12
+    }
+  ]
+}
+```
+
+---
+
+### 4.7 Top Stocks by Volume / Value (`get_top_by_volume`)
+
+- **Server**: `https://mcp.nseindia.in/bhavcopy/cm/mcp`
+- **Client Method**: `NseClient.prototype.getTopByVolume({ date, n, sortBy })`
+- **Tool Name**: `get_top_by_volume`
+
+| Parameter | Type      | Required | Description                                          |
+| :-------- | :-------- | :------- | :--------------------------------------------------- |
+| `date`    | `string`  | Yes      | `YYYY-MM-DD` or `'today'`                            |
+| `n`       | `integer` | Yes      | Number of stocks (1–50, default 50 in client)        |
+| `sortBy`  | `string`  | Yes      | `'volume'` (traded qty) or `'value'` (turnover in ₹) |
+
+#### Response
+
+```json
+{
+  "date": "2026-12-01",
+  "requested_date": "2026-12-02",
+  "sort_by": "volume",
+  "count": 5,
+  "stocks": [
+    {
+      "symbol": "IDEA",
+      "series": "EQ",
+      "close": 11.83,
+      "pct_change": 1.63,
+      "volume": 374159572,
+      "traded_value": 4420972748.2
+    }
+  ]
+}
+```
+
+---
+
 ## 5. Corporates Financial Results (`/api/corporates-financial-results`)
 
 - **Method**: `GET`
@@ -411,3 +482,16 @@ Array of quarterly/annual filing objects:
   }
 ]
 ```
+
+---
+
+## 7. Daily Equity Bhavcopy Archives (`nsearchives.nseindia.com`)
+
+- **Method**: `GET` (static CDN ZIP archives, no Akamai cookie warmup required)
+- **Paths**:
+  - UDiFF (`>= 2024-07-08`): `https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{YYYYMMDD}_F_0000.csv.zip`
+  - Legacy (`1994-11 – 2024-07-05`): `https://nsearchives.nseindia.com/content/historical/EQUITIES/{YYYY}/{MON}/cm{DD}{MON}{YYYY}bhav.csv.zip`
+- **Client Method**: `NseClient.prototype.getEquityBhavcopy(isoDate)`
+- **Response**: ZIP archive containing a single CSV file with all NSE instruments for that date; HTTP `404` on market holidays (`null` returned). Prices are **unadjusted** for splits/bonuses.
+- **UDiFF Equity Columns**: `TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,...,OpnPric,HghPric,LwPric,ClsPric,...,PrvsClsgPric,...,TtlTradgVol,TtlTrfVal` (`FinInstrmTp === 'STK'`, cash equity `SctySrs` in `EQ|BE|BZ|SM|ST|SZ|BL|BT`).
+- **Legacy Equity Columns**: `SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP[,TOTALTRADES][,ISIN]`.

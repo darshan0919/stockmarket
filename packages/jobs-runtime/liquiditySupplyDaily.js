@@ -14,8 +14,6 @@
 const fs = require('fs');
 const { nse } = require('@stock/api');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const signalLedger = require('./lib/signalLedger');
 const { dailyValueCr, blockSpike, blockState, fii20, TH } = require('./lib/liquiditySupply');
 
@@ -130,13 +128,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(DETECTOR);
-  nse.setJobName && nse.setJobName(jobName);
-  main()
-    .catch((e) => {
-      console.error('liquiditySupplyDaily failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(DETECTOR, async (jobName) => {
+    nse.setJobName && nse.setJobName(jobName);
+    await main();
+  });
 }
 module.exports = { main };

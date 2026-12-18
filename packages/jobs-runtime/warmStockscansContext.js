@@ -282,9 +282,9 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch((e) => {
-    console.error('[warm] fatal:', e.message);
-    process.exit(1);
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('stockscans-context-warm', async () => {
+    await main();
   });
 }
 

@@ -19,6 +19,7 @@ const { loadEnv, argValue } = require('./lib/env');
 const { resolveJobName } = require('./lib/scriptJobName');
 const apiUsageTracker = require('./lib/apiUsageTracker');
 const { buildJobReport } = require('./lib/jobReportEmail');
+const { recordJobFailure } = require('./lib/jobFailureTracker');
 
 /** All values of a repeatable flag (`--attach a --attach b`). */
 function argValues(flag, argv = process.argv) {
@@ -45,10 +46,12 @@ async function main(argv = process.argv) {
     return { filename: path.basename(p), content: fs.readFileSync(p) };
   });
 
+  const status = argValue('--status', argv) || 'ok';
+  const title = argValue('--title', argv) || undefined;
   const { subject, html } = buildJobReport({
     job,
-    status: argValue('--status', argv) || 'ok',
-    title: argValue('--title', argv) || undefined,
+    status,
+    title,
     body,
     attachmentNames: attachments.map((a) => a.filename),
   });
@@ -60,6 +63,20 @@ async function main(argv = process.argv) {
     attachments,
     jobName: job,
   });
+
+  if (status === 'failed' || status === 'partial') {
+    recordJobFailure({
+      jobName: job,
+      stage: 'job-report-email',
+      status,
+      error: body || title || `Job reported status=${status}`,
+      title,
+      emailStatus: email.status || 'not_attempted',
+      emailReason: email.reason || email.error || null,
+    });
+  }
+
+  apiUsageTracker.flush(job);
   console.log(JSON.stringify({ job, subject, attachments: attachments.length, email }, null, 2));
   if (email.status !== 'sent') process.exitCode = 2;
   return { job, email };

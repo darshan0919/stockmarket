@@ -276,3 +276,14 @@ After running all 9 sections, compute the overall rating:
 - **RED (Accounting Quality: BAD)** — Any RED checklist item; OR Piotroski ≤3; OR CFO/PAT 3Y < 0.5; OR auditor change without clear rotation reason; OR CARO Para 3(ix)/(xi)/(xx) red flag; OR qualified opinion
 
 The rationale section must explicitly cite which threshold(s) drove the overall rating.
+
+## Additional Forensic & Governance Red Flags — Dhruv Bajaj (`@dhruvbajaj184`, 2021–2026)
+
+Sourced via `/learn-and-automate` (`sourceKey: "x:dhruvbajaj184"`). Check these explicitly alongside §2–§9 whenever applicable:
+
+- **CWIP Write-Off Offset Trap:** Never take CWIP at face value; flag general-reserve-to-P&L transfers used to offset CWIP write-offs without hitting reported PAT.
+- **Qualified Audit Bypassing Expenses via Other Equity:** Check audit qualifications and footnotes for expenses routed through Other Equity instead of the P&L (_Gravita_).
+- **Promoter Unsecured Loan-to-Equity Conversion Nuance:** Distinguish promoters who funded the company when banks refused (constructive) vs. raising fresh equity to repay themselves in cash (red flag).
+- **Micro-Cap Cash / Capital-Allocation Anomalies:** Flag sub-₹300 Cr micro-caps with low CFO conversion alongside large FDs; asset-light high-OPM companies suddenly announcing rights issues; companies parking excess cash in regular MFs or selling capex land; and pref-issue cancellations triggered when CMP falls below pref price.
+- **Low-Quality Business & Reverse-Merger Abuse:** Flag manufacturing firms pivoting into L1-bid EPC; reverse-merger acquisitions of tiny-revenue private entities at steep valuations (_Fischer Chemic_); and unrelated group mergers blocked by minority shareholders (_Geecee_).
+- **Turnaround PAT Quality & Restructuring Check:** Strip out **Deferred Tax Assets (DTA)** and non-operating **Other Income** in loss-to-profit turnarounds. Distinguish **refinancing** (debt rescheduling / rate cuts) from true **restructuring** (requires actual promoter equity infusion).

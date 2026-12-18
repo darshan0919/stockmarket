@@ -19,9 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { stockscans } = require('@stock/api');
 const { sendHtmlEmail } = require('@stock/cloud-utils');
-const { loadEnv, hasFlag, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
+const { hasFlag, argValue } = require('./lib/env');
 
 /**
  * Lazily resolve the saved-scan helper (lives in the `screener-api` package).
@@ -453,22 +451,18 @@ module.exports = {
 
 // CLI entry
 if (require.main === module) {
-  loadEnv(argValue('--env-file'));
-  const jobName = resolveJobName('watchlist-sync-stockmarket');
-  stockscans.setJobName(jobName);
-  main({
-    dryRun: hasFlag('--dry-run'),
-    weekdaysOnly: !hasFlag('--all-days'),
-    force: hasFlag('--force'),
-    scanId: argValue('--scan-id') || undefined,
-    watchlistId: argValue('--watchlist-id') || undefined,
-    scanName: argValue('--scan-name') || undefined,
-    watchlistName: argValue('--watchlist-name') || undefined,
-    radarId: argValue('--radar-id') || undefined,
-  })
-    .catch((e) => {
-      console.error(e.message);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('watchlist-sync-stockmarket', async (jobName) => {
+    stockscans.setJobName(jobName);
+    await main({
+      dryRun: hasFlag('--dry-run'),
+      weekdaysOnly: !hasFlag('--all-days'),
+      force: hasFlag('--force'),
+      scanId: argValue('--scan-id') || undefined,
+      watchlistId: argValue('--watchlist-id') || undefined,
+      scanName: argValue('--scan-name') || undefined,
+      watchlistName: argValue('--watchlist-name') || undefined,
+      radarId: argValue('--radar-id') || undefined,
+    });
+  });
 }

@@ -11,7 +11,7 @@ const { commitRows, computeStats, loadRaw } = require(`${lib}/xCapture`);
 /** One-time backfill: experts captured before stats existed get them computed from the raw cache. */
 function config() {
   for (const e of Object.values(experts.load().experts)) {
-    if ((e.coverage || e.coverageBy) && (!e.stats || e.stats.v !== 3))
+    if ((e.coverage || e.coverageBy) && (!e.stats || e.stats.v !== 4))
       experts.setStats(e.handle, computeStats(e.handle));
   }
   return experts.publicConfig();

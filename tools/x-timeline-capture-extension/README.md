@@ -53,11 +53,11 @@ Per user the KB stores one contiguous captured range `coverage {fromMs,toMs,exha
 
 Verify audits what the saved ranges _claim_ against X and the KB. It is refused while a capture runs. Per user and per stream that has coverage (never-captured streams are skipped) it:
 
-- re-fetches the newest page and checks each tweet exists in the KB, healing missing rows (plus reply parents);
+- re-fetches the last 90 days of each stream and checks each tweet exists in the KB, healing missing rows (plus reply parents);
 - probes the older edge with the stored cursor; a dead cursor is dropped and `toMs` shrinks to the last confirmed row;
 - checks an "exhausted" claim against X's `statuses_count` when X returns it (silently skipped when absent) and drops the claim if the KB holds far fewer posts.
 
-Result is stored as `verify:{at,state}` in coverage (popup shows ✓ verified / ⚠ check). Cost is ~5 requests per user; if X rate-limits, Verify reports "Rate-limited, try later". Nothing is deleted; a shrunk range just means the next Start re-walks the gap.
+Result is stored as `verify:{at,state}` in coverage (popup shows ✓ verified / ⚠ check). If X rate-limits mid-run, Verify pauses, waits for the reset window, and resumes automatically via Chrome alarms.
 
 ## Cancel
 

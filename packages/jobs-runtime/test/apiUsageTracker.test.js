@@ -86,4 +86,25 @@ describe('apiUsageTracker.flush (job-level, explicit-argument attribution — no
     expect(byJob['watchlist-daily-insights-stockmarket'].totalCalls).toBe(2);
     expect(byJob['daily-deals-digest'].totalCalls).toBe(1);
   });
+
+  test('flush also persists companion deliveryUsageTracker counts in the same process', () => {
+    const deliveryCounter = require('@stock/cloud-utils').deliveryUsageCounter;
+    deliveryCounter.reset();
+    deliveryCounter.record('daily-volume-rocketing-signal-stockmarket', {
+      status: 'skipped',
+      reason: 'GOOGLE_APP_PASSWORD not set',
+    });
+
+    // Even with zero API calls, flush persists companion delivery_summary.
+    expect(
+      tracker.flush('daily-volume-rocketing-signal-stockmarket', { date: '2026-12-08' })
+    ).toBeNull();
+    const deliv = db.find('events', (r) => r.type === 'delivery_summary');
+    expect(deliv).toHaveLength(1);
+    expect(deliv[0]).toMatchObject({
+      job: 'daily-volume-rocketing-signal-stockmarket',
+      skipped: 1,
+      bySkipReason: { 'GOOGLE_APP_PASSWORD not set': 1 },
+    });
+  });
 });

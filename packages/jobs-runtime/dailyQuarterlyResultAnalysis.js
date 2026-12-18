@@ -40,8 +40,6 @@ const { stockscans } = require('@stock/api');
 const { sendHtmlEmail } = require('@stock/cloud-utils');
 const { loadEnv, argValue, hasFlag } = require('./lib/env');
 const db = require('./lib/db');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const { buildJobReport } = require('./lib/jobReportEmail');
 const { stockscansFor } = require('./lib/resultHistory/runtime');
 
@@ -952,15 +950,19 @@ async function sendReportEmail(opts = {}) {
       docLink = '—';
     }
 
-    // To prevent SMTP connection timeouts (Gmail drops connections on large multi-megabyte payloads),
-    // cap inline attachments to at most 1 PDF under 600KB, relying primarily on Google Drive links.
+    // To prevent SMTP connection timeouts and TLS bad record MAC errors on large payloads,
+    // stream at most 1 PDF under 600KB via path, relying primarily on Google Drive links.
     if (pdfPath && fs.existsSync(pdfPath) && attachments.length < 1) {
-      const content = fs.readFileSync(pdfPath);
-      if (content.length <= 600 * 1024) {
-        attachments.push({
-          filename: path.basename(pdfPath),
-          content,
-        });
+      try {
+        const stat = fs.statSync(pdfPath);
+        if (stat.size <= 600 * 1024) {
+          attachments.push({
+            filename: path.basename(pdfPath),
+            path: pdfPath,
+          });
+        }
+      } catch (_statErr) {
+        // Fall back gracefully without inline attachment if unreadable
       }
     }
 
@@ -1146,13 +1148,10 @@ async function main(argv = process.argv) {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(JOB_NAME);
-  main()
-    .catch((err) => {
-      console.error('dailyQuarterlyResultAnalysis failed:', err.message);
-      process.exitCode = 1;
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(JOB_NAME, async () => {
+    await main();
+  });
 }
 
 Object.assign(module.exports, {

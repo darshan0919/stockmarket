@@ -9,8 +9,11 @@ if (!_fetch) {
   _fetch = require('undici').fetch;
 }
 
+const { HostRateLimiter, executeWithBackoff, defaultSleep } = require('./retryPolicy');
+
 const BSE_API_URL = 'https://api.bseindia.com/BseIndiaAPI/api';
 const BSE_REQUEST_TIMEOUT_MS = 12000;
+const bseRateLimiter = new HostRateLimiter();
 
 const BSE_BROWSER_HEADERS = {
   Referer: 'https://www.bseindia.com/',
@@ -34,32 +37,73 @@ function buildBseUrl(path, params = {}) {
   return url.toString();
 }
 
+async function bseFetchWithBackoff(
+  url,
+  {
+    headers = BSE_BROWSER_HEADERS,
+    timeout = BSE_REQUEST_TIMEOUT_MS,
+    fetchFn = _fetch,
+    rateLimiter = bseRateLimiter,
+    minIntervalMs = 200,
+    max429Retries = 4,
+    maxTransientRetries = 2,
+    retryBaseDelayMs = 2000,
+    maxRetryDelayMs = 60000,
+    sleep = defaultSleep,
+    errorPrefix = 'BSE request',
+  } = {}
+) {
+  return executeWithBackoff(
+    url,
+    async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetchFn(url, {
+          method: 'GET',
+          headers,
+          signal: controller.signal,
+        });
+        const data = await response.text();
+        if (!response.ok) {
+          const err = new Error(`${errorPrefix} failed with status ${response.status}`);
+          err.status = response.status;
+          err.headers = response.headers;
+          throw err;
+        }
+        return { data, status: response.status };
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    {
+      rateLimiter,
+      minIntervalMs,
+      max429Retries,
+      maxTransientRetries,
+      retryBaseDelayMs,
+      maxRetryDelayMs,
+      sleep,
+      onRetry: ({ attempt, maxRetries, delayMs, status }) => {
+        const label = status != null ? status : 'transient error';
+        process.stderr.write(
+          `[bseHttp] ${label} from ${url} — retry ${attempt}/${maxRetries} in ${Math.round(delayMs / 1000)}s\n`
+        );
+      },
+    }
+  );
+}
+
 /**
  * GET text from the BSE API.
  * @param {string} path
- * @param {Object} [options] - { params, timeout }
+ * @param {Object} [options] - { params, timeout, minIntervalMs, max429Retries, maxTransientRetries, retryBaseDelayMs, sleep, fetchFn, rateLimiter }
  * @returns {Promise<{ data: string, status: number }>}
  */
-async function bseGetText(path, { params = {}, timeout = BSE_REQUEST_TIMEOUT_MS } = {}) {
+async function bseGetText(path, options = {}) {
+  const { params = {}, ...rest } = options;
   const url = buildBseUrl(path, params);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await _fetch(url, {
-      method: 'GET',
-      headers: BSE_BROWSER_HEADERS,
-      signal: controller.signal,
-    });
-    const data = await response.text();
-    if (!response.ok) {
-      const err = new Error(`BSE request failed with status ${response.status}`);
-      err.status = response.status;
-      throw err;
-    }
-    return { data, status: response.status };
-  } finally {
-    clearTimeout(timer);
-  }
+  return bseFetchWithBackoff(url, { ...rest, errorPrefix: 'BSE request' });
 }
 
 /**
@@ -81,30 +125,21 @@ const BSE_XBRL_FILES_URL = 'https://www.bseindia.com/XBRLFILES/';
  * @param {Object} [options] - { timeout }
  * @returns {Promise<string>}
  */
-async function bseGetXbrlFile(fileName, { timeout = 30000 } = {}) {
+async function bseGetXbrlFile(fileName, options = {}) {
+  const { timeout = 30000, ...rest } = options;
   const name = String(fileName);
   let url;
   if (/^https?:/i.test(name)) url = name;
   else if (name.startsWith('/')) url = `https://www.bseindia.com${name}`;
   else if (/^XBRL/i.test(name)) url = `https://www.bseindia.com/${name}`;
   else url = `${BSE_XBRL_FILES_URL}${name}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await _fetch(url, {
-      method: 'GET',
-      headers: { ...BSE_BROWSER_HEADERS, Accept: '*/*' },
-      signal: controller.signal,
-    });
-    if (!response.ok) {
-      const err = new Error(`BSE XBRL file request failed with status ${response.status}`);
-      err.status = response.status;
-      throw err;
-    }
-    return await response.text();
-  } finally {
-    clearTimeout(timer);
-  }
+  const { data } = await bseFetchWithBackoff(url, {
+    ...rest,
+    timeout,
+    headers: { ...BSE_BROWSER_HEADERS, Accept: '*/*' },
+    errorPrefix: 'BSE XBRL file request',
+  });
+  return data;
 }
 
 module.exports = {
@@ -113,6 +148,8 @@ module.exports = {
   BSE_API_URL,
   BSE_REQUEST_TIMEOUT_MS,
   BSE_BROWSER_HEADERS,
+  bseRateLimiter,
+  bseFetchWithBackoff,
   buildBseUrl,
   bseGetText,
   bseGetJson,

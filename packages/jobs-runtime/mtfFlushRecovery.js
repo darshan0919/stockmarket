@@ -16,7 +16,6 @@
 const { nse } = require('@stock/api');
 const { sendHtmlEmail, stockscansLink, StorageService } = require('@stock/cloud-utils');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
 const { resolveJobName } = require('./lib/scriptJobName');
 const m = require('./lib/mtfFlush');
 const { history } = require('./mtfFlushOutcomes');
@@ -254,14 +253,11 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(DETECTOR);
-  nse.setJobName && nse.setJobName(jobName);
-  main()
-    .catch((e) => {
-      console.error('mtfFlushRecovery failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(DETECTOR, async (jobName) => {
+    nse.setJobName && nse.setJobName(jobName);
+    await main();
+  });
 }
 
 module.exports = { main };

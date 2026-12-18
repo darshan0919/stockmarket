@@ -2,6 +2,14 @@
 
 const axios = require('axios');
 const { apiUsageCounter } = require('@stock/cloud-utils');
+const {
+  HostRateLimiter,
+  executeWithBackoff,
+  DEFAULT_BASE_DELAY_MS,
+  DEFAULT_MAX_DELAY_MS,
+  DEFAULT_MAX_429_RETRIES,
+  DEFAULT_MAX_TRANSIENT_RETRIES,
+} = require('./retryPolicy');
 
 // Host substring → short label used for API-usage attribution (see
 // apiUsageCounter.js / packages/jobs-runtime/lib/apiUsageTracker.js). Checked
@@ -66,11 +74,17 @@ class HttpClient {
    *   this instance's calls to for API-usage auditing. Omit for an untracked/ad-hoc call
    *   (tracking simply no-ops). Lives on the instance, not any shared/global state.
    * @param {import('axios').AxiosInstance} [opts.axiosInstance] - Override (for tests).
-   * @param {number} [opts.max429Retries=3] - Max retries on HTTP 429 before giving up
-   *   and letting the error propagate. Set to 0 to disable (old behavior).
-   * @param {number} [opts.retryBaseDelayMs=2000] - Base delay for the 429 backoff.
-   *   Actual wait is `retryBaseDelayMs * 2^attempt` (plus jitter), honoring a
-   *   `Retry-After` response header (seconds or HTTP-date) when present.
+   * @param {number} [opts.max429Retries=5] - Max retries on HTTP 429 before giving up
+   *   and letting the error propagate. Set to 0 to disable.
+   * @param {number} [opts.maxTransientRetries=2] - Max retries on 408/5xx/transient
+   *   network errors (`ECONNRESET`, `ETIMEDOUT`, etc.).
+   * @param {number} [opts.retryBaseDelayMs=2500] - Base delay for exponential backoff
+   *   with equal jitter, honoring `Retry-After` when present.
+   * @param {number} [opts.maxRetryDelayMs=60000] - Cap per retry wait (ms).
+   * @param {number} [opts.minIntervalMs=0] - Minimum gap (ms) between consecutive
+   *   requests to the same host on this client.
+   * @param {HostRateLimiter} [opts.rateLimiter] - Optional shared per-host cooldown
+   *   and pacing coordinator (defaults to an instance-scoped limiter).
    * @param {(ms: number) => Promise<void>} [opts.sleep] - Injectable delay fn (for tests).
    */
   constructor({
@@ -78,8 +92,12 @@ class HttpClient {
     userAgent,
     jobName,
     axiosInstance,
-    max429Retries = 3,
-    retryBaseDelayMs = 2000,
+    max429Retries = DEFAULT_MAX_429_RETRIES,
+    maxTransientRetries = DEFAULT_MAX_TRANSIENT_RETRIES,
+    retryBaseDelayMs = DEFAULT_BASE_DELAY_MS,
+    maxRetryDelayMs = DEFAULT_MAX_DELAY_MS,
+    minIntervalMs = 0,
+    rateLimiter,
     sleep,
   } = {}) {
     this.timeout = timeout;
@@ -90,58 +108,40 @@ class HttpClient {
         '(KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36';
     this.axios = axiosInstance || axios.create();
     this.max429Retries = max429Retries;
+    this.maxTransientRetries = maxTransientRetries;
     this.retryBaseDelayMs = retryBaseDelayMs;
+    this.maxRetryDelayMs = maxRetryDelayMs;
+    this.minIntervalMs = minIntervalMs;
     this._sleep = sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.rateLimiter = rateLimiter || new HostRateLimiter({ sleep: this._sleep });
   }
 
   /**
-   * Delay to wait before retry attempt `attempt` (0-indexed) on a 429,
-   * honoring the server's `Retry-After` header when present (seconds, or an
-   * HTTP-date) — a server telling us exactly how long to wait should always
-   * win over our own guess. Falls back to exponential backoff with jitter:
-   * `retryBaseDelayMs * 2^attempt` up to a 15s jitter band, capped at 2 min
-   * so a misbehaving header/backoff never stalls a job indefinitely.
-   * @param {number} attempt
-   * @param {import('axios').AxiosResponse} [response]
-   * @returns {number} ms
-   */
-  _retryDelayMs(attempt, response) {
-    const retryAfter = response && response.headers && response.headers['retry-after'];
-    if (retryAfter) {
-      const asSeconds = Number(retryAfter);
-      if (Number.isFinite(asSeconds)) return Math.min(asSeconds * 1000, 120000);
-      const asDate = Date.parse(retryAfter);
-      if (!Number.isNaN(asDate)) return Math.min(Math.max(asDate - Date.now(), 0), 120000);
-    }
-    const backoff = this.retryBaseDelayMs * 2 ** attempt;
-    const jitter = Math.random() * 15000;
-    return Math.min(backoff + jitter, 120000);
-  }
-
-  /**
-   * Runs `fn` (one axios call), retrying on HTTP 429 up to `max429Retries`
-   * times with backoff. Any other error, or exhausting retries, rethrows the
-   * original axios error unchanged — callers that already catch/log errors
-   * (every client in this repo does) need no changes to benefit from this.
-   * @param {string} url - for logging only.
+   * Runs `fn` (one axios call) with per-host pacing, shared 429 cooldowns,
+   * and exponential backoff on 429 and transient 5xx/network errors.
+   * @param {string} url - for logging and host keying.
    * @param {() => Promise<import('axios').AxiosResponse>} fn
+   * @param {Object} [opts]
+   * @param {boolean} [opts.retryOn429Response=false] - Retry when `validateStatus`
+   *   returns a 429 response instead of rejecting.
    */
-  async _withRetry(url, fn) {
-    let attempt = 0;
-    for (;;) {
-      try {
-        return await fn();
-      } catch (err) {
-        const status = err && err.response && err.response.status;
-        if (status !== 429 || attempt >= this.max429Retries) throw err;
-        const delay = this._retryDelayMs(attempt, err.response);
+  async _withRetry(url, fn, { retryOn429Response = false } = {}) {
+    return executeWithBackoff(url, fn, {
+      rateLimiter: this.rateLimiter,
+      minIntervalMs: this.minIntervalMs,
+      max429Retries: this.max429Retries,
+      maxTransientRetries: this.maxTransientRetries,
+      retryBaseDelayMs: this.retryBaseDelayMs,
+      maxRetryDelayMs: this.maxRetryDelayMs,
+      sleep: this._sleep,
+      isRateLimitResponse: retryOn429Response ? (res) => res && res.status === 429 : undefined,
+      onRetry: ({ attempt, maxRetries, delayMs, status }) => {
+        const label = status != null ? status : 'transient error';
         process.stderr.write(
-          `[HttpClient] 429 from ${url} — retry ${attempt + 1}/${this.max429Retries} in ${Math.round(delay / 1000)}s\n`
+          `[HttpClient] ${label} from ${url} — retry ${attempt}/${maxRetries} in ${Math.round(delayMs / 1000)}s\n`
         );
-        await this._sleep(delay);
-        attempt += 1;
-      }
-    }
+      },
+    });
   }
 
   /** @param {Object} [headers] */
@@ -160,18 +160,22 @@ class HttpClient {
 
   /**
    * @param {string} url
-   * @param {Object} [options] - { params, headers, timeout, responseType }
+   * @param {Object} [options] - { params, headers, timeout, responseType, validateStatus }
    * @returns {Promise<import('axios').AxiosResponse>}
    */
-  async get(url, { params, headers, timeout, responseType } = {}) {
+  async get(url, { params, headers, timeout, responseType, validateStatus } = {}) {
     try {
-      const res = await this._withRetry(url, () =>
-        this.axios.get(url, {
-          params,
-          headers: this._headers(headers),
-          timeout: timeout ?? this.timeout,
-          responseType,
-        })
+      const res = await this._withRetry(
+        url,
+        () =>
+          this.axios.get(url, {
+            params,
+            headers: this._headers(headers),
+            timeout: timeout ?? this.timeout,
+            responseType,
+            ...(validateStatus ? { validateStatus } : {}),
+          }),
+        { retryOn429Response: Boolean(validateStatus) }
       );
       this._track(url, true);
       return res;

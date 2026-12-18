@@ -103,4 +103,30 @@ describe('NseMcpSession', () => {
       'NSE MCP RPC error (bad_tool): Internal server error'
     );
   });
+
+  test('supports stateless MCP servers that omit Mcp-Session-Id on initialize', async () => {
+    const postMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        headers: {},
+        data: { jsonrpc: '2.0', id: 1, result: { protocolVersion: '2025-11-25' } },
+      })
+      .mockResolvedValueOnce({
+        headers: {},
+        data: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 2,
+          result: { content: [{ type: 'text', text: '{"ok":true}' }] },
+        }),
+      });
+
+    const session = new NseMcpSession({ axiosInstance: { post: postMock } });
+    const res = await session.callTool(dummyUrl, 'get_top_movers', { n: 5 });
+
+    expect(res).toEqual({ ok: true });
+    expect(session.sessions.has(dummyUrl)).toBe(true);
+    expect(session.sessions.get(dummyUrl)).toBeNull();
+    const secondCallHeaders = postMock.mock.calls[1][2].headers;
+    expect(secondCallHeaders['Mcp-Session-Id']).toBeUndefined();
+  });
 });

@@ -462,7 +462,7 @@ async function step(job) {
   for (const r of res.rows) {
     if (lc(r.by) !== lc(handle) || r.pinned) continue;
     if (r.rt) per.counts.reposts++;
-    else if (r.reply_to && lc(r.reply_to_user) !== lc(handle)) per.counts.replies++;
+    else if (C.isReplyRow(r, handle)) per.counts.replies++;
     else per.counts.posts++;
     if (r.article && (r.article.title || r.article.text)) per.counts.articles++;
   }
@@ -534,7 +534,12 @@ async function run() {
 const getV = async () => (await chrome.storage.local.get('vjob')).vjob || null;
 const saveV = (v) => chrome.storage.local.set({ vjob: v });
 let verifying = false;
-class RateLimited extends Error {}
+class RateLimited extends Error {
+  constructor(resetAt) {
+    super('rate-limited');
+    this.resetAt = resetAt;
+  }
+}
 
 async function fetchStream(tabId, handle, stream, cursor, userId) {
   const res = await Promise.race([
@@ -543,17 +548,21 @@ async function fetchStream(tabId, handle, stream, cursor, userId) {
       .catch((e) => ({ error: String(e) })),
     sleep(60000).then(() => ({ error: 'x.com did not respond within 60 s' })),
   ]);
-  if (res.status === 429) throw new RateLimited();
+  if (res.status === 429) throw new RateLimited(res.resetAt);
   return res;
 }
 
-async function verifyUser(handle, expert, tabId) {
+const VERIFY_WINDOW_MS = 90 * 86400000;
+const MONTHLY_VERIFY_MS = 30 * 86400000;
+
+async function verifyUser(handle, expert, tabId, tracker = null) {
   const covs = {
     main: expert && expert.coverage,
     originals: expert && expert.coverageBy && expert.coverageBy.originals,
     reposts: expert && expert.coverageBy && expert.coverageBy.reposts,
     articles: expert && expert.coverageBy && expert.coverageBy.articles,
   };
+  const cutoffMs = Date.now() - VERIFY_WINDOW_MS;
   const out = {};
   let userId = null,
     statuses = null;
@@ -563,15 +572,44 @@ async function verifyUser(handle, expert, tabId) {
       out[stream] = { state: 'skipped', notes: [] };
       continue;
     }
-    const first = await fetchStream(tabId, handle, stream, null, userId);
-    if (first.error === 'login-required')
-      throw new Error('Log in to x.com in this Chrome profile, then verify again.');
-    if (first.error) {
-      out[stream] = { state: 'error', notes: [first.error] };
+    const recentRows = [];
+    const seenCursors = new Set();
+    let cursor = null;
+    let emptyStreak = 0;
+    let fetchErr = null;
+    for (;;) {
+      const page = await fetchStream(tabId, handle, stream, cursor, userId);
+      if (page.error === 'login-required')
+        throw new Error('Log in to x.com in this Chrome profile, then verify again.');
+      if (page.error) {
+        fetchErr = page.error;
+        break;
+      }
+      userId = page.userId || userId;
+      if (page.statusesCount != null) statuses = page.statusesCount;
+      recentRows.push(...(page.rows || []));
+
+      const pageOldest = C.oldestOwnMs(page.rows || [], handle);
+      const ownCount = (page.rows || []).filter((r) => lc(r.by) === lc(handle) && !r.pinned).length;
+      emptyStreak = ownCount === 0 ? emptyStreak + 1 : 0;
+      if (
+        pageOldest <= cutoffMs ||
+        !page.next ||
+        seenCursors.has(page.next) ||
+        (page.end && ownCount === 0) ||
+        emptyStreak >= EMPTY_PAGES_END
+      ) {
+        break;
+      }
+      seenCursors.add(page.next);
+      cursor = page.next;
+      await sleep(PAGE_DELAY_MS);
+    }
+    if (fetchErr && !recentRows.length) {
+      out[stream] = { state: 'error', notes: [fetchErr] };
       continue;
     }
-    userId = first.userId || userId;
-    if (first.statusesCount != null) statuses = first.statusesCount;
+    const first = { rows: recentRows };
     let edge = null,
       edgeError = null;
     if (cov.olderCursor) {
@@ -600,15 +638,33 @@ async function verifyUser(handle, expert, tabId) {
       storedTotal: st ? st.posts + st.replies + st.reposts : null,
     });
     const notes = [...a.notes];
+    if (fetchErr) notes.push(`Stopped early during 90-day walk (${fetchErr}).`);
     if (a.heal.length) {
       const byId = new Map(allRows.map((r) => [r.id, r]));
       const rows = new Map(a.heal.map((r) => [r.id, r]));
       for (const r of a.heal)
         if (r.reply_to && byId.has(r.reply_to)) rows.set(r.reply_to, byId.get(r.reply_to)); // keep reply context
       const c = await hostCall({ type: 'commit', handle, rows: [...rows.values()], stream });
-      if (c.ok) notes.push(`${a.heal.length} missing item(s) added to the KB.`);
+      if (c.ok) {
+        notes.push(`${a.heal.length} missing item(s) added to the KB.`);
+        if (tracker) tracker.healed += a.heal.length;
+      }
     }
-    const newCov = { ...cov, ...(a.patch || {}), verify: { at: Date.now(), state: a.state } };
+    const newCov = {
+      ...cov,
+      ...(a.patch || {}),
+      verify: {
+        at: Date.now(),
+        state: a.state,
+        notes,
+        ...(stream === 'main' && statuses != null
+          ? {
+              statusesCount: statuses,
+              storedTotal: st ? st.posts + st.replies + st.reposts : null,
+            }
+          : {}),
+      },
+    };
     await hostCall({ type: 'setCoverage', handle, stream, coverage: newCov });
     out[stream] = { state: a.state, notes };
   }
@@ -641,39 +697,43 @@ async function runVerify() {
     if (!v || v.status !== 'running') return;
     const cfg = await getConfig();
     const tabId = await ensureTab();
+    const healedByHandle = v.healedByHandle || (v.healedByHandle = {});
+    const issues = v.issues || (v.issues = []);
     for (; v.idx < v.handles.length; v.idx++) {
       const h = v.handles[v.idx];
       await saveV(v);
       const expert = cfg.config.experts.find((e) => lc(e.handle) === lc(h));
+      const tracker = { healed: 0 };
       try {
-        v.results[h] = await verifyUser(h, expert, tabId);
+        v.results[h] = await verifyUser(h, expert, tabId, tracker);
+        if (tracker.healed > 0) healedByHandle[h] = (healedByHandle[h] || 0) + tracker.healed;
+        for (const [s, res] of Object.entries(v.results[h] || {})) {
+          if (['gap', 'suspect', 'error'].includes(res.state) && tracker.healed === 0) {
+            issues.push(`@${h} (${s}): ${res.state}`);
+          }
+        }
       } catch (e) {
         if (e instanceof RateLimited) {
-          v.results[h] = Object.fromEntries(
-            C.STREAMS.map((s) => [
-              s,
-              {
-                state: 'rate-limited',
-                notes: ['X rate limit reached. Try again in about 15 minutes.'],
-              },
-            ])
-          );
-          for (const rest of v.handles.slice(v.idx + 1))
-            v.results[rest] = Object.fromEntries(
-              C.STREAMS.map((s) => [
-                s,
-                { state: 'rate-limited', notes: ['Not checked (rate limit).'] },
-              ])
-            );
-          v.error = 'X rate limit reached; the remaining users were not verified.';
-          v.idx = v.handles.length;
-          break;
+          const wait = e.resetAt
+            ? Math.max(30000, e.resetAt * 1000 - Date.now() + 5000)
+            : DEFAULT_COOLDOWN_MS;
+          v.resumeAt = Date.now() + Math.min(wait, MAX_COOLDOWN_MS);
+          v.error = null;
+          await saveV(v);
+          chrome.alarms.create(RESUME, { when: v.resumeAt });
+          return;
         }
         throw e;
       }
     }
+    v.resumeAt = null;
     v.status = 'done';
     await saveV(v);
+    if (Object.keys(healedByHandle).length > 0 || issues.length > 0) {
+      await chrome.storage.local.set({
+        missedNotice: { at: Date.now(), healedByHandle, issues },
+      });
+    }
   } catch (e) {
     const v = await getV();
     if (v) {
@@ -695,18 +755,37 @@ chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name === TICK || a.name === RESUME) {
     const v = await getV();
     if (v && v.status === 'running' && !verifying) {
-      v.status = 'error';
-      v.error = 'Verification was interrupted (Chrome restarted). Press Verify again.';
-      await saveV(v);
+      if (v.resumeAt) {
+        if (Date.now() >= v.resumeAt) {
+          v.resumeAt = null;
+          await saveV(v);
+          runVerify().catch(() => {});
+        }
+      } else {
+        v.status = 'error';
+        v.error = 'Verification was interrupted (Chrome restarted). Press Verify again.';
+        await saveV(v);
+      }
     }
     return run().catch(() => {});
   }
   if (a.name === DAILY) {
     const { config, hostMissing } = await getConfig();
     const job = await getJob();
-    if (hostMissing || !config.settings.autoRefresh || (job && job.status === 'running')) return;
+    const vjob = await getV();
+    if (hostMissing || (job && job.status === 'running')) return;
     const handles = config.experts.filter((e) => e.selected).map((e) => e.handle);
-    if (handles.length) await startJob({ handles, intervalDays: 3, auto: true }).catch(() => {});
+    if (!handles.length) return;
+    const { lastAutoVerifyAt } = await chrome.storage.local.get('lastAutoVerifyAt');
+    if (
+      (!vjob || vjob.status !== 'running') &&
+      Date.now() - (lastAutoVerifyAt || 0) >= MONTHLY_VERIFY_MS
+    ) {
+      await chrome.storage.local.set({ lastAutoVerifyAt: Date.now() });
+      await startVerify(handles).catch(() => {});
+      return;
+    }
+    await startJob({ handles, intervalDays: 3, auto: true }).catch(() => {});
   }
 });
 chrome.runtime.onStartup.addListener(() => run().catch(() => {}));

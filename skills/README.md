@@ -57,6 +57,7 @@ skills/
 │   ├── rerating-catalysts/
 │   ├── fundamental-shift-scanner/    # deprecated → rerating-catalysts
 │   ├── management-credibility-tracker/
+│   ├── special-situations/
 │   ├── peer-comparison/
 │   ├── market-share-analysis/
 │   ├── sector-research-deepdive/
@@ -101,7 +102,7 @@ skills/
 │   ├── ask-soic/                    # lookup & answer tool for SOIC teaching corpus
 │   ├── ask-anil-lamba/              # lookup & answer tool for Dr. Anil Lamba corpus
 │   ├── ask-stockscans/              # lookup & answer tool for StockScans YouTube tutorials
-│   └── ask-expert/                  # multi-expert orchestrator (Anil Lamba + SOIC + StockScans)
+│   └── ask-expert/                  # multi-expert orchestrator (KB-unit routed: Anil Lamba, SOIC, StockScans, Kushal Lodha, X experts)
 ├── tooling/                         # meta-skills that operate on this repo itself
 │   ├── find-skills/
 │   ├── skill-manager/

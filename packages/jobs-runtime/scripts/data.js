@@ -527,6 +527,7 @@ function checkStorageStrategyThresholds(root) {
           relPath.startsWith('cache/ask-soic/') ||
           relPath.startsWith('cache/ask-anil-lamba/') ||
           relPath.startsWith('cache/ask-stockscans/') ||
+          relPath.startsWith('cache/ask-expert/') ||
           relPath.startsWith('cache/ask-x-posts/')
         )
           continue;

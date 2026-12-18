@@ -6,8 +6,6 @@ const { stockscans } = require('@stock/api');
 const { sendHtmlEmail } = require('@stock/cloud-utils');
 const { loadEnv, argValue } = require('./lib/env');
 const { cachePath } = require('./lib/db');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const {
   computeIndexGains,
   indexGainsTableHtml,
@@ -229,13 +227,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName('daily-gainers-digest');
-  stockscans.setJobName(jobName);
-  main()
-    .catch((e) => {
-      console.error('dailyGainersDigest failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('daily-gainers-digest', async (jobName) => {
+    stockscans.setJobName(jobName);
+    await main();
+  });
 }
 module.exports = { main };

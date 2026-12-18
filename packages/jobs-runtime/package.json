@@ -62,8 +62,16 @@
     "liquidity-supply-daily": "node liquiditySupplyDaily.js",
     "cycle-indicators": "node cycleIndicatorsMonthly.js",
     "technical-backtest": "node technicalBacktest.js",
+    "backtest:fetch-ohlcv": "node backtestEngine.js --mode fetch",
+    "backtest:backfill-bse": "node backtestEngine.js --mode backfill-bse",
+    "backtest:run": "node backtestEngine.js --mode run",
+    "backtest:sl-sweep": "node backtestEngine.js --mode sl-sweep",
+    "backtest:clubbed": "node backtestEngine.js --mode clubbed",
+    "backtest:all": "node backtestEngine.js --mode all",
     "signal-ledger-digest": "node signalLedgerDigest.js",
     "job-report-email": "node jobReportEmail.js",
+    "record-job-failure": "node recordJobFailure.js",
+    "audit-job-failures": "node scripts/auditJobFailures.js",
     "weekly-ppt-insights": "node weeklyPptInsights.js",
     "order-book-digest": "node orderBookDigest.js",
     "order-book-sync": "node orderBookSync.js",
@@ -116,7 +124,8 @@
     "delivery-volume-snapshot-then-report": "node deliveryVolumeTracker.js --mode snapshot-then-report",
     "generate-top3-reports": "node scripts/generateTop3Reports.js",
     "compose-gainers-content": "node scripts/composeGainersContent.js",
-    "save-step4-reports": "node scripts/saveStep4Reports.js"
+    "save-step4-reports": "node scripts/saveStep4Reports.js",
+    "auth:check": "node scripts/checkTokens.js"
   },
   "dependencies": {
     "@stock/api": "workspace:*",

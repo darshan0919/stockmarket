@@ -10,8 +10,6 @@
 const { sendHtmlEmail } = require('@stock/cloud-utils');
 const { loadEnv, argValue } = require('./lib/env');
 const { istDate } = require('./lib/ist');
-const { resolveJobName } = require('./lib/scriptJobName');
-const apiUsageTracker = require('./lib/apiUsageTracker');
 const signalLedger = require('./lib/signalLedger');
 const { formatDigest } = require('./lib/signalDigest');
 
@@ -54,13 +52,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName('signal-ledger-digest');
-  main()
-    .catch((e) => {
-      console.error('signalLedgerDigest failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('signal-ledger-digest', async () => {
+    await main();
+  });
 }
 
 module.exports = { main };

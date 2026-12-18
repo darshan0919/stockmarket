@@ -20,3 +20,16 @@ description: DEPRECATED — Merged into and superseded by weekly-triggers-suite 
 
 For reference, the monthly updates tracking pipeline mechanics remain documented under [`skills/equity-research/monthly-updates-tracker/SKILL.md`](../../../skills/equity-research/monthly-updates-tracker/SKILL.md) and scripts in `packages/jobs-runtime/monthlyUpdates/`.
 All parsed events and report DTOs are unified and loaded directly into the Market Triggers suite.
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=monthly-business-updates yarn job-report-email --job monthly-business-updates --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

@@ -26,11 +26,10 @@ const fs = require('fs');
 const path = require('path');
 const { stockscans, nse, bse, S3_BASE_URL } = require('@stock/api');
 const taxonomy = require('./lib/announcementTaxonomy');
-const { loadEnv, argValue } = require('./lib/env');
+const { argValue } = require('./lib/env');
 const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
+const { notifyAndRecordFailure, runMainWithFailureReport } = require('./lib/jobFailureTracker');
 const StorageService = require('@stock/cloud-utils').StorageService;
-const { sendHtmlEmail } = require('@stock/cloud-utils');
 const docExtracts = require('./lib/docExtracts');
 // Lazy/late require of watchlistInsights' readOrFetchPdfMeta — see
 // classifyAnnouncementsByContent for why this is required inside the function
@@ -496,7 +495,21 @@ async function saveScripCache(cache) {
 
 // ── API-bound steps (delegate to @stock/api) ──────────────────────────────────
 
-async function fetchTopGainers(client = stockscans, topN = DEFAULT_TOP_N) {
+function parseScanTable(data) {
+  if (data && data.table) {
+    const table = data.table;
+    if (table.length < 2) return [];
+    const headers = table[0];
+    return table.slice(1).map((row) => Object.fromEntries(headers.map((h, i) => [h, row[i]])));
+  }
+  return (data && (data.companies || data.data)) || (Array.isArray(data) ? data : []);
+}
+
+async function fetchTopGainers(
+  client = stockscans,
+  topN = DEFAULT_TOP_N,
+  { nseClient = nse, marketDate } = {}
+) {
   const payload = {
     ratiosType: 'Default',
     timePeriod: 'Latest',
@@ -516,16 +529,85 @@ async function fetchTopGainers(client = stockscans, topN = DEFAULT_TOP_N) {
     offset: 0,
   };
   const data = await client.runScan(payload);
-  let companies;
-  if (data.table) {
-    const table = data.table;
-    if (table.length < 2) return [];
-    const headers = table[0];
-    companies = table.slice(1).map((row) => Object.fromEntries(headers.map((h, i) => [h, row[i]])));
-  } else {
-    companies = data.companies || data.data || (Array.isArray(data) ? data : []);
+  const ssRows = parseScanTable(data);
+
+  if (!nseClient || typeof nseClient.getTopMovers !== 'function') {
+    return ssRows.slice(0, topN);
   }
-  return companies.slice(0, topN);
+
+  let nseStocks = [];
+  try {
+    const res = await nseClient.getTopMovers({
+      date: marketDate || 'today',
+      n: Math.min(topN, 50),
+      direction: 'gain',
+    });
+    nseStocks = Array.isArray(res?.stocks) ? res.stocks : [];
+  } catch {
+    return ssRows.slice(0, topN);
+  }
+
+  if (!nseStocks.length) {
+    return ssRows.slice(0, topN);
+  }
+
+  const ssById = new Map();
+  const bseRows = [];
+  for (const r of ssRows) {
+    const id = sanitizeCompanyId(String(pick(r, 'companyId', 'ticker', 'symbol') || '').trim());
+    if (!id) continue;
+    if (id.startsWith('NSE:')) {
+      ssById.set(id, r);
+    } else {
+      bseRows.push(r);
+    }
+  }
+
+  const missingIds = [];
+  const nseMerged = nseStocks.map((s) => {
+    const sym = sanitizeCompanyId(String(s.symbol || '').trim());
+    const id = sym.startsWith('NSE:') ? sym : `NSE:${sym}`;
+    const meta = ssById.get(id);
+    if (!meta) missingIds.push(id);
+    return {
+      ...(meta || {}),
+      companyId: id,
+      'Returns 1D': s.pct_change,
+      Close: s.close,
+      prev_close: s.prev_close,
+      high: s.high,
+      low: s.low,
+      volume: s.volume,
+      primary_source: 'nse_mcp',
+    };
+  });
+
+  if (missingIds.length && typeof client.cardDetails === 'function') {
+    try {
+      const cardRes = await client.cardDetails(missingIds);
+      const cardData = (cardRes && cardRes.cardData) || {};
+      for (const row of nseMerged) {
+        const mr = cardData[row.companyId]?.metaRatios;
+        if (!mr) continue;
+        if (!row.Name && mr.Name) row.Name = mr.Name;
+        if (row['Market Capitalization'] == null && mr['Market Capitalization'] != null) {
+          row['Market Capitalization'] = mr['Market Capitalization'];
+        }
+        if (row['Price To Earnings'] == null && mr['Price To Earnings'] != null) {
+          row['Price To Earnings'] = mr['Price To Earnings'];
+        }
+      }
+    } catch {
+      /* non-fatal metadata backfill */
+    }
+  }
+
+  const combined = [...nseMerged, ...bseRows].sort(
+    (a, b) =>
+      toFloat(pick(b, 'Returns 1D', 'return_1d', 'pct_change')) -
+      toFloat(pick(a, 'Returns 1D', 'return_1d', 'pct_change'))
+  );
+  return combined.slice(0, topN);
 }
 
 // ── Weekly gainers scan (shared with the weekly-gainers-signal skill) ────────
@@ -617,18 +699,42 @@ function volumeRocketingPayload() {
  * list they need (volumeRocketingScanner.js dedupes against gainers-signal's
  * picks and takes 20; fetchVolumeRocketingTickers() below just needs the set).
  */
-async function fetchVolumeRocketing(client = stockscans) {
+async function fetchVolumeRocketing(client = stockscans, { nseClient = nse, marketDate } = {}) {
   const data = await client.runScan(volumeRocketingPayload(), VOLUME_ROCKETING_SCAN_ID);
-  let companies;
-  if (data.table) {
-    const table = data.table;
-    if (table.length < 2) return [];
-    const headers = table[0];
-    companies = table.slice(1).map((row) => Object.fromEntries(headers.map((h, i) => [h, row[i]])));
-  } else {
-    companies = data.companies || data.data || (Array.isArray(data) ? data : []);
+  const companies = parseScanTable(data);
+
+  if (!nseClient || typeof nseClient.getTopByVolume !== 'function' || !companies.length) {
+    return companies;
   }
-  return companies;
+
+  try {
+    const res = await nseClient.getTopByVolume({
+      date: marketDate || 'today',
+      n: 50,
+      sortBy: 'volume',
+    });
+    const nseBySym = new Map(
+      (Array.isArray(res?.stocks) ? res.stocks : []).map((s) => [
+        `NSE:${sanitizeCompanyId(String(s.symbol || '').trim())}`,
+        s,
+      ])
+    );
+    return companies.map((row) => {
+      const id = sanitizeCompanyId(String(pick(row, 'companyId', 'ticker', 'symbol') || '').trim());
+      const nseRow = nseBySym.get(id);
+      if (!nseRow) return row;
+      return {
+        ...row,
+        Close: nseRow.close,
+        'Returns 1D': nseRow.pct_change,
+        volume: nseRow.volume,
+        traded_value: nseRow.traded_value,
+        primary_source: 'nse_mcp',
+      };
+    });
+  } catch {
+    return companies;
+  }
 }
 
 /** Just the ticker set — used by gainers-signal to tag `volumeRocketing: true/false`
@@ -971,7 +1077,25 @@ async function fetchVolumeDeliveryRatios30d(ticker, marketDate, client = nse) {
  * for convenience. One hourly page covers ~80 sessions, comfortably more than
  * the 65 we need, so no pagination is required.
  */
-async function fetchPrices(ticker, client = stockscans) {
+async function fetchPrices(ticker, client = stockscans, { nseClient = nse, marketDate } = {}) {
+  if (
+    ticker &&
+    ticker.startsWith('NSE:') &&
+    nseClient &&
+    typeof nseClient.getHistoricalOhlcv === 'function'
+  ) {
+    try {
+      const candles = await nseClient.getHistoricalOhlcv(ticker.slice('NSE:'.length), {
+        months: 3,
+        endDate: marketDate || 'today',
+      });
+      if (Array.isArray(candles) && candles.length > 0) {
+        return candles.slice(-PRICE_HISTORY_CANDLES);
+      }
+    } catch {
+      /* fall back to Stockscans ohlcv below */
+    }
+  }
   try {
     const raw = await client.ohlcv(ticker, { tf: '1h' });
     const rows = (raw && raw.prices) || [];
@@ -1653,17 +1777,22 @@ async function main({
     await ss.validateAuth();
   } catch (e) {
     log(`[ERROR] Auth validation failed: ${e.message}\n`);
-    await sendHtmlEmail({
-      subject: `Daily Gainers Signal - ❌ Auth Failed [${mDateStr}]`,
-      htmlBody: `<p><b>Time:</b> ${runTs}</p><p><b>Error:</b> ${e.message}</p><p>Please update STOCKSCANS_AUTH_TOKEN in .env.</p>`,
-      jobName,
+    await notifyAndRecordFailure({
+      jobName: jobName || 'daily-gainers-signal-stockmarket',
+      stage: 'auth',
+      error: e,
+      title: `Auth Failed [${mDateStr}]`,
+      body: `**Time:** ${runTs}\n**Error:** ${e.message}\n\nPlease update \`STOCKSCANS_AUTH_TOKEN\` in \`.env\`.`,
+      date: mDateStr,
     });
     throw e;
   }
 
   // 1. Top-N universe (gainers, by default — swap via `universeFetcher` for siblings)
   log(`[1/7] Fetching top ${topN} candidates …\n`);
-  const gainers = (await universeFetcher(ss, topN)).map(normaliseGainer);
+  const gainers = (
+    await universeFetcher(ss, topN, { nseClient: clients.nse, marketDate: mDateStr })
+  ).map(normaliseGainer);
   log(`      → ${gainers.length} candidates\n`);
   const tickersAll = gainers.map((g) => g.ticker).filter(Boolean);
 
@@ -1695,9 +1824,12 @@ async function main({
   // not an extra round of fetching.
   log('[1d/7] Fetching price histories …\n');
   const candlesByTicker = new Map(
-    (await mapLimit(gainers, 8, async (g) => [g.ticker, await fetchPrices(g.ticker, ss)])).map(
-      ([t, c]) => [t, c]
-    )
+    (
+      await mapLimit(gainers, 8, async (g) => [
+        g.ticker,
+        await fetchPrices(g.ticker, ss, { nseClient: clients.nse, marketDate: mDateStr }),
+      ])
+    ).map(([t, c]) => [t, c])
   );
   const priceSignalsByTicker = new Map(
     [...candlesByTicker].map(([t, c]) => [t, priceActionSignals(c)])
@@ -1790,9 +1922,10 @@ async function main({
   // (`fetchFailed`) — a checkpoint of "we don't know" would just enshrine the
   // same unknown as if it were an answer.
   log('[2/7] Fetching 14-day announcements (7d scoring window) …\n');
-  const annCachePath = dbV2.cachePath(
-    `gainers-scanner/announcements_${mDate.toISOString().slice(0, 10)}.json`
-  );
+  // Key checkpoint by dtoKind + marketDate so gainers-signal, volume-rocketing,
+  // and weekly-gainers-signal (distinct ticker universes) never reuse each other's
+  // watchlist-scoped announcement checkpoint.
+  const annCachePath = dbV2.cachePath(`gainers-scanner/announcements_${dtoKind}_${mDateStr}.json`);
   let annRawMap = readAnnouncementCheckpoint(annCachePath, log);
   if (!annRawMap) {
     annRawMap = await fetchAnnouncementsBatch(tickers, mDate, ss, sleep, log);
@@ -2083,26 +2216,24 @@ module.exports = {
 };
 
 if (require.main === module) {
-  loadEnv(argValue('--env-file'));
-  // API-usage audit: jobName is resolved once and passed explicitly to every
-  // consumer below (the stockscans client's HttpClient instance, and flush())
-  // — never a shared/global "active job" (see lib/apiUsageTracker.js's header).
-  const jobName = resolveJobName('daily-gainers-signal-stockmarket');
-  stockscans.setJobName(jobName);
-  // v2: no wrap-around Drive sync — run `yarn data:push` (scripts/data.js) after the job.
-  (async () => {
-    const dateArg = argValue('--date');
-    const marketDate = dateArg ? new Date(`${dateArg}T00:00:00Z`) : undefined;
-    const topNArg = argValue('--top-n');
-    const topN = topNArg ? Number(topNArg) : DEFAULT_TOP_N;
-    if (!Number.isFinite(topN) || topN <= 0) {
-      throw new Error(`--top-n must be a positive number, got "${topNArg}"`);
-    }
-    const output = await main({ marketDate, topN, jobName });
-    apiUsageTracker.flush(jobName);
-    process.stdout.write(JSON.stringify(output));
-  })().catch((e) => {
-    console.error(e.message);
-    process.exit(1);
-  });
+  runMainWithFailureReport(
+    'daily-gainers-signal-stockmarket',
+    async (jobName) => {
+      // API-usage audit: jobName is resolved once and passed explicitly to every
+      // consumer below (the stockscans client's HttpClient instance, and flush())
+      // — never a shared/global "active job" (see lib/apiUsageTracker.js's header).
+      stockscans.setJobName(jobName);
+      const dateArg = argValue('--date');
+      const marketDate = dateArg ? new Date(`${dateArg}T00:00:00Z`) : undefined;
+      const topNArg = argValue('--top-n');
+      const topN = topNArg ? Number(topNArg) : DEFAULT_TOP_N;
+      if (!Number.isFinite(topN) || topN <= 0) {
+        throw new Error(`--top-n must be a positive number, got "${topNArg}"`);
+      }
+      const output = await main({ marketDate, topN, jobName });
+      apiUsageTracker.flush(jobName);
+      process.stdout.write(JSON.stringify(output));
+    },
+    { stage: 'scanner' }
+  );
 }

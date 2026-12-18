@@ -10,7 +10,19 @@ if (!API_KEY) {
   process.exit(1);
 }
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
+const MODEL_CHAIN = [...new Set([PRIMARY_MODEL, FALLBACK_MODEL].filter(Boolean))];
+let activeModelIdx = 0;
+
+class QuotaExhaustedError extends Error {
+  constructor(message, { retryAfterSec = null, exhaustedModels = [] } = {}) {
+    super(message);
+    this.name = 'QuotaExhaustedError';
+    this.retryAfterSec = retryAfterSec;
+    this.exhaustedModels = exhaustedModels;
+  }
+}
 
 async function uploadFileToGemini(filePath, mimeType, displayName) {
   const stat = fs.statSync(filePath);
@@ -109,6 +121,16 @@ Please produce a comprehensive, structured output in Markdown with:
 Include all financial rules (Rule of Two, Good/Bad borrowing, cost of capital, working capital cycle, inventory turns, cash flow vs profit, debtor management, leverage, solvency) and real business case studies explained in the session.`;
   }
 
+  if (ch.includes('kushal') || ch.includes('lodha')) {
+    return `You are transcribing an investing, fund-management podcast, or personal finance session from Kushal Lodha (@KushalLodha548 / Konversation with Kushal) titled "${title}".
+Please produce a comprehensive, structured output in Markdown with:
+1. # ${title}
+2. ## Executive Summary & Core Frameworks
+3. ## Key Investing Principles, Guest Insights & Case Studies
+4. ## Comprehensive Transcript & Structured Discussion Notes
+Include all stock-picking frameworks, sector insights (banking, NBFCs, special situations, cyclicals), valuation metrics, asset allocation rules, risk management lessons, and specific company/fund-manager examples discussed in the session.`;
+  }
+
   // Default: SOIC or general equity research
   return `You are transcribing an equity research and investing masterclass lecture from SOIC (School of Intrinsic Compounding) titled "${title}".
 Please produce a comprehensive, structured output in Markdown with:
@@ -119,69 +141,107 @@ Please produce a comprehensive, structured output in Markdown with:
 Include all specific company examples, financial metrics (ROCE, ROE, margins, multiples, growth rates), business models, moat definitions, and mental models taught in the session.`;
 }
 
-async function transcribeAudio(fileObj, title, channel = '') {
-  console.log(`Generating transcript for ${title} using ${MODEL}...`);
-  const prompt = buildTranscriptionPrompt(title, channel);
+async function callGeminiWithFallback(buildBody, title, emptyErrLabel) {
+  const maxAttemptsPerModel = 5;
+  const retryDelaysSec = [];
+  let idx = activeModelIdx;
 
-  let attempts = 0;
-  const maxAttempts = 5;
-
-  while (attempts < maxAttempts) {
-    attempts++;
-    const genRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { file_data: { file_uri: fileObj.uri, mime_type: fileObj.mimeType } },
-                { text: prompt },
-              ],
-            },
-          ],
-        }),
-      }
-    );
-
-    if (genRes.status === 429) {
-      const errJson = await genRes.json().catch(() => ({}));
-      const retryDetails = errJson.error?.details?.find((d) => d.retryDelay);
-      let waitSec = 25;
-      if (retryDetails && retryDetails.retryDelay) {
-        const parsedSec = parseInt(retryDetails.retryDelay, 10);
-        if (!isNaN(parsedSec)) {
-          if (parsedSec > 120) {
-            throw new Error(
-              `Rate limit / quota exhausted (requested retry delay of ${parsedSec}s exceeds 120s limit).`
-            );
-          }
-          waitSec = parsedSec + 5;
-        }
-      }
-      console.log(
-        `Rate limit (429) hit, waiting ${waitSec}s before retry ${attempts}/${maxAttempts}...`
-      );
-      await new Promise((r) => setTimeout(r, waitSec * 1000));
+  while (idx < MODEL_CHAIN.length) {
+    if (idx < activeModelIdx) {
+      idx = activeModelIdx;
       continue;
     }
+    const model = MODEL_CHAIN[idx];
+    let attempts = 0;
+    let modelExhausted = false;
 
-    if (!genRes.ok) {
-      const errText = await genRes.text();
-      throw new Error(`Generation failed (HTTP ${genRes.status}): ${errText}`);
+    while (attempts < maxAttemptsPerModel) {
+      attempts++;
+      const genRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildBody()),
+        }
+      );
+
+      if (genRes.status === 429) {
+        const errJson = await genRes.json().catch(() => ({}));
+        const retryDetails = errJson.error?.details?.find((d) => d.retryDelay);
+        let waitSec = 25;
+        if (retryDetails && retryDetails.retryDelay) {
+          const parsedSec = parseInt(retryDetails.retryDelay, 10);
+          if (!isNaN(parsedSec)) {
+            if (parsedSec > 120) {
+              retryDelaysSec.push(parsedSec);
+              console.warn(
+                `[${model}] Quota exhausted (requested retry delay ${parsedSec}s > 120s).`
+              );
+              modelExhausted = true;
+              break;
+            }
+            waitSec = parsedSec + 5;
+          }
+        }
+        console.log(
+          `[${model}] Rate limit (429) hit, waiting ${waitSec}s before retry ${attempts}/${maxAttemptsPerModel}...`
+        );
+        await new Promise((r) => setTimeout(r, waitSec * 1000));
+        continue;
+      }
+
+      if (!genRes.ok) {
+        const errText = await genRes.text();
+        throw new Error(`Generation failed (${model}, HTTP ${genRes.status}): ${errText}`);
+      }
+
+      const genJson = await genRes.json();
+      const text = genJson.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        throw new Error(`No text returned in ${emptyErrLabel}: ${JSON.stringify(genJson)}`);
+      }
+      return text.trim();
     }
 
-    const genJson = await genRes.json();
-    const text = genJson.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      throw new Error(`No text returned in generation: ${JSON.stringify(genJson)}`);
+    if (modelExhausted || attempts >= maxAttemptsPerModel) {
+      if (idx + 1 < MODEL_CHAIN.length) {
+        if (activeModelIdx === idx) {
+          activeModelIdx = idx + 1;
+          console.warn(`Switching Gemini model from ${model} -> ${MODEL_CHAIN[activeModelIdx]}...`);
+        }
+        idx = Math.max(idx + 1, activeModelIdx);
+        continue;
+      }
+      const minRetrySec = retryDelaysSec.length ? Math.min(...retryDelaysSec) : null;
+      const retryNote = minRetrySec
+        ? ` Next quota available in ~${Math.ceil(minRetrySec / 60)}m (${minRetrySec}s).`
+        : '';
+      throw new QuotaExhaustedError(
+        `All Gemini models exhausted (${MODEL_CHAIN.join(', ')}).${retryNote}`,
+        { retryAfterSec: minRetrySec, exhaustedModels: [...MODEL_CHAIN] }
+      );
     }
-    return text;
   }
-  throw new Error(
-    `Failed to generate transcript after ${maxAttempts} attempts due to rate limits.`
+}
+
+async function transcribeAudio(fileObj, title, channel = '') {
+  const model = MODEL_CHAIN[activeModelIdx] || PRIMARY_MODEL;
+  console.log(`Generating transcript for ${title} using ${model}...`);
+  const prompt = buildTranscriptionPrompt(title, channel);
+  return callGeminiWithFallback(
+    () => ({
+      contents: [
+        {
+          parts: [
+            { file_data: { file_uri: fileObj.uri, mime_type: fileObj.mimeType } },
+            { text: prompt },
+          ],
+        },
+      ],
+    }),
+    title,
+    'generation'
   );
 }
 
@@ -189,7 +249,8 @@ async function describeImage(filePath, mimeType = 'image/jpeg', context = {}) {
   const stat = fs.statSync(filePath);
   const sizeMb = (stat.size / 1024 / 1024).toFixed(2);
   const title = context.title || context.handle || 'image';
-  console.log(`Analyzing image ${title} (${sizeMb} MB) with ${MODEL}...`);
+  const model = MODEL_CHAIN[activeModelIdx] || PRIMARY_MODEL;
+  console.log(`Analyzing image ${title} (${sizeMb} MB) with ${model}...`);
 
   let prompt = `Analyze this image extracted from an Indian financial/stock market research post.
 - If it is a stock price chart or technical chart: identify the stock symbol/ticker, exchange (NSE/BSE), timeframe, chart pattern, support/resistance levels, indicators, moving averages, and actionable observations.
@@ -205,69 +266,25 @@ Output a structured, clear markdown summary.`;
   const imageBuffer = fs.readFileSync(filePath);
   const b64Data = imageBuffer.toString('base64');
 
-  let attempts = 0;
-  const maxAttempts = 5;
-
-  while (attempts < maxAttempts) {
-    attempts++;
-    const genRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
+  return callGeminiWithFallback(
+    () => ({
+      contents: [
+        {
+          parts: [
             {
-              parts: [
-                {
-                  inline_data: {
-                    mime_type: mimeType,
-                    data: b64Data,
-                  },
-                },
-                { text: prompt },
-              ],
+              inline_data: {
+                mime_type: mimeType,
+                data: b64Data,
+              },
             },
+            { text: prompt },
           ],
-        }),
-      }
-    );
-
-    if (genRes.status === 429) {
-      const errJson = await genRes.json().catch(() => ({}));
-      const retryDetails = errJson.error?.details?.find((d) => d.retryDelay);
-      let waitSec = 25;
-      if (retryDetails && retryDetails.retryDelay) {
-        const parsedSec = parseInt(retryDetails.retryDelay, 10);
-        if (!isNaN(parsedSec)) {
-          if (parsedSec > 120) {
-            throw new Error(
-              `Rate limit / quota exhausted (requested retry delay of ${parsedSec}s exceeds 120s limit).`
-            );
-          }
-          waitSec = parsedSec + 5;
-        }
-      }
-      console.log(
-        `Rate limit (429) hit, waiting ${waitSec}s before retry ${attempts}/${maxAttempts}...`
-      );
-      await new Promise((r) => setTimeout(r, waitSec * 1000));
-      continue;
-    }
-
-    if (!genRes.ok) {
-      const errText = await genRes.text();
-      throw new Error(`Generation failed (HTTP ${genRes.status}): ${errText}`);
-    }
-
-    const genJson = await genRes.json();
-    const text = genJson.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      throw new Error(`No text returned in image generation: ${JSON.stringify(genJson)}`);
-    }
-    return text.trim();
-  }
-  throw new Error(`Failed to analyze image after ${maxAttempts} attempts due to rate limits.`);
+        },
+      ],
+    }),
+    title,
+    'image generation'
+  );
 }
 
 module.exports = {
@@ -275,4 +292,6 @@ module.exports = {
   transcribeAudio,
   describeImage,
   buildTranscriptionPrompt,
+  QuotaExhaustedError,
+  MODEL_CHAIN,
 };

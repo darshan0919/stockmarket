@@ -1,6 +1,7 @@
 'use strict';
 
 const axios = require('axios');
+const { HostRateLimiter, executeWithBackoff, defaultSleep } = require('./retryPolicy');
 
 const NSE_API_URL = 'https://www.nseindia.com/api';
 const NSE_HOME_URL = 'https://www.nseindia.com/';
@@ -45,11 +46,45 @@ const API_HEADERS = {
  * module globals — so it's injectable and test-friendly (DIP).
  */
 class NseSession {
-  constructor({ axiosInstance } = {}) {
+  constructor({
+    axiosInstance,
+    minIntervalMs = 250,
+    max429Retries = 4,
+    maxTransientRetries = 2,
+    retryBaseDelayMs = 2000,
+    maxRetryDelayMs = 60000,
+    rateLimiter,
+    sleep = defaultSleep,
+  } = {}) {
     this.axios = axiosInstance || axios;
     this._cookies = null;
     this._expiry = null;
     this._activeWarmup = null;
+    this.minIntervalMs = minIntervalMs;
+    this.max429Retries = max429Retries;
+    this.maxTransientRetries = maxTransientRetries;
+    this.retryBaseDelayMs = retryBaseDelayMs;
+    this.maxRetryDelayMs = maxRetryDelayMs;
+    this._sleep = sleep;
+    this.rateLimiter = rateLimiter || new HostRateLimiter({ sleep });
+  }
+
+  _withBackoff(url, fn) {
+    return executeWithBackoff(url, fn, {
+      rateLimiter: this.rateLimiter,
+      minIntervalMs: this.minIntervalMs,
+      max429Retries: this.max429Retries,
+      maxTransientRetries: this.maxTransientRetries,
+      retryBaseDelayMs: this.retryBaseDelayMs,
+      maxRetryDelayMs: this.maxRetryDelayMs,
+      sleep: this._sleep,
+      onRetry: ({ attempt, maxRetries, delayMs, status }) => {
+        const label = status != null ? status : 'transient error';
+        process.stderr.write(
+          `[NseSession] ${label} from ${url} — retry ${attempt}/${maxRetries} in ${Math.round(delayMs / 1000)}s\n`
+        );
+      },
+    });
   }
 
   static get API_URL() {
@@ -104,17 +139,19 @@ class NseSession {
 
     this._activeWarmup = (async () => {
       let cookie = this._cookies || '';
-      const home = await this.axios.get(NSE_HOME_URL, {
-        headers: DOCUMENT_HEADERS,
-        timeout: 60000,
-      });
+      const home = await this._withBackoff(NSE_HOME_URL, () =>
+        this.axios.get(NSE_HOME_URL, {
+          headers: DOCUMENT_HEADERS,
+          timeout: 60000,
+        })
+      );
       cookie = this._mergeSetCookie(cookie, home.headers['set-cookie']);
 
       if (equitySymbol) {
         const upper = equitySymbol.toUpperCase();
-        const equityPage = await this.axios.get(
-          `${NSE_HOME_URL}get-quotes/equity?symbol=${encodeURIComponent(upper)}`,
-          {
+        const equityUrl = `${NSE_HOME_URL}get-quotes/equity?symbol=${encodeURIComponent(upper)}`;
+        const equityPage = await this._withBackoff(equityUrl, () =>
+          this.axios.get(equityUrl, {
             headers: {
               ...DOCUMENT_HEADERS,
               Cookie: cookie,
@@ -122,7 +159,7 @@ class NseSession {
               'Sec-Fetch-Site': 'same-origin',
             },
             timeout: 60000,
-          }
+          })
         );
         cookie = this._mergeSetCookie(cookie, equityPage.headers['set-cookie']);
       }
@@ -167,7 +204,7 @@ class NseSession {
 
     const doRequest = async () => {
       const headers = await this.headers({ referer, symbol });
-      return this.axios.get(url, { headers, params, timeout });
+      return this._withBackoff(url, () => this.axios.get(url, { headers, params, timeout }));
     };
 
     try {

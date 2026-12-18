@@ -12,8 +12,6 @@
 
 const fs = require('fs');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const signalLedger = require('./lib/signalLedger');
 const { INDICATORS, evaluate } = require('./lib/cycleIndicators');
 
@@ -107,13 +105,9 @@ function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(DETECTOR);
-  try {
-    main();
-  } catch (e) {
-    console.error('cycleIndicatorsMonthly failed:', e.message);
-    process.exitCode = 1;
-  }
-  apiUsageTracker.flush(jobName);
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(DETECTOR, async () => {
+    await main();
+  });
 }
 module.exports = { validate };

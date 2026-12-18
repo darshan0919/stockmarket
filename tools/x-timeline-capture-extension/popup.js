@@ -10,7 +10,37 @@ const day = (ms) =>
 let experts = [];
 let job = null;
 let vjob = null;
+let missedNotice = null;
 let toast = null; // transient inline error
+
+function renderMissedBanner() {
+  const el = $('missBanner');
+  if (!missedNotice) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const parts = [];
+  const healed = missedNotice.healedByHandle || {};
+  for (const [h, n] of Object.entries(healed)) {
+    parts.push(`@${esc(h)}: ${n} missed item(s) recovered`);
+  }
+  const issues = missedNotice.issues || [];
+  for (const iss of issues) {
+    parts.push(esc(iss));
+  }
+  if (!parts.length) {
+    el.style.display = 'none';
+    return;
+  }
+  el.style.display = 'block';
+  el.innerHTML = `<div class="mh"><span>⚠ Missed items detected (${day(missedNotice.at)})</span><button id="dismissMiss">Dismiss</button></div><div>${parts.join('<br>')}</div>`;
+  $('dismissMiss').onclick = async () => {
+    missedNotice = null;
+    renderMissedBanner();
+    await chrome.storage.local.remove('missedNotice');
+  };
+}
 
 function rng(c) {
   if (!c) return 'not captured yet';
@@ -64,7 +94,10 @@ function setAll(v) {
 function applyConfig(r, rerender = true) {
   experts = r.config.experts;
   if (rerender) renderExperts();
-  $('auto').checked = !!r.config.settings.autoRefresh;
+  $('auto').checked = true;
+  $('auto').disabled = true;
+  $('autoVerify').checked = true;
+  $('autoVerify').disabled = true;
   const w = $('warn');
   w.style.display = r.hostMissing ? 'block' : 'none';
   if (r.hostMissing)
@@ -159,7 +192,10 @@ function render() {
   $('cancel').hidden = !v.canCancel;
   $('verify').disabled = v.locked;
   $('setup').disabled = v.locked;
-  $('auto').disabled = false;
+  $('auto').checked = true;
+  $('auto').disabled = true;
+  $('autoVerify').checked = true;
+  $('autoVerify').disabled = true;
 }
 
 function flash(msg) {
@@ -205,15 +241,12 @@ $('verify').onclick = async () => {
   const r = await send({ type: 'XCAP_VERIFY', handles });
   if (!r.ok) flash(r.error);
 };
-$('auto').onchange = async () => {
-  const r = await send({ type: 'XCAP_SET_SETTINGS', settings: { autoRefresh: $('auto').checked } });
-  if (!r.ok) {
-    $('auto').checked = false;
-    flash(r.error);
-  }
-};
 
 chrome.storage.onChanged.addListener((ch) => {
+  if (ch.missedNotice) {
+    missedNotice = ch.missedNotice.newValue || null;
+    renderMissedBanner();
+  }
   if (ch.vjob) {
     vjob = ch.vjob.newValue || null;
     render();
@@ -232,8 +265,10 @@ chrome.storage.onChanged.addListener((ch) => {
   $('interval').innerHTML = globalThis.XCap.INTERVALS.map(
     (i) => `<option value="${i.days}">${i.label}</option>`
   ).join('');
-  const st = await chrome.storage.local.get(['interval', 'job', 'vjob']);
+  const st = await chrome.storage.local.get(['interval', 'job', 'vjob', 'missedNotice']);
   vjob = st.vjob || null;
+  missedNotice = st.missedNotice || null;
+  renderMissedBanner();
   $('interval').value = st.interval || '365';
   job = st.job || null;
   const r = await send({ type: 'XCAP_CONFIG' });

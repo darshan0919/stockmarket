@@ -134,3 +134,16 @@ Compute trade value as `QUANTITY * PRICE`.
 ### Symbol to scrip mapping
 
 NSE symbol and BSE scrip code differ (HNDFDS is 519126); resolve with `BseClient#getScripCode`.
+
+---
+
+## 4. Daily Equity Bhavcopy Archives (`www.bseindia.com/download/BhavCopy/Equity/`)
+
+- **Method**: `GET` via `fetch` (undici — tolerates malformed BSE response headers)
+- **Paths**:
+  - UDiFF (`>= 2024-07-08`): `https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_{YYYYMMDD}_F_0000.CSV` (uncompressed CSV)
+  - ISIN (`2018-01-01 – 2024-07-05`): `https://www.bseindia.com/download/BhavCopy/Equity/EQ_ISINCODE_{DDMMYY}.zip`
+  - Legacy (`2006 – 2017-12-31`): `https://www.bseindia.com/download/BhavCopy/Equity/EQ{DDMMYY}_CSV.ZIP`
+- **Client Method**: `BseClient.prototype.getEquityBhavcopy(isoDate)`
+- **Response**: CSV (or ZIP containing CSV) covering all ~4,400–5,100 BSE instruments for that date; returns an HTML page with HTTP `200` on holidays (`null` returned after checking `TradDt,` / `SC_CODE,` header). Prices are **unadjusted** for splits/bonuses.
+- **Legacy/ISIN Columns**: `SC_CODE,SC_NAME,SC_GROUP,SC_TYPE,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,NO_TRADES,NO_OF_SHRS,NET_TURNOV,TDCLOINDI[,ISIN_CODE,TRADING_DATE]` (`SC_TYPE === 'Q'` for equities).

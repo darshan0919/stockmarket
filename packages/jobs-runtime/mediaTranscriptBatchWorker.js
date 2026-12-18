@@ -30,6 +30,7 @@ const {
   uploadFileToGemini,
   transcribeAudio,
   describeImage,
+  QuotaExhaustedError,
 } = require('./lib/geminiMediaTranscriber');
 
 const execFileAsync = promisify(execFile);
@@ -48,7 +49,8 @@ function parseArgs(argv) {
     xLimit: Number(getArg('--x-limit')) || 10,
     channel: getArg('--channel') || getArg('--handle') || null,
     dryRun: argv.includes('--dry-run'),
-    delaySec: Number(getArg('--delay-sec')) || 15,
+    delaySec: Number(getArg('--delay-sec') ?? 15),
+    concurrency: Math.max(1, Number(getArg('--concurrency')) || 5),
   };
 }
 
@@ -180,14 +182,14 @@ function saveToMediaIndex(record, mediaDir = null) {
 }
 
 /**
- * Filter an array of media objects to retain actionable non-GIF media (photos, videos).
+ * Filter an array of media objects to retain actionable image media (photos only; skips GIFs and videos).
  *
  * @param {Array<{type: string, url: string}>} mediaList
  * @returns {Array<{type: string, url: string}>}
  */
 function filterActionableMedia(mediaList) {
   if (!Array.isArray(mediaList)) return [];
-  return mediaList.filter((m) => m && (m.type === 'photo' || m.type === 'video'));
+  return mediaList.filter((m) => m && m.type === 'photo');
 }
 
 /**
@@ -202,11 +204,18 @@ function filterActionableMedia(mediaList) {
  */
 function selectXMediaBatch(
   docs = null,
-  { limit = 10, handle = null, mediaDir: _mediaDir = null } = {}
+  {
+    limit = 10,
+    handle = null,
+    mediaDir: _mediaDir = null,
+    selectedHandles: optSelected = null,
+  } = {}
 ) {
-  let selectedHandles = new Set();
+  let selectedHandles = optSelected
+    ? new Set([...optSelected].map((h) => h.toLowerCase()))
+    : new Set();
   const expertsPath = path.resolve(__dirname, '../../data/x-experts.json');
-  if (fs.existsSync(expertsPath)) {
+  if (!selectedHandles.size && fs.existsSync(expertsPath)) {
     try {
       const experts = JSON.parse(fs.readFileSync(expertsPath, 'utf8')).experts || {};
       for (const [k, v] of Object.entries(experts)) {
@@ -324,7 +333,6 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
 
   const existingMap = loadExistingMediaIndex(item.handle);
   const mediaDescriptions = [];
-  const updatedMedia = [];
 
   for (const m of item.media || []) {
     if (m.type === 'animated_gif') {
@@ -337,7 +345,6 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
       cached && (cached.visionText || (cached.cls === 'text' ? cached.ocrText : null));
     if (cachedText && cachedText.trim().length > 20) {
       mediaDescriptions.push(`[MEDIA: ${m.type.toUpperCase()}]\n${cachedText.trim()}`);
-      updatedMedia.push({ ...m, text: cachedText.trim() });
       continue;
     }
 
@@ -360,7 +367,6 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
           item.handle
         );
         mediaDescriptions.push(`[VIDEO TRANSCRIPT]\n${text.trim()}`);
-        updatedMedia.push({ ...m, text: text.trim() });
 
         saveToMediaIndex({
           url: m.url,
@@ -398,7 +404,6 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
           title: `${item.handle}_${item.id}`,
         });
         mediaDescriptions.push(`[IMAGE ANALYSIS]\n${text.trim()}`);
-        updatedMedia.push({ ...m, text: text.trim() });
 
         saveToMediaIndex({
           url: m.url,
@@ -424,12 +429,6 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
 
   if (mediaDescriptions.length) {
     fullDoc.mediaText = mediaDescriptions.join('\n\n---\n\n');
-    if (updatedMedia.length && Array.isArray(fullDoc.media)) {
-      fullDoc.media = fullDoc.media.map((orig) => {
-        const match = updatedMedia.find((u) => u.url === orig.url);
-        return match ? { ...orig, text: match.text } : orig;
-      });
-    }
     db.saveXPosts([fullDoc]);
     return {
       id: item.id,
@@ -438,6 +437,51 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
     };
   }
   return { id: item.id, mediaCount: 0, mediaTextLength: 0 };
+}
+
+/**
+ * Flush all pending X-posts whose photos already have usable cached text in `_media/*.index.jsonl`
+ * directly into `x-posts` in one batch, without consuming `--x-limit` or making Gemini API calls.
+ */
+function flushCachedXMedia({ handle = null, mediaDir = null, dryRun = false } = {}) {
+  const { batch: allPending } = selectXMediaBatch(null, { limit: 100000, handle, mediaDir });
+  const indexByHandle = new Map();
+  const docsToSave = [];
+
+  for (const item of allPending) {
+    const h = String(item.handle || '').toLowerCase();
+    if (!indexByHandle.has(h)) indexByHandle.set(h, loadExistingMediaIndex(h, mediaDir));
+    const existingMap = indexByHandle.get(h);
+
+    const mediaDescriptions = [];
+    let allCached = item.media.length > 0;
+    for (const m of item.media) {
+      const cached = existingMap.get(m.url);
+      const cachedText =
+        cached && (cached.visionText || (cached.cls === 'text' ? cached.ocrText : null));
+      if (cachedText && cachedText.trim().length > 20) {
+        mediaDescriptions.push(`[MEDIA: ${m.type.toUpperCase()}]\n${cachedText.trim()}`);
+      } else {
+        allCached = false;
+        break;
+      }
+    }
+    if (!allCached || !mediaDescriptions.length) continue;
+
+    if (!dryRun) {
+      const fullDoc = db.readXPost(item.id);
+      if (!fullDoc) continue;
+      fullDoc.mediaText = mediaDescriptions.join('\n\n---\n\n');
+      docsToSave.push(fullDoc);
+    } else {
+      docsToSave.push({ id: item.id });
+    }
+  }
+
+  if (!dryRun && docsToSave.length) {
+    db.saveXPosts(docsToSave);
+  }
+  return docsToSave.length;
 }
 
 async function main() {
@@ -564,9 +608,16 @@ async function main() {
     }
   }
 
-  // 2. X-Posts media processing (photos, screenshots, videos; no GIFs)
+  // 2. X-Posts media processing (photos/screenshots only; no GIFs or videos)
   if (runXPosts) {
     console.log(`\n--- [X-Posts Media Batch Processing] ---`);
+    const cachedFlushed = flushCachedXMedia({ handle: args.channel, dryRun: args.dryRun });
+    if (cachedFlushed > 0) {
+      console.log(
+        `${args.dryRun ? '[Dry-run] Would flush' : 'Flushed'} ${cachedFlushed} cached X-post(s) from _media index (0 API calls).`
+      );
+    }
+
     const { batch: xBatch, totalPending } = selectXMediaBatch(null, {
       limit: args.xLimit,
       handle: args.channel,
@@ -574,6 +625,7 @@ async function main() {
 
     console.log(`Found ${totalPending} total X-post(s) with pending media in database.`);
     const xSummary = {
+      cachedFlushed,
       batchSize: xBatch.length,
       processed: 0,
       succeeded: 0,
@@ -582,7 +634,9 @@ async function main() {
     };
 
     if (xBatch.length > 0) {
-      console.log(`Selected batch of ${xBatch.length} X-post(s) with media:`);
+      console.log(
+        `Selected batch of ${xBatch.length} X-post(s) with media (concurrency: ${args.concurrency}):`
+      );
       xBatch.forEach((item, idx) => {
         const types = item.media.map((m) => m.type).join(', ');
         console.log(
@@ -591,29 +645,52 @@ async function main() {
       });
 
       if (!args.dryRun) {
-        for (let i = 0; i < xBatch.length; i++) {
-          const item = xBatch[i];
-          const label = `[${i + 1}/${xBatch.length}] (@${item.handle} ${item.id})`;
-          console.log(`\n============================================================`);
-          console.log(`${label} Processing media attachments...`);
+        let nextIdx = 0;
+        let quotaAbortErr = null;
+        const workerCount = Math.min(args.concurrency, xBatch.length);
+        const runWorker = async () => {
+          for (;;) {
+            if (quotaAbortErr) break;
+            const idx = nextIdx++;
+            if (idx >= xBatch.length) break;
+            const item = xBatch[idx];
+            const label = `[${idx + 1}/${xBatch.length}] (@${item.handle} ${item.id})`;
+            console.log(`${label} Processing media attachments...`);
 
-          try {
-            const res = await processXMediaItem(item);
-            console.log(
-              `${label} Successfully processed ${res.mediaCount} media attachment(s), generated ${res.mediaTextLength} chars text.`
-            );
-            xSummary.succeeded++;
-          } catch (err) {
-            console.error(`${label} Error processing X media: ${err.message}`);
-            xSummary.failed.push({ id: item.id, handle: item.handle, error: err.message });
-          } finally {
-            xSummary.processed++;
-          }
+            try {
+              const res = await processXMediaItem(item);
+              console.log(
+                `${label} Successfully processed ${res.mediaCount} media attachment(s), generated ${res.mediaTextLength} chars text.`
+              );
+              xSummary.succeeded++;
+            } catch (err) {
+              console.error(`${label} Error processing X media: ${err.message}`);
+              xSummary.failed.push({ id: item.id, handle: item.handle, error: err.message });
+              if (err instanceof QuotaExhaustedError || /quota exhausted/i.test(err.message)) {
+                quotaAbortErr = err;
+                break;
+              }
+            } finally {
+              xSummary.processed++;
+            }
 
-          if (i < xBatch.length - 1 && args.delaySec > 0) {
-            console.log(`Waiting ${args.delaySec}s before next X media item...`);
-            await new Promise((r) => setTimeout(r, args.delaySec * 1000));
+            if (!quotaAbortErr && nextIdx < xBatch.length && args.delaySec > 0) {
+              await new Promise((r) => setTimeout(r, args.delaySec * 1000));
+            }
           }
+        };
+        await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+        if (quotaAbortErr) {
+          xSummary.abortedEarly = true;
+          xSummary.abortReason = quotaAbortErr.message;
+          if (quotaAbortErr.retryAfterSec) {
+            xSummary.retryAfterSec = quotaAbortErr.retryAfterSec;
+            xSummary.nextQuotaAvailableAt = new Date(
+              Date.now() + quotaAbortErr.retryAfterSec * 1000
+            ).toISOString();
+          }
+          xSummary.remainingPending = totalPending - xSummary.succeeded;
+          console.error(`\n[ABORTED EARLY] ${quotaAbortErr.message}`);
         }
       }
     }
@@ -637,6 +714,7 @@ module.exports = {
   selectBatch,
   selectXMediaBatch,
   filterActionableMedia,
+  flushCachedXMedia,
   processXMediaItem,
   downloadXPhoto,
   downloadXVideoAudio,
@@ -646,8 +724,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error('Fatal batch worker error:', err);
-    process.exitCode = 1;
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('media-transcription-batch', async () => {
+    await main();
   });
 }

@@ -1684,8 +1684,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error('Fatal error:', err);
-    process.exitCode = 1;
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('learnyst-transcript-refresh', async () => {
+    await main();
   });
 }

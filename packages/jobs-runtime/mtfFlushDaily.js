@@ -20,7 +20,6 @@
 const { indiamtf, nse, parseLatestDate } = require('@stock/api');
 const { sendHtmlEmail, stockscansLink, StorageService } = require('@stock/cloud-utils');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
 const { resolveJobName } = require('./lib/scriptJobName');
 const signalLedger = require('./lib/signalLedger');
 const m = require('./lib/mtfFlush');
@@ -361,15 +360,12 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(DETECTOR);
-  indiamtf.setJobName(jobName);
-  nse.setJobName && nse.setJobName(jobName);
-  main()
-    .catch((e) => {
-      console.error('mtfFlushDaily failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(DETECTOR, async (jobName) => {
+    indiamtf.setJobName(jobName);
+    nse.setJobName && nse.setJobName(jobName);
+    await main();
+  });
 }
 
 module.exports = { main, refreshBook };

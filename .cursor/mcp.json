@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "stockscans": {
+      "url": "https://mcp.stockscans.in/mcp"
+    },
+    "nse-bhavcopy": {
+      "url": "https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "headers": {
+        "Origin": "https://www.nseindia.com",
+        "Referer": "https://www.nseindia.com/"
+      }
+    },
+    "nse-cmmkt": {
+      "url": "https://mcp.nseindia.in/cmmkt/mcp",
+      "headers": {
+        "Origin": "https://www.nseindia.com",
+        "Referer": "https://www.nseindia.com/"
+      }
+    }
+  }
+}

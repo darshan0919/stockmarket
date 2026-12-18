@@ -45,9 +45,7 @@ const { stockscans, S3_BASE_URL } = require('@stock/api');
 const { sendHtmlEmail, stockscansLink } = require('@stock/cloud-utils');
 const { NotesDb } = require('./lib/notesDb');
 const { pdfToTextWithMeta } = require('@stock/cloud-utils');
-const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
+const { argValue } = require('./lib/env');
 const StorageService = require('@stock/cloud-utils').StorageService;
 const ist = require('./lib/ist');
 const {
@@ -1402,14 +1400,15 @@ module.exports = {
 };
 
 if (require.main === module) {
-  loadEnv(argValue('--env-file'));
-  const jobName = resolveJobName('watchlist-daily-insights-stockmarket');
-  stockscans.setJobName(jobName);
-  // v2: no wrap-around Drive sync — run `yarn data:push` (scripts/data.js) after the job.
-  runCli(process.argv.slice(2))
-    .catch((e) => {
-      process.stderr.write(JSON.stringify({ error: e.message, command: 'cli' }));
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  const subCmd = process.argv[2] || 'cli';
+  const isHelperSubcmd = ['read-pdf', 'add-note', 'mark-processed'].includes(subCmd);
+  runMainWithFailureReport(
+    'watchlist-daily-insights-stockmarket',
+    async (jobName) => {
+      stockscans.setJobName(jobName);
+      await runCli(process.argv.slice(2));
+    },
+    { stage: subCmd, sendEmail: !isHelperSubcmd }
+  );
 }

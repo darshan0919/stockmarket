@@ -1,10 +1,19 @@
 # Demerger / Merger / Acquisition / Management-Change Playbook
 
 Source: SOIC "Demystifying Special Situation Investing" webinar (Ishmohit Arora +
-Dhruv, Aug 2026) and the attached Special Situations Investing PDF. This is the
-shared reasoning backbone for the `demerger`, `merger`, `acquisition`, and
+Dhruv, Aug 2026), the attached Special Situations Investing PDF, and Dhruv Bajaj's
+tweet-sourced KB (`@dhruvbajaj184`, 2021–2026). For dedicated single-company
+management-change / open-offer / takeover deep-dives and market-wide SAST screening,
+route to [`special-situations`](../../special-situations/SKILL.md).
+This is the shared reasoning backbone for the `demerger`, `merger`, `acquisition`, and
 `management_change` deep templates — read it once per category, not once per
 announcement, then apply the checklist in the category-specific template file.
+
+> **High-signal tweet-sourced announcement checks (`@dhruvbajaj184`):**
+> (1) _Committee-formation edge_: price discovery often concentrates between board-meeting / restructuring-committee intimation and the formal outcome (_HFCL_, _Chemplast Sanmar_) — run the counterfactual valuation test immediately.
+> (2) _SAST 25% QIP-vs-Pref sequencing_: dropping <25% via QIP triggers a mandatory 26% open offer on follow-on prefs (_TANFAC_).
+> (3) _Acceptance-ratio discipline_: heavy institutional holding crushes tender-offer acceptance ratios.
+> (4) _Reg-30 stacking_: flag first-ever concall/PPT filings paired with Stage 2 strength, sustained daily SAST open-market promoter buying, and preferential raises > mcap priced above CMP.
 
 ## Why these four categories get the deep treatment
 

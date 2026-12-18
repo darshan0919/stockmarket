@@ -237,3 +237,9 @@ jobName })` call it already makes, and the footer (`emailService.js`'s
   even though it resolves and passes a jobName for forward-compatibility. Extending
   coverage to NSE/BSE needs its own instrumentation pass on those two transport modules —
   out of scope here, flagged so it isn't mistaken for "NSE/BSE calls are free."
+
+### §H. Job Failure Capture & Weekly Reliability Audit (`job_failure`, `weekly-job-failure-audit`)
+
+- **Capture**: Whenever a job script crashes (`packages/jobs-runtime/lib/jobFailureTracker.js` via `runMainWithFailureReport` / `notifyAndRecordFailure`), `yarn job-report-email --status failed|partial`, or `yarn record-job-failure` runs, a `type: 'job_failure'` event is persisted to `events-YYYY.json` (via `db.appendEvents`) alongside sending the error email via `sendHtmlEmail`.
+- **Companion telemetry flush**: `apiUsageTracker.flush(jobName)` also flushes in-process `delivery_summary`, `cache_usage_summary`, and `calibration_summary` buckets before the process exits.
+- **Weekly Audit (`weekly-job-failure-audit` / `yarn audit-job-failures`)**: Reads `job_failure`, `api_usage_summary`, `delivery_summary`, `cache_usage_summary`, `calibration_summary`, `cursorHealth.js`, and `jobs/Scheduled/*/SKILL.md` since `data/_meta/failure-audit-ledger.json` (default 7 days), raising apply-ready proposals in `data/_proposals/` for `review-proposals`.

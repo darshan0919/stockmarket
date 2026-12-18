@@ -113,6 +113,9 @@ describe('youtubeTranscriptRefresh', () => {
       expect(ytr.normalizeChannelHandle('@SOICfinance')).toBe('SOICfinance');
       expect(ytr.normalizeChannelHandle('https://www.youtube.com/@AnilLamba')).toBe('AnilLamba');
       expect(ytr.normalizeChannelHandle('https://www.youtube.com/@StockScans')).toBe('StockScans');
+      expect(ytr.normalizeChannelHandle('https://www.youtube.com/@KushalLodha548')).toBe(
+        'KushalLodha548'
+      );
       expect(ytr.normalizeChannelHandle('https://youtube.com/@AnilLamba/videos')).toBe('AnilLamba');
       expect(ytr.normalizeChannelHandle('https://www.youtube.com/c/AnilLamba')).toBe('AnilLamba');
       expect(ytr.normalizeChannelHandle('')).toBe('');
@@ -132,9 +135,14 @@ describe('youtubeTranscriptRefresh', () => {
       process.env = origEnv;
     });
 
-    test('defaults channelHandles to SOICfinance, AnilLamba, and StockScans', () => {
+    test('defaults channelHandles to SOICfinance, AnilLamba, StockScans, and KushalLodha548', () => {
       const cfg = ytr.loadConfig();
-      expect(cfg.channelHandles).toEqual(['SOICfinance', 'AnilLamba', 'StockScans']);
+      expect(cfg.channelHandles).toEqual([
+        'SOICfinance',
+        'AnilLamba',
+        'StockScans',
+        'KushalLodha548',
+      ]);
       expect(cfg.channelHandle).toBe('SOICfinance');
     });
 

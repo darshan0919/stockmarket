@@ -17,6 +17,7 @@ describe('mediaTranscriptBatchWorker', () => {
       expect(args.channel).toBeNull();
       expect(args.dryRun).toBe(false);
       expect(args.delaySec).toBe(15);
+      expect(args.concurrency).toBe(5);
     });
 
     it('parses --source, --limit, --x-limit, --channel, --handle, and --dry-run flags correctly', () => {
@@ -33,14 +34,17 @@ describe('mediaTranscriptBatchWorker', () => {
         'sureshkbn',
         '--dry-run',
         '--delay-sec',
-        '20',
+        '0',
+        '--concurrency',
+        '8',
       ]);
       expect(args.source).toBe('x-posts');
       expect(args.limit).toBe(10);
       expect(args.xLimit).toBe(25);
       expect(args.channel).toBe('sureshkbn');
       expect(args.dryRun).toBe(true);
-      expect(args.delaySec).toBe(20);
+      expect(args.delaySec).toBe(0);
+      expect(args.concurrency).toBe(8);
     });
   });
 
@@ -134,15 +138,15 @@ describe('mediaTranscriptBatchWorker', () => {
   });
 
   describe('filterActionableMedia', () => {
-    it('omits animated_gif and retains photo and video', () => {
+    it('omits animated_gif and video, retaining only photo', () => {
       const input = [
         { type: 'animated_gif', url: 'https://example.com/cat.gif' },
         { type: 'photo', url: 'https://example.com/chart.jpg' },
         { type: 'video', url: 'https://example.com/lecture.mp4' },
       ];
       const result = filterActionableMedia(input);
-      expect(result).toHaveLength(2);
-      expect(result.map((m) => m.type)).toEqual(['photo', 'video']);
+      expect(result).toHaveLength(1);
+      expect(result.map((m) => m.type)).toEqual(['photo']);
     });
 
     it('returns empty array when no media or null passed', () => {
@@ -151,6 +155,9 @@ describe('mediaTranscriptBatchWorker', () => {
       expect(
         filterActionableMedia([{ type: 'animated_gif', url: 'https://example.com/1.gif' }])
       ).toEqual([]);
+      expect(filterActionableMedia([{ type: 'video', url: 'https://example.com/1.mp4' }])).toEqual(
+        []
+      );
     });
   });
 
@@ -199,16 +206,15 @@ describe('mediaTranscriptBatchWorker', () => {
       },
     ];
 
-    it('selects uncaptioned photos and videos while omitting pure GIFs and already processed docs', () => {
-      const { batch, totalPending } = selectXMediaBatch(mockXDocs, { limit: 10 });
-      expect(totalPending).toBe(3); // doc4_video, doc5_high_engagement_photo, doc1
-      expect(batch.map((b) => b.id)).toEqual(['doc4_video', 'doc5_high_engagement_photo', 'doc1']);
-      // Videos are prioritized first
-      expect(batch[0].id).toBe('doc4_video');
-      expect(batch[0].hasVideo).toBe(true);
-      // Next is highest likes among photos
-      expect(batch[1].id).toBe('doc5_high_engagement_photo');
-      expect(batch[2].id).toBe('doc1');
+    it('selects uncaptioned photos while omitting GIFs, videos, and already processed docs', () => {
+      const { batch, totalPending } = selectXMediaBatch(mockXDocs, {
+        limit: 10,
+        selectedHandles: ['SureshKBN', 'Shashank1171', 'ishmohit1', 'thechartist26'],
+      });
+      expect(totalPending).toBe(2); // doc5_high_engagement_photo, doc1
+      expect(batch.map((b) => b.id)).toEqual(['doc5_high_engagement_photo', 'doc1']);
+      expect(batch[0].id).toBe('doc5_high_engagement_photo');
+      expect(batch[1].id).toBe('doc1');
     });
 
     it('respects handle filter and limit', () => {
@@ -219,6 +225,22 @@ describe('mediaTranscriptBatchWorker', () => {
       expect(totalPending).toBe(1);
       expect(batch).toHaveLength(1);
       expect(batch[0].id).toBe('doc5_high_engagement_photo');
+    });
+  });
+
+  describe('buildTranscriptionPrompt', () => {
+    it('selects Kushal Lodha prompt when channel is Kushal Lodha', () => {
+      const prevKey = process.env.GEMINI_API_KEY;
+      if (!prevKey) process.env.GEMINI_API_KEY = 'test-key';
+      try {
+        const { buildTranscriptionPrompt } = require('../lib/geminiMediaTranscriber');
+        const prompt = buildTranscriptionPrompt('Value Investing Framework', 'Kushal Lodha');
+        expect(prompt).toContain('Kushal Lodha');
+        expect(prompt).toContain('Konversation with Kushal');
+      } finally {
+        if (prevKey === undefined) delete process.env.GEMINI_API_KEY;
+        else process.env.GEMINI_API_KEY = prevKey;
+      }
     });
   });
 });

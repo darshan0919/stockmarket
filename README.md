@@ -405,11 +405,15 @@ yarn data:status      # sync status
 - `yarn format` / `yarn format:check` — Prettier across the repo
 - `yarn lint` / `yarn lint:fix` — ESLint across the repo
 - `yarn quality` — Pre-submit sweep: `rules:check` + `format:check` + `lint` + `test`
+- `yarn auth:check` — Verify all expirable auth tokens/sessions in `.env` (Stockscans, Learnyst SOIC & Chartitude, Perplexity, Twitter/X)
+- `yarn youtube-transcript-refresh` — Fetch/refresh YouTube channel video transcripts (`@SOICfinance`, `@AnilLamba`, `@StockScans`, `@KushalLodha548`) into `data/youtube-transcripts`
+- `yarn learning-resources-refresh` — Refresh all Learnyst course transcripts and configured YouTube learning channels
 - `yarn dead-code:scan` — Scan monorepo for unreferenced files, committed stray artifacts, and coding practice violations
 - `yarn dep:tree <target>` — Generate visual dependency tree diagram (HTML, Mermaid, text) for any given variable or file across direct imports, skills, scheduled jobs, and scripts
 - `yarn data:push` / `yarn data:pull` / `yarn data:sync` / `yarn data:status` — Data Ecosystem v2 sync with Google Drive (see above)
 - `yarn company-master-sync` — Sync and reconcile the company master DB (`cache/company-master.json`) combining Stockscans company universe (sector/industry classifications), Kite instruments dump, and `companies.json` metadata. Scheduled daily at 10 PM.
 - `yarn rules:check` / `yarn rules:sync` — verify/fix parity between `AGENTS.md` and the tool-specific rule files (`CLAUDE.md`, `.cursor/rules/*.mdc`, `.gemini/rules/*.md`)
+- `yarn backtest:fetch-ohlcv` / `yarn backtest:backfill-bse` / `yarn backtest:run` / `yarn backtest:sl-sweep` / `yarn backtest:clubbed` / `yarn backtest:all` — Fetch full historical NSE+BSE daily Bhavcopy archives into `data/ohlcv-corpus/` and run the market-wide strategy backtest, stop-loss optimization sweep, clubbed catalyst+technical backtest, and PDF report generator (see `docs/BACKTEST_ENGINE.md`)
 
 ### screener-api (`yarn workspace screener-api <script>`)
 

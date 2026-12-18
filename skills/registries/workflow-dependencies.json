@@ -37,7 +37,9 @@
         "strength of announcement"
       ],
       "entry": "skills/equity-research/announcement-taxonomy/scripts/taxonomy_review.js",
-      "modules": ["skills/equity-research/announcement-taxonomy/scripts/taxonomy_review.js"]
+      "modules": [
+        "skills/equity-research/announcement-taxonomy/scripts/taxonomy_review.js"
+      ]
     },
     {
       "name": "stock-documents-fetcher",
@@ -207,7 +209,9 @@
         "competitive dynamics"
       ],
       "entry": "stock-api/bin/sector-research-deepdive.js",
-      "modules": ["stock-api/src/generators/generateSectorReport.js"]
+      "modules": [
+        "stock-api/src/generators/generateSectorReport.js"
+      ]
     },
     {
       "name": "drhp-ipo-analysis",
@@ -222,7 +226,9 @@
         "prospectus analysis"
       ],
       "entry": "stock-api/bin/drhp-ipo-analysis.js",
-      "modules": ["stock-api/src/generators/generateDrhpPdf.js"]
+      "modules": [
+        "stock-api/src/generators/generateDrhpPdf.js"
+      ]
     },
     {
       "name": "quarterly-result-analysis",
@@ -247,10 +253,7 @@
         "stock-api/src/analyzers/balanceSheetSignals.js",
         "stock-api/src/analyzers/cashflowSignals.js",
         "stock-api/src/analyzers/resultInflection.js",
-        "stock-api/src/utils/fiscalQuarter.js",
-        "packages/jobs-runtime/lib/resultHistory/historyPack.js",
-        "packages/jobs-runtime/lib/resultHistory/callDigest.js",
-        "packages/jobs-runtime/lib/resultHistory/period.js"
+        "stock-api/src/utils/fiscalQuarter.js"
       ]
     },
     {
@@ -266,7 +269,9 @@
         "reprice after results"
       ],
       "entry": "stock-api/bin/consecutive-filings-diff.js",
-      "modules": ["stock-api/src/fetchers/documentsFetcher.js"]
+      "modules": [
+        "stock-api/src/fetchers/documentsFetcher.js"
+      ]
     },
     {
       "name": "pre-pead-scanner",
@@ -385,7 +390,9 @@
         "track record tweets"
       ],
       "entry": "stock-api/bin/tweet-investor-playbook.js",
-      "modules": ["stock-api/src/analyzers/parseTweetDump.js"]
+      "modules": [
+        "stock-api/src/analyzers/parseTweetDump.js"
+      ]
     },
     {
       "name": "announcement-keyword-explorer",
@@ -399,7 +406,9 @@
         "expand keyword search"
       ],
       "entry": "stock-api/bin/announcement-keyword-explorer.js",
-      "modules": ["stock-api/src/fetchers/announcementScanner.js"]
+      "modules": [
+        "stock-api/src/fetchers/announcementScanner.js"
+      ]
     },
     {
       "name": "stock-report",
@@ -550,14 +559,21 @@
         "grill a skill"
       ],
       "entry": "skills/tooling/grill-skill/scripts/inspect-skill.js",
-      "modules": ["skills/tooling/grill-skill/scripts/inspect-skill.js"]
+      "modules": [
+        "skills/tooling/grill-skill/scripts/inspect-skill.js"
+      ]
     },
     {
       "name": "render-pdf",
       "description": "Utility to render HTML into a standardized PDF using Puppeteer. Operates in clone mode to manage the Chromium dependency.",
-      "aliases": ["render pdf", "html to pdf"],
+      "aliases": [
+        "render pdf",
+        "html to pdf"
+      ],
       "entry": "stock-api/bin/render-pdf.js",
-      "modules": ["stock-api/src/utils/pdfRenderer.js"]
+      "modules": [
+        "stock-api/src/utils/pdfRenderer.js"
+      ]
     },
     {
       "name": "investment-thesis-engine",
@@ -636,6 +652,28 @@
         "institutional accumulation"
       ],
       "entry": null,
+      "modules": []
+    },
+    {
+      "name": "special-situations",
+      "description": ">-",
+      "aliases": [
+        "special situations",
+        "event driven investing",
+        "demerger",
+        "spin off",
+        "reverse merger",
+        "delisting",
+        "rights issue",
+        "management change",
+        "promoter change",
+        "open offer analysis",
+        "takeover special situation",
+        "sast open offer",
+        "promoter buyout",
+        "nclt turnaround"
+      ],
+      "entry": "skills/equity-research/special-situations/scripts/fetch_ss_context.js",
       "modules": []
     },
     {
@@ -731,7 +769,9 @@
         "model selection FinOps"
       ],
       "entry": "scripts/metrics/analyze_token_usage.py",
-      "modules": ["scripts/metrics/track_invocation.py"]
+      "modules": [
+        "scripts/metrics/track_invocation.py"
+      ]
     },
     {
       "name": "ipo-subscription-ranker",
@@ -756,7 +796,9 @@
         "nightly announcement digest"
       ],
       "entry": null,
-      "modules": ["packages/jobs-runtime/lib/thesisCardEmail.js"]
+      "modules": [
+        "packages/jobs-runtime/lib/thesisCardEmail.js"
+      ]
     },
     {
       "name": "ask-soic",
@@ -811,7 +853,7 @@
     },
     {
       "name": "ask-expert",
-      "description": "Orchestrate financial, business, and investing questions by consulting Dr. Anil Lamba (author of 'Romancing the Balance Sheet' — corporate finance, balance sheet literacy, working capital, marginal costing, leverage), SOIC (School of Intrinsic Compounding — equity research, stock valuation, sector analysis, growth catalysts, public market compounding), StockScans (official tutorials on screening tools, Research AI, concall & interview scans, order book tracking, and result season prep), and four followed X (Twitter) accounts — @ishmohit1 (SOIC founder, folded into SOIC), @SureshKBN, @Shashank1171, @thechartist26 — whose posts, threads, replies and articles are in the `x-posts` KB collection. Use whenever the user asks broad investing or business questions, asks \"what do the experts say about X\", \"how should I think about debt/cash/growth/profit\", \"compare Anil Lamba and SOIC on Y\", \"how to screen for high-compounder stocks on StockScans\", or asks questions spanning operational financial management, public equity investing, and screening platform execution. Synthesizes harmonious learnings into a cohesive operational + investment framework, and explicitly isolates, contrasts, and explains conflicting or diverging viewpoints with citations and timestamped deep links.",
+      "description": "Orchestrate financial, business, and investing questions by consulting Dr. Anil Lamba (author of 'Romancing the Balance Sheet' — corporate finance, balance sheet literacy, working capital, marginal costing, leverage), SOIC (School of Intrinsic Compounding — equity research, stock valuation, sector analysis, growth catalysts, public market compounding), StockScans (official tutorials on screening tools, Research AI, concall & interview scans, order book tracking, and result season prep), Kushal Lodha (@KushalLodha548 — \"Konversation with Kushal\" fund manager podcasts, value investing frameworks, NBFC/banking analysis, special situations, and personal finance), and followed X (Twitter) accounts — @ishmohit1 (SOIC founder, folded into SOIC), @SureshKBN, @Shashank1171, @thechartist26, @shiladitya4u, @EquityValueIn — routing queries first via distilled `knowledge-units.json` rules before pulling supporting transcripts and `x-posts` excerpts. Use whenever the user asks broad investing or business questions, asks \"what do the experts say about X\", \"what does Kushal Lodha / Anil Lamba / SOIC / StockScans say about Y\", \"how should I think about debt/cash/growth/profit\", \"compare Anil Lamba and SOIC on Y\", or asks questions spanning corporate finance, public equity investing, fund manager interviews, and screening execution. Synthesizes harmonious learnings into a cohesive framework, and explicitly isolates, contrasts, and explains conflicting viewpoints with citations and timestamped deep links.",
       "aliases": [
         "ask expert",
         "what do experts say about",
@@ -819,13 +861,19 @@
         "compare soic and anil lamba",
         "anil lamba vs soic",
         "expert opinion on",
-        "corporate finance vs equity investing"
+        "corporate finance vs equity investing",
+        "ask kushal lodha",
+        "what does kushal lodha say about",
+        "konversation with kushal"
       ],
       "entry": "skills/equity-research/ask-expert/scripts/search_expert.py",
       "modules": [
         "skills/equity-research/ask-anil-lamba/scripts/search_anil_lamba.py",
         "skills/equity-research/ask-soic/scripts/search_soic.py",
-        "skills/equity-research/ask-stockscans/scripts/search_stockscans.py"
+        "skills/equity-research/ask-stockscans/scripts/search_stockscans.py",
+        "skills/equity-research/ask-expert/scripts/search_kb.py",
+        "skills/equity-research/ask-expert/scripts/search_xposts.py",
+        "skills/_shared/youtube_channel_search.py"
       ]
     },
     {
@@ -880,18 +928,7 @@
         "stock-api/src/http/bseHttp.js",
         "skills/equity-research/quarterly-result-extractor/scripts/extract_result_xbrl.js",
         "skills/equity-research/quarterly-result-extractor/scripts/extract_result_narrative.js",
-        "skills/equity-research/quarterly-result-extractor/scripts/extract_income_statement.js",
-        "skills/equity-research/quarterly-result-extractor/scripts/prepare_call_digests.js",
-        "skills/equity-research/quarterly-result-extractor/scripts/save_call_digest.js",
-        "skills/equity-research/quarterly-result-extractor/scripts/build_history_pack.js",
-        "skills/equity-research/quarterly-result-extractor/scripts/possibly_dropped.js",
-        "packages/jobs-runtime/lib/verifyExtract.js",
-        "stock-api/src/analyzers/resultInflection.js",
-        "packages/jobs-runtime/lib/resultHistory/period.js",
-        "packages/jobs-runtime/lib/resultHistory/inputs.js",
-        "packages/jobs-runtime/lib/resultHistory/callDigest.js",
-        "packages/jobs-runtime/lib/resultHistory/historyPack.js",
-        "packages/jobs-runtime/lib/resultHistory/runtime.js"
+        "skills/equity-research/quarterly-result-extractor/scripts/extract_income_statement.js"
       ]
     },
     {
@@ -948,8 +985,6 @@
       "entry": "skills/equity-research/pead-predictor/scripts/gather_inputs.js",
       "modules": [
         "skills/equity-research/pead-predictor/scripts/gather_inputs.js",
-        "packages/jobs-runtime/lib/resultHistory/inputs.js",
-        "packages/jobs-runtime/lib/resultHistory/historyPack.js",
         "skills/equity-research/pead-predictor/scripts/project_pl.py",
         "skills/equity-research/pead-predictor/scripts/save_prediction.js",
         "skills/equity-research/pead-predictor/scripts/score_prediction.js",
@@ -1002,12 +1037,23 @@
     {
       "name": "ScreenerAuth",
       "file": "stock-api/src/auth/screenerAuth.js",
-      "methods": ["_envFile", "_resolve", "cookieHeader", "headers", "isConfigured"]
+      "methods": [
+        "_envFile",
+        "_resolve",
+        "cookieHeader",
+        "headers",
+        "isConfigured"
+      ]
     },
     {
       "name": "StockscansAuth",
       "file": "stock-api/src/auth/stockscansAuth.js",
-      "methods": ["_readFromEnvFile", "_warnLegacy", "getToken", "headers"]
+      "methods": [
+        "_readFromEnvFile",
+        "_warnLegacy",
+        "getToken",
+        "headers"
+      ]
     },
     {
       "name": "BseClient",
@@ -1024,13 +1070,27 @@
         "getInsiderFilings",
         "getCorporateActions",
         "getBoardMeetings",
-        "getSastAnnouncements"
+        "getSastAnnouncements",
+        "getEquityBhavcopy"
+      ]
+    },
+    {
+      "name": "GmailAlertFetcher",
+      "file": "stock-api/src/clients/GmailAlertFetcher.js",
+      "methods": [
+        "fetchAlerts"
       ]
     },
     {
       "name": "IndiaMtfClient",
       "file": "stock-api/src/clients/IndiaMtfClient.js",
-      "methods": ["setJobName", "latest", "latestDate", "scripwiseDaily"]
+      "methods": [
+        "setJobName",
+        "latest",
+        "latestDate",
+        "scripwiseDaily",
+        "stockHistory"
+      ]
     },
     {
       "name": "NseClient",
@@ -1064,13 +1124,20 @@
         "getMarketMood",
         "getIndexValuation",
         "getStockVsIndex",
-        "getLiveStockQuote"
+        "getLiveStockQuote",
+        "getTopMovers",
+        "getEquityBhavcopy",
+        "getTopByVolume"
       ]
     },
     {
       "name": "PerplexityClient",
       "file": "stock-api/src/clients/PerplexityClient.js",
-      "methods": ["setJobName", "earningsEvents", "transcript"]
+      "methods": [
+        "setJobName",
+        "earningsEvents",
+        "transcript"
+      ]
     },
     {
       "name": "ScreenerClient",
@@ -1079,7 +1146,6 @@
         "setJobName",
         "_slug",
         "companyPage",
-        "_throttle",
         "companyPageWithFallback",
         "validateAuth"
       ]
@@ -1110,6 +1176,7 @@
         "resultsDocumentsMap",
         "growthCatalysts",
         "businessOverview",
+        "shareholding",
         "concallNotes",
         "concallNotesUrl",
         "latestTranscript",
@@ -1131,13 +1198,19 @@
     {
       "name": "TradingViewClient",
       "file": "stock-api/src/clients/TradingViewClient.js",
-      "methods": ["setJobName", "getQuotes", "getPerformance", "getMacroSnapshot"]
+      "methods": [
+        "setJobName",
+        "getQuotes",
+        "getPerformance",
+        "scanUS",
+        "getBenchmarkReturns",
+        "getMacroSnapshot"
+      ]
     },
     {
       "name": "HttpClient",
       "file": "stock-api/src/http/HttpClient.js",
       "methods": [
-        "_retryDelayMs",
         "_withRetry",
         "_headers",
         "_track",
@@ -1150,12 +1223,35 @@
     {
       "name": "NseMcpSession",
       "file": "stock-api/src/http/nseMcpSession.js",
-      "methods": ["_baseHeaders", "initialize", "clearSession", "callTool"]
+      "methods": [
+        "_withBackoff",
+        "_baseHeaders",
+        "initialize",
+        "clearSession",
+        "callTool"
+      ]
     },
     {
       "name": "NseSession",
       "file": "stock-api/src/http/nseSession.js",
-      "methods": ["clearCache", "_mergeSetCookie", "warmup", "getCookies", "headers", "get"]
+      "methods": [
+        "_withBackoff",
+        "clearCache",
+        "_mergeSetCookie",
+        "warmup",
+        "getCookies",
+        "headers",
+        "get"
+      ]
+    },
+    {
+      "name": "HostRateLimiter",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "methods": [
+        "waitTurn",
+        "noteRateLimit",
+        "reset"
+      ]
     },
     {
       "name": "SimpleTemplate",
@@ -1198,6 +1294,21 @@
       "description": "Exported from BseClient.js"
     },
     {
+      "name": "parseStockscansAlertEmail",
+      "file": "stock-api/src/clients/GmailAlertFetcher.js",
+      "description": "Exported from GmailAlertFetcher.js"
+    },
+    {
+      "name": "decodeQuotedPrintable",
+      "file": "stock-api/src/clients/GmailAlertFetcher.js",
+      "description": "Exported from GmailAlertFetcher.js"
+    },
+    {
+      "name": "formatImapDate",
+      "file": "stock-api/src/clients/GmailAlertFetcher.js",
+      "description": "Exported from GmailAlertFetcher.js"
+    },
+    {
       "name": "parseScripwiseCsv",
       "file": "stock-api/src/clients/IndiaMtfClient.js",
       "description": "Exported from IndiaMtfClient.js"
@@ -1228,6 +1339,26 @@
       "description": "Exported from PerplexityClient.js"
     },
     {
+      "name": "extractTelegramText",
+      "file": "stock-api/src/clients/TelegramAlertParser.js",
+      "description": "Exported from TelegramAlertParser.js"
+    },
+    {
+      "name": "parseTelegramMessages",
+      "file": "stock-api/src/clients/TelegramAlertParser.js",
+      "description": "Exported from TelegramAlertParser.js"
+    },
+    {
+      "name": "parseTelegramHtmlExport",
+      "file": "stock-api/src/clients/TelegramAlertParser.js",
+      "description": "Exported from TelegramAlertParser.js"
+    },
+    {
+      "name": "parseTelegramExportFile",
+      "file": "stock-api/src/clients/TelegramAlertParser.js",
+      "description": "Exported from TelegramAlertParser.js"
+    },
+    {
       "name": "parseScannerResponse",
       "file": "stock-api/src/clients/TradingViewClient.js",
       "description": "Exported from TradingViewClient.js"
@@ -1238,12 +1369,27 @@
       "description": "Exported from TradingViewClient.js"
     },
     {
+      "name": "parseUsScanResponse",
+      "file": "stock-api/src/clients/TradingViewClient.js",
+      "description": "Exported from TradingViewClient.js"
+    },
+    {
       "name": "apiLabelFor",
       "file": "stock-api/src/http/HttpClient.js",
       "description": "Exported from HttpClient.js"
     },
     {
       "name": "bseGetXbrlFile",
+      "file": "stock-api/src/http/bseHttp.js",
+      "description": "Exported from bseHttp.js"
+    },
+    {
+      "name": "bseRateLimiter",
+      "file": "stock-api/src/http/bseHttp.js",
+      "description": "Exported from bseHttp.js"
+    },
+    {
+      "name": "bseFetchWithBackoff",
       "file": "stock-api/src/http/bseHttp.js",
       "description": "Exported from bseHttp.js"
     },
@@ -1261,9 +1407,114 @@
       "name": "bseGetJson",
       "file": "stock-api/src/http/bseHttp.js",
       "description": "Exported from bseHttp.js"
+    },
+    {
+      "name": "defaultSleep",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
+    },
+    {
+      "name": "hostFor",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
+    },
+    {
+      "name": "parseRetryAfterMs",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
+    },
+    {
+      "name": "getErrorStatus",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
+    },
+    {
+      "name": "getErrorHeaders",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
+    },
+    {
+      "name": "isRetryableHttpError",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
+    },
+    {
+      "name": "computeBackoffDelayMs",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
+    },
+    {
+      "name": "executeWithBackoff",
+      "file": "stock-api/src/http/retryPolicy.js",
+      "description": "Exported from retryPolicy.js"
     }
   ],
   "utilities": [
+    {
+      "name": "runAlertLatencyBenchmark",
+      "file": "stock-api/src/analyzers/alertLatencyBenchmark.js",
+      "description": "Exported from alertLatencyBenchmark.js"
+    },
+    {
+      "name": "computeMetricStats",
+      "file": "stock-api/src/analyzers/alertLatencyBenchmark.js",
+      "description": "Exported from alertLatencyBenchmark.js"
+    },
+    {
+      "name": "calculatePercentile",
+      "file": "stock-api/src/analyzers/alertLatencyBenchmark.js",
+      "description": "Exported from alertLatencyBenchmark.js"
+    },
+    {
+      "name": "formatDmy",
+      "file": "stock-api/src/analyzers/alertLatencyBenchmark.js",
+      "description": "Exported from alertLatencyBenchmark.js"
+    },
+    {
+      "name": "formatYmdNoDash",
+      "file": "stock-api/src/analyzers/alertLatencyBenchmark.js",
+      "description": "Exported from alertLatencyBenchmark.js"
+    },
+    {
+      "name": "parseIstTimestamp",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
+    {
+      "name": "formatIst",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
+    {
+      "name": "normalizeAnnouncementText",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
+    {
+      "name": "calculateTextSimilarity",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
+    {
+      "name": "matchAnnouncementRow",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
+    {
+      "name": "runAnnouncementLatencyBenchmark",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
+    {
+      "name": "renderBenchmarkMarkdown",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
+    {
+      "name": "generateStockscansFeedbackText",
+      "file": "stock-api/src/analyzers/announcementLatencyBenchmark.js",
+      "description": "Exported from announcementLatencyBenchmark.js"
+    },
     {
       "name": "compute",
       "file": "stock-api/src/analyzers/balanceSheetSignals.js",
@@ -1585,6 +1836,16 @@
       "description": "Exported from index.js"
     },
     {
+      "name": "...require('./announcementLatencyBenchmark')",
+      "file": "stock-api/src/analyzers/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...require('./alertLatencyBenchmark')",
+      "file": "stock-api/src/analyzers/index.js",
+      "description": "Exported from index.js"
+    },
+    {
       "name": "pctGrowth",
       "file": "stock-api/src/analyzers/jcurveFinancialMetrics.js",
       "description": "Exported from jcurveFinancialMetrics.js"
@@ -1680,6 +1941,11 @@
       "description": "Exported from resultAnalysisContext.js"
     },
     {
+      "name": "computeRawMaterialAndIndustrySignals",
+      "file": "stock-api/src/analyzers/resultAnalysisContext.js",
+      "description": "Exported from resultAnalysisContext.js"
+    },
+    {
       "name": "buildAnalysisContext",
       "file": "stock-api/src/analyzers/resultAnalysisContext.js",
       "description": "Exported from resultAnalysisContext.js"
@@ -1705,6 +1971,11 @@
       "description": "Exported from resultAnalysisContext.js"
     },
     {
+      "name": "quarterIndex",
+      "file": "stock-api/src/analyzers/resultInflection.js",
+      "description": "Exported from resultInflection.js"
+    },
+    {
       "name": "normalizeQuarter",
       "file": "stock-api/src/analyzers/resultInflection.js",
       "description": "Exported from resultInflection.js"
@@ -1716,6 +1987,11 @@
     },
     {
       "name": "parseRange",
+      "file": "stock-api/src/analyzers/resultInflection.js",
+      "description": "Exported from resultInflection.js"
+    },
+    {
+      "name": "canonicalMetricKey",
       "file": "stock-api/src/analyzers/resultInflection.js",
       "description": "Exported from resultInflection.js"
     },
@@ -1873,6 +2149,171 @@
       "name": "stripTags",
       "file": "stock-api/src/analyzers/screenerInsights.js",
       "description": "Exported from screenerInsights.js"
+    },
+    {
+      "name": "splitCsvLine",
+      "file": "stock-api/src/backtest/bhavcopyParser.js",
+      "description": "Exported from bhavcopyParser.js"
+    },
+    {
+      "name": "parseNseBhavcopyCsv",
+      "file": "stock-api/src/backtest/bhavcopyParser.js",
+      "description": "Exported from bhavcopyParser.js"
+    },
+    {
+      "name": "parseBseBhavcopyCsv",
+      "file": "stock-api/src/backtest/bhavcopyParser.js",
+      "description": "Exported from bhavcopyParser.js"
+    },
+    {
+      "name": "scoreCatalystRecord",
+      "file": "stock-api/src/backtest/catalystOverlay.js",
+      "description": "Exported from catalystOverlay.js"
+    },
+    {
+      "name": "buildCatalystIndex",
+      "file": "stock-api/src/backtest/catalystOverlay.js",
+      "description": "Exported from catalystOverlay.js"
+    },
+    {
+      "name": "matchCatalystsToTrade",
+      "file": "stock-api/src/backtest/catalystOverlay.js",
+      "description": "Exported from catalystOverlay.js"
+    },
+    {
+      "name": "createClubbedBacktestSession",
+      "file": "stock-api/src/backtest/catalystOverlay.js",
+      "description": "Exported from catalystOverlay.js"
+    },
+    {
+      "name": "normalizeOhlcvRows",
+      "file": "stock-api/src/backtest/dataHygiene.js",
+      "description": "Exported from dataHygiene.js"
+    },
+    {
+      "name": "sanitizeToCleanSegments",
+      "file": "stock-api/src/backtest/dataHygiene.js",
+      "description": "Exported from dataHygiene.js"
+    },
+    {
+      "name": "createBacktestSession",
+      "file": "stock-api/src/backtest/engine.js",
+      "description": "Exported from engine.js"
+    },
+    {
+      "name": "...indicators",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...dataHygiene",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...bhavcopyParser",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...metrics",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...engine",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...stopLossOptimizer",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...catalystOverlay",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "...reportGenerator",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "strategies",
+      "file": "stock-api/src/backtest/index.js",
+      "description": "Exported from index.js"
+    },
+    {
+      "name": "ema",
+      "file": "stock-api/src/backtest/indicators.js",
+      "description": "Exported from indicators.js"
+    },
+    {
+      "name": "sma",
+      "file": "stock-api/src/backtest/indicators.js",
+      "description": "Exported from indicators.js"
+    },
+    {
+      "name": "atr",
+      "file": "stock-api/src/backtest/indicators.js",
+      "description": "Exported from indicators.js"
+    },
+    {
+      "name": "percentileSorted",
+      "file": "stock-api/src/backtest/metrics.js",
+      "description": "Exported from metrics.js"
+    },
+    {
+      "name": "summarizeReturns",
+      "file": "stock-api/src/backtest/metrics.js",
+      "description": "Exported from metrics.js"
+    },
+    {
+      "name": "summarizeTrades",
+      "file": "stock-api/src/backtest/metrics.js",
+      "description": "Exported from metrics.js"
+    },
+    {
+      "name": "simulatePortfolio",
+      "file": "stock-api/src/backtest/metrics.js",
+      "description": "Exported from metrics.js"
+    },
+    {
+      "name": "buildBacktestReportHtml",
+      "file": "stock-api/src/backtest/reportGenerator.js",
+      "description": "Exported from reportGenerator.js"
+    },
+    {
+      "name": "generateBacktestPdf",
+      "file": "stock-api/src/backtest/reportGenerator.js",
+      "description": "Exported from reportGenerator.js"
+    },
+    {
+      "name": "buildClubbedReportHtml",
+      "file": "stock-api/src/backtest/reportGenerator.js",
+      "description": "Exported from reportGenerator.js"
+    },
+    {
+      "name": "generateClubbedBacktestPdf",
+      "file": "stock-api/src/backtest/reportGenerator.js",
+      "description": "Exported from reportGenerator.js"
+    },
+    {
+      "name": "createStopLossSweepSession",
+      "file": "stock-api/src/backtest/stopLossOptimizer.js",
+      "description": "Exported from stopLossOptimizer.js"
+    },
+    {
+      "name": "evaluateExits",
+      "file": "stock-api/src/backtest/strategies/volumeSpikeEmaPullback.js",
+      "description": "Exported from volumeSpikeEmaPullback.js"
+    },
+    {
+      "name": "runOnSegment",
+      "file": "stock-api/src/backtest/strategies/volumeSpikeEmaPullback.js",
+      "description": "Exported from volumeSpikeEmaPullback.js"
     },
     {
       "name": "fetchAndExtract",
@@ -2378,6 +2819,11 @@
       "name": "classifyRole",
       "file": "stock-api/src/utils/transcriptSchema.js",
       "description": "Exported from transcriptSchema.js"
+    },
+    {
+      "name": "unzipFirstText",
+      "file": "stock-api/src/utils/zipExtract.js",
+      "description": "Exported from zipExtract.js"
     }
   ]
 }

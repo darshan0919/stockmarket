@@ -29,6 +29,13 @@
 
   const lc = (s) => String(s || '').toLowerCase();
 
+  function isReplyRow(r, handle) {
+    const h = lc(handle);
+    if (r.reply_to) return lc(r.reply_to_user) !== h;
+    const m = String(r.text || '').match(/^@(\w{1,15})\b/);
+    return !!(m && lc(m[1]) !== h);
+  }
+
   function find(o, k, d = 0) {
     if (!o || typeof o !== 'object' || d > 14) return undefined;
     if (k in o) return o[k];
@@ -44,33 +51,46 @@
     if (!t) return null;
     if (t.tweet) t = t.tweet;
     const l = t.legacy;
-    if (!l) return null;
+    const d = t.details;
+    if (!l && !d) return null;
     const u = t.core?.user_results?.result;
     const art = t.article?.article_results?.result;
-    const rt = l.retweeted_status_result?.result;
-    const qt = t.quoted_status_result?.result;
+    const rt = t.retweeted_status_results?.result || l?.retweeted_status_result?.result;
+    const qt = t.quoted_tweet_results?.result || t.quoted_status_result?.result;
+    const rep = t.reply_to_results?.result;
+    const repUser = t.reply_to_user_results?.result;
     const note = t.note_tweet?.note_tweet_results?.result?.text;
+    const at =
+      l?.created_at || (d?.created_at_ms != null ? new Date(d.created_at_ms).toUTCString() : null);
+    const urls = t.url_entities || l?.entities?.urls || [];
+    const media = t.media_entities2 || l?.extended_entities?.media || l?.entities?.media || [];
     return {
-      id: t.rest_id || l.id_str,
-      at: l.created_at,
+      id: t.rest_id || l?.id_str,
+      at,
       by: u?.core?.screen_name || u?.legacy?.screen_name,
-      text: note || l.full_text,
+      text: note || d?.full_text || l?.full_text,
       long: !!note,
-      reply_to: l.in_reply_to_status_id_str || null,
-      reply_to_user: l.in_reply_to_screen_name || null,
-      conv: l.conversation_id_str,
+      reply_to: l?.in_reply_to_status_id_str || rep?.rest_id || null,
+      reply_to_user:
+        l?.in_reply_to_screen_name ||
+        repUser?.core?.screen_name ||
+        repUser?.legacy?.screen_name ||
+        rep?.core?.user_results?.result?.core?.screen_name ||
+        rep?.core?.user_results?.result?.legacy?.screen_name ||
+        null,
+      conv: l?.conversation_id_str || t.rest_id || null,
       rt: rt ? row(rt) : null,
       quoted: qt ? row(qt) : null,
-      urls: (l.entities?.urls || []).map((x) => x.expanded_url),
-      media: (l.extended_entities?.media || l.entities?.media || []).map((m) => ({
+      urls: urls.map((x) => x.expanded_url),
+      media: media.map((m) => ({
         type: m.type,
         url: m.media_url_https,
       })),
       m: {
-        rt: l.retweet_count,
-        rp: l.reply_count,
-        lk: l.favorite_count,
-        qt: l.quote_count,
+        rt: t.counts?.retweet_count ?? l?.retweet_count,
+        rp: t.counts?.reply_count ?? l?.reply_count,
+        lk: t.counts?.favorite_count ?? l?.favorite_count,
+        qt: t.counts?.quote_count ?? l?.quote_count,
         vw: t.views?.count,
       },
       article: art
@@ -90,20 +110,34 @@
     let next = null;
     let end = false; // X's explicit "no more items" marker
     for (const ins of find(json, 'instructions') || []) {
-      if (ins.type === 'TimelineTerminateTimeline') end = true;
+      const insType = ins.type || ins.__typename;
+      if (insType === 'TimelineTerminateTimeline') end = true;
       for (const e of ins.entries || (ins.entry ? [ins.entry] : [])) {
         const c = e.content;
-        if (c?.cursorType === 'Bottom') next = c.value;
+        if ((c?.cursorType || c?.cursor_type) === 'Bottom') next = c.value;
         const list = [];
         if (c?.itemContent?.tweet_results?.result) list.push(c.itemContent.tweet_results.result);
+        const modRows = [];
         (c?.items || []).forEach((it) => {
           const x = it?.item?.itemContent?.tweet_results?.result;
-          if (x) list.push(x);
+          if (x) modRows.push(x);
         });
+        let prevModRow = null;
+        for (const x of modRows) {
+          const r = row(x);
+          if (!r || !r.id) continue;
+          if (!r.reply_to && prevModRow && prevModRow.id !== r.id) {
+            r.reply_to = prevModRow.id;
+            if (!r.reply_to_user && prevModRow.by) r.reply_to_user = prevModRow.by;
+          }
+          if (insType === 'TimelinePinEntry') r.pinned = true;
+          rows.push(r);
+          prevModRow = r;
+        }
         for (const x of list) {
           const r = row(x);
           if (!r || !r.id) continue;
-          if (ins.type === 'TimelinePinEntry') r.pinned = true; // old pinned post must not trip the date-stop
+          if (insType === 'TimelinePinEntry') r.pinned = true; // old pinned post must not trip the date-stop
           rows.push(r);
         }
       }
@@ -111,30 +145,53 @@
     return { rows, next, end };
   }
 
-  /** Scrape query id + featureSwitches + fieldToggles for an operation from X's main.js text. */
+  /** Scrape query id + featureSwitches + fieldToggles (or x-web Relay providedVariables) for an operation. */
   function parseOperationMeta(js, op) {
     const i = js.indexOf(`operationName:"${op}"`);
-    if (i < 0) return null;
-    const from = Math.max(0, i - 60);
-    const seg = js.slice(from, i + 4000);
-    const list = (re) =>
-      ((seg.match(re) || [])[1] || '').replace(/"/g, '').split(',').filter(Boolean);
-    const q = (js.slice(from, i).match(/queryId:"([\w-]+)"/) || [])[1];
-    if (!q) return null;
-    return { q, fs: list(/featureSwitches:\[([^\]]*)\]/), ft: list(/fieldToggles:\[([^\]]*)\]/) };
+    if (i >= 0) {
+      const from = Math.max(0, i - 60);
+      const seg = js.slice(from, i + 4000);
+      const list = (re) =>
+        ((seg.match(re) || [])[1] || '').replace(/"/g, '').split(',').filter(Boolean);
+      const q = (js.slice(from, i).match(/queryId:"([\w-]+)"/) || [])[1];
+      if (!q) return null;
+      return { q, fs: list(/featureSwitches:\[([^\]]*)\]/), ft: list(/fieldToggles:\[([^\]]*)\]/) };
+    }
+    // x-web (Vite + Relay) format: params:{id:`...`,metadata:{},name:`OpName`,operationKind:`query`,...}
+    const rx = new RegExp(
+      `params:\\{id:[\`"']([\\w-]+)[\`"'],metadata:\\{[^}]*\\},name:[\`"']${op}[\`"'],operationKind:[\`"']query[\`"']`
+    );
+    const m = rx.exec(js);
+    if (!m) return null;
+    const tail = js.slice(m.index, m.index + 2500);
+    const pvBlock = (tail.match(/providedVariables:\{([^}]*)\}/) || [])[1] || '';
+    const pvs = [...pvBlock.matchAll(/(__relay_internal__pv__[\w]+)/g)].map((x) => x[1]);
+    return { q: m[1], fs: [], ft: [], mode: 'xweb', pvs };
   }
 
   function flags(meta) {
-    return Object.fromEntries(meta.fs.map((k) => [k, !FALSE_FLAGS.has(k)]));
+    return Object.fromEntries((meta.fs || []).map((k) => [k, !FALSE_FLAGS.has(k)]));
   }
   function toggles(meta) {
     return Object.fromEntries(
-      meta.ft.map((k) => [k, k === 'withArticlePlainText' || k === 'withArticleRichContentState'])
+      (meta.ft || []).map((k) => [
+        k,
+        k === 'withArticlePlainText' || k === 'withArticleRichContentState',
+      ])
     );
   }
 
-  function buildUrl(op, opMeta, flagMeta, vars) {
+  function buildUrl(op, opMeta, flagMeta, vars, loggedIn = false) {
     const e = (o) => encodeURIComponent(JSON.stringify(o));
+    if (opMeta?.mode === 'xweb') {
+      const fullVars = { ...vars };
+      for (const pv of opMeta.pvs || []) {
+        if (!(pv in fullVars)) {
+          fullVars[pv] = pv.includes('viewerisloggedin') ? !!loggedIn : false;
+        }
+      }
+      return `https://api.x.com/graphql/${opMeta.q}/${op}?variables=${e(fullVars)}`;
+    }
     return `https://x.com/i/api/graphql/${opMeta.q}/${op}?variables=${e(vars)}&features=${e(flags(flagMeta))}&fieldToggles=${e(toggles(flagMeta))}`;
   }
 
@@ -505,8 +562,9 @@
   };
 
   /** View-model for the Verify run (stored in chrome.storage as `vjob`). */
-  function describeVerify(v) {
+  function describeVerify(v, now = Date.now()) {
     if (!v) return null;
+    const cooling = v.status === 'running' && v.resumeAt && now < v.resumeAt;
     const users = v.handles.map((h) => {
       const rs = (v.results && v.results[h]) || {};
       const streams = STREAMS.filter((s) => rs[s]).map((s) => ({
@@ -523,15 +581,25 @@
       const active = v.status === 'running' && v.handles[v.idx] === h;
       return {
         handle: h,
-        state: active ? 'active' : worst,
+        state: active ? (cooling ? 'rate-limited' : 'active') : worst,
         streams,
-        label: active ? 'Checking…' : streams.length ? '' : 'Waiting',
+        label: active
+          ? cooling
+            ? 'Waiting on rate limit'
+            : 'Checking…'
+          : streams.length
+            ? ''
+            : 'Waiting',
       };
     });
     const flat = users.flatMap((u) => u.streams).filter((x) => x.state !== 'skipped');
     const bad = flat.filter((x) => x.state !== 'ok' && x.state !== 'partial').length;
     let headline;
-    if (v.status === 'running')
+    let detail = v.error || '';
+    if (cooling) {
+      headline = `Verify waiting on X rate limit (${v.idx + 1} of ${v.handles.length})`;
+      detail = `Resuming automatically in ${fmtDur(v.resumeAt - now)}.`;
+    } else if (v.status === 'running')
       headline = `Verifying @${v.handles[v.idx]} (${v.idx + 1} of ${v.handles.length})`;
     else if (v.status === 'error') headline = 'Verify stopped because of an error';
     else
@@ -541,7 +609,7 @@
     return {
       status: v.status,
       headline,
-      detail: v.error || '',
+      detail,
       users,
       busy: v.status === 'running',
     };
@@ -554,6 +622,7 @@
     STREAMS,
     planAll,
     describeJob,
+    isReplyRow,
     fmtDur,
     storedLine,
     OP,

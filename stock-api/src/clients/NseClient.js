@@ -2,6 +2,24 @@
 
 const { NseSession, NSE_HOME_URL } = require('../http/nseSession');
 const { NseMcpSession } = require('../http/nseMcpSession');
+const { unzipFirstText } = require('../utils/zipExtract');
+
+const NSE_ARCHIVES_BASE = 'https://nsearchives.nseindia.com';
+const NSE_UDIFF_CUTOFF = '2024-07-08';
+const MONTHS_UPPER = [
+  'JAN',
+  'FEB',
+  'MAR',
+  'APR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AUG',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DEC',
+];
 
 /**
  * NSE client — primarily price-action (real-time price, volume, delivery %,
@@ -677,6 +695,132 @@ class NseClient {
     const upper = String(symbol).replace(/^NSE:/i, '').trim().toUpperCase();
     return this.mcpSession.callTool(NseMcpSession.CMMKT_URL, 'cm_get_stock_quote', {
       symbol: upper,
+    });
+  }
+
+  /**
+   * @typedef {Object} NseTopMoverStock
+   * @property {string} symbol - NSE equity symbol
+   * @property {number} close - Closing price
+   * @property {number} prev_close - Previous session close
+   * @property {number} high - Session high
+   * @property {number} low - Session low
+   * @property {number} volume - Traded share quantity
+   * @property {number} pct_change - 1-day percentage change
+   */
+
+  /**
+   * @typedef {Object} NseTopMoversResponse
+   * @property {string} date - Actual trade date YYYY-MM-DD
+   * @property {string} requested_date - Requested date
+   * @property {string} direction - 'gainers' or 'losers'
+   * @property {number} count - Number of stocks returned
+   * @property {NseTopMoverStock[]} stocks - Top movers sorted by % change
+   */
+
+  /**
+   * Top N gaining or losing NSE stocks on a specific date from the official Bhavcopy store.
+   * @param {Object} [opts]
+   * @param {string} [opts.date='today'] - Date YYYY-MM-DD or 'today'
+   * @param {number} [opts.n=50] - Number of stocks (1-50)
+   * @param {'gain'|'loss'} [opts.direction='gain'] - 'gain' for top gainers, 'loss' for top losers
+   * @returns {Promise<NseTopMoversResponse>}
+   */
+  async getTopMovers({ date = 'today', n = 50, direction = 'gain' } = {}) {
+    const clampedN = Math.min(Math.max(1, Number(n) || 50), 50);
+    return this.mcpSession.callTool(NseMcpSession.BHAVCOPY_URL, 'get_top_movers', {
+      date,
+      n: clampedN,
+      direction,
+    });
+  }
+
+  /**
+   * @typedef {Object} NseTopVolumeStock
+   * @property {string} symbol - NSE equity symbol
+   * @property {string} series - Equity series (e.g. 'EQ')
+   * @property {number} close - Closing price
+   * @property {number} pct_change - 1-day percentage change
+   * @property {number} volume - Traded share quantity
+   * @property {number} traded_value - Traded turnover in INR
+   */
+
+  /**
+   * @typedef {Object} NseTopByVolumeResponse
+   * @property {string} date - Actual trade date YYYY-MM-DD
+   * @property {string} requested_date - Requested date
+   * @property {string} sort_by - 'volume' or 'value'
+   * @property {number} count - Number of stocks returned
+   * @property {NseTopVolumeStock[]} stocks - Most actively traded NSE stocks
+   */
+
+  /**
+   * @typedef {Object} NseEquityBhavcopyArchive
+   * @property {string} date - Trade date YYYY-MM-DD
+   * @property {'udiff'|'legacy'} format - Archive schema format
+   * @property {string} csvText - Extracted raw CSV text covering all NSE cash-market instruments
+   */
+
+  /**
+   * Fetch and unzip the official daily NSE Equity Bhavcopy archive for `isoDate` directly from
+   * `nsearchives.nseindia.com` (1 HTTP request covers all ~2,500–3,700 NSE instruments back to 1994).
+   * Automatically selects UDiFF (`>= 2024-07-08`) vs Legacy `cmDDMMMYYYYbhav.csv.zip` (`< 2024-07-08`).
+   *
+   * @param {string} isoDate - Trade date in 'YYYY-MM-DD'
+   * @param {Object} [opts]
+   * @param {number} [opts.timeoutMs=15000]
+   * @returns {Promise<NseEquityBhavcopyArchive|null>} Null on trading holidays (404 / non-ZIP).
+   */
+  async getEquityBhavcopy(isoDate, { timeoutMs = 15000 } = {}) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ''))) {
+      throw new Error(`NseClient.getEquityBhavcopy: invalid date "${isoDate}"`);
+    }
+    const [yyyy, mm, dd] = isoDate.split('-');
+    const isUdiff = isoDate >= NSE_UDIFF_CUTOFF;
+    const url = isUdiff
+      ? `${NSE_ARCHIVES_BASE}/content/cm/BhavCopy_NSE_CM_0_0_0_${yyyy}${mm}${dd}_F_0000.csv.zip`
+      : `${NSE_ARCHIVES_BASE}/content/historical/EQUITIES/${yyyy}/${MONTHS_UPPER[Number(mm) - 1]}/cm${dd}${MONTHS_UPPER[Number(mm) - 1]}${yyyy}bhav.csv.zip`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          Referer: NSE_HOME_URL,
+          Accept: '*/*',
+        },
+        signal: controller.signal,
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = new Error(`NSE bhavcopy HTTP ${res.status} for ${isoDate}`);
+        err.status = res.status;
+        throw err;
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 22 || buf.readUInt32LE(0) !== 0x04034b50) return null;
+      const csvText = unzipFirstText(buf);
+      return { date: isoDate, format: isUdiff ? 'udiff' : 'legacy', csvText };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Top N most actively traded NSE stocks on a specific date, sorted descending by volume or value.
+   * @param {Object} [opts]
+   * @param {string} [opts.date='today'] - Date YYYY-MM-DD or 'today'
+   * @param {number} [opts.n=50] - Number of stocks (1-50)
+   * @param {'volume'|'value'} [opts.sortBy='volume'] - Sort metric
+   * @returns {Promise<NseTopByVolumeResponse>}
+   */
+  async getTopByVolume({ date = 'today', n = 50, sortBy = 'volume' } = {}) {
+    const clampedN = Math.min(Math.max(1, Number(n) || 50), 50);
+    return this.mcpSession.callTool(NseMcpSession.BHAVCOPY_URL, 'get_top_by_volume', {
+      date,
+      n: clampedN,
+      sortBy,
     });
   }
 }

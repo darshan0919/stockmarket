@@ -45,6 +45,9 @@ const path = require('path');
 const { sendHtmlEmail } = require('@stock/cloud-utils');
 const { loadEnv, argValue } = require('./lib/env');
 const db = require('./lib/db');
+const { resolveJobName } = require('./lib/scriptJobName');
+const apiUsageTracker = require('./lib/apiUsageTracker');
+const { recordJobFailure, runMainWithFailureReport } = require('./lib/jobFailureTracker');
 const {
   buildScanSignalEmail,
   dedupeInsights,
@@ -249,15 +252,23 @@ function cmdRender(argv) {
   );
 }
 
+function defaultJobForPrefix(prefix) {
+  if (prefix === 'volume_rocketing') return 'daily-volume-rocketing-signal-stockmarket';
+  if (prefix === 'weekly_gainers') return 'weekly-gainers-signal-stockmarket';
+  return 'daily-gainers-signal-stockmarket';
+}
+
 async function cmdSend(argv) {
   // emailService.js reads GOOGLE_APP_PASSWORD from process.env but does NOT
   // load .env itself — without this call the send always reports
   // "skipped: GOOGLE_APP_PASSWORD not set" even though the key is present.
   // Same trap gainers-signal's SKILL.md has warned about since the first run.
   loadEnv(argValue('--env-file', argv));
+  const prefix = runPrefix(argv);
+  const jobName = resolveJobName(defaultJobForPrefix(prefix), argv);
   const { html, dto, merged } = buildHtml(argv);
   const out = writeOut(argv, html, dto);
-  const whyLedger = writeWhyLedger(merged, dto, runPrefix(argv));
+  const whyLedger = writeWhyLedger(merged, dto, prefix);
 
   const subject =
     argValue('--subject', argv) ||
@@ -277,7 +288,20 @@ async function cmdSend(argv) {
       ]
     : undefined;
 
-  const result = await sendHtmlEmail({ subject, htmlBody: html, attachments });
+  const result = await sendHtmlEmail({ subject, htmlBody: html, attachments, jobName });
+  if (result.status !== 'sent') {
+    recordJobFailure({
+      jobName,
+      stage: 'email',
+      status: 'failed',
+      error: result.reason || result.error || `Email status=${result.status}`,
+      title: `Email delivery ${result.status}: ${subject}`,
+      emailStatus: result.status || 'error',
+      emailReason: result.reason || result.error || null,
+      date: dto.market_date,
+    });
+  }
+  apiUsageTracker.flush(jobName, { date: dto.market_date });
   process.stdout.write(
     JSON.stringify(
       { status: result.status || 'sent', subject, html: out, whyLedger, ...summarise(merged, dto) },
@@ -285,6 +309,9 @@ async function cmdSend(argv) {
       2
     ) + '\n'
   );
+  if (result.status !== 'sent') {
+    process.exitCode = 2;
+  }
 }
 
 async function main() {
@@ -301,8 +328,6 @@ async function main() {
 module.exports = { mergeContent, buildHtml, summarise };
 
 if (require.main === module) {
-  main().catch((err) => {
-    process.stderr.write(JSON.stringify({ error: err.message }) + '\n');
-    process.exit(1);
-  });
+  const prefix = runPrefix(process.argv.slice(3));
+  runMainWithFailureReport(defaultJobForPrefix(prefix), () => main(), { stage: 'email' });
 }

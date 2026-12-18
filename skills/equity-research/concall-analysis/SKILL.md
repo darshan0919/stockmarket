@@ -202,6 +202,9 @@ When `consecutive-filings-diff` calls this skill, it requests **deep** mode but 
 - **Q&A section is the goldmine.** If you only had time to read one part of a 40-page transcript, read the analyst Q&A. That's where the unscripted information lives.
 - **Compare to prior quarter wherever possible.** A "we expect 15% growth" carries different meaning depending on whether last quarter said 10%, 15%, or 18%.
 - **Beware the "no surprises" call** — if a 50-page transcript has no dodged questions, no tone shift, and identical guidance: either the business genuinely has no story, or you're reading too superficially.
+- **Post-takeover talent & execution check (`@dhruvbajaj184`):** Flag pedigree CXO hires from industry leaders (e.g., ex-SRF, ex-Bharat Serums, ex-DP World) as a leading execution indicator, and judge new management by the **first 12 months of delivery**, not promises.
+- **Credit-rating lender-lens cross-check (`@dhruvbajaj184`):** Cross-check concall commentary against the latest credit rating report's explicit upgrade/downgrade triggers; equity re-rating often follows upgrade-driver execution.
+- **Turnaround PAT quality (`@dhruvbajaj184`):** Always separate **Deferred Tax Assets (DTA)** and non-operating **Other Income** from core operating growth when evaluating loss-to-profit inflections.
 
 ## IPO lock-in line (≤24-month listings) — mandatory
 

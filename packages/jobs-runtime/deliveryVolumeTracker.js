@@ -701,9 +701,9 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error(JSON.stringify({ ok: false, error: String(err && err.stack ? err.stack : err) }));
-    process.exitCode = 1;
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('delivery-volume-tracker', async () => {
+    await main();
   });
 }
 

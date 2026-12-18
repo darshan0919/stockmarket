@@ -4,7 +4,8 @@
 /**
  * YouTube Transcript Refresh — fetches caption transcripts for public videos
  * uploaded to YouTube channels (defaults: SOIC Finance @SOICfinance,
- * Dr. Anil Lamba @AnilLamba, and StockScans @StockScans), storing them in the `youtube-transcripts`
+ * Dr. Anil Lamba @AnilLamba, StockScans @StockScans, and
+ * Kushal Lodha @KushalLodha548), storing them in the `youtube-transcripts`
  * collection (docs/DATA_ECOSYSTEM.md §1).
  *
  * Scales to process multiple channels one by one in a single run.
@@ -46,7 +47,7 @@
  * this pipeline, so no `modelUsed` is ever set on the records it writes.
  *
  * Usage:
- *   node youtubeTranscriptRefresh.js [--channels @SOICfinance,@AnilLamba,@StockScans]
+ *   node youtubeTranscriptRefresh.js [--channels @SOICfinance,@AnilLamba,@StockScans,@KushalLodha548]
  *     [--channel-handle @StockScans] [--channel-id UC...]
  *     [--only ID,ID] [--skip ID,ID] [--force]
  *     [--recheck-no-captions] [--limit N] [--request-delay-ms N]
@@ -63,7 +64,7 @@
  *   GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + GOOGLE_REFRESH_TOKEN (fallback —
  *   reuses the Drive OAuth2 credentials, requires youtube.readonly consent) —
  *   one of the two is required.
- *   YOUTUBE_CHANNEL_HANDLES (default SOICfinance,AnilLamba,StockScans), YOUTUBE_CAPTION_LANG
+ *   YOUTUBE_CHANNEL_HANDLES (default SOICfinance,AnilLamba,StockScans,KushalLodha548), YOUTUBE_CAPTION_LANG
  *   (default en), YOUTUBE_ALLOW_AUTO_CAPTIONS (default true),
  *   YOUTUBE_REQUEST_DELAY_MS (default 4000), YOUTUBE_MAX_RETRIES (default 4),
  *   YOUTUBE_YTDLP_COOKIES_FROM_BROWSER (unset by default — set to e.g.
@@ -76,7 +77,7 @@ const { loadEnv, hasFlag, argValue } = require('./lib/env');
 
 // ── Config ───────────────────────────────────────────────────────────────────
 
-const DEFAULT_CHANNEL_HANDLES = ['SOICfinance', 'AnilLamba', 'StockScans'];
+const DEFAULT_CHANNEL_HANDLES = ['SOICfinance', 'AnilLamba', 'StockScans', 'KushalLodha548'];
 
 /**
  * Normalizes a channel handle string or URL into a clean handle (without leading @).
@@ -1027,8 +1028,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error('Fatal error:', err);
-    process.exitCode = 1;
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('youtube-transcript-refresh', async () => {
+    await main();
   });
 }

@@ -13,7 +13,7 @@
     "offscreen",
     "nativeMessaging"
   ],
-  "host_permissions": ["https://x.com/*", "https://abs.twimg.com/*"],
+  "host_permissions": ["https://x.com/*", "https://api.x.com/*", "https://abs.twimg.com/*"],
   "background": {
     "service_worker": "background.js"
   },

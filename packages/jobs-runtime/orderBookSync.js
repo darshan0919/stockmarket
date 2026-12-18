@@ -33,9 +33,7 @@
  * @see {@link skills/equity-research/order-book-tracker/SKILL.md}
  */
 
-const { loadEnv, argValue, hasFlag } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
+const { argValue, hasFlag } = require('./lib/env');
 const { stockscans } = require('@stock/api');
 
 // The Radar watchlist — the curated set worth tracking order books for.
@@ -186,24 +184,18 @@ async function main(opts = {}) {
 module.exports = { main, companyIdsFromTable, mapLimit, RADAR_WATCHLIST_ID };
 
 if (require.main === module) {
-  loadEnv(argValue('--env-file'));
-  const jobName = resolveJobName('order-book-sync-stockmarket');
-  stockscans.setJobName(jobName);
-  const companiesArg = argValue('--companies');
-  main({
-    watchlistId: argValue('--watchlist-id') || undefined,
-    companies: companiesArg ? companiesArg.split(',').map((s) => s.trim()) : undefined,
-    limit: argValue('--limit') ? parseInt(argValue('--limit'), 10) : undefined,
-    concurrency: argValue('--concurrency') ? parseInt(argValue('--concurrency'), 10) : undefined,
-    dryRun: hasFlag('--dry-run'),
-    forceRecompute: hasFlag('--force-recompute'),
-  })
-    .then((res) => {
-      process.stdout.write(JSON.stringify(res, null, 2) + '\n');
-    })
-    .catch((e) => {
-      console.error(e.message);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('order-book-sync-stockmarket', async (jobName) => {
+    stockscans.setJobName(jobName);
+    const companiesArg = argValue('--companies');
+    const res = await main({
+      watchlistId: argValue('--watchlist-id') || undefined,
+      companies: companiesArg ? companiesArg.split(',').map((s) => s.trim()) : undefined,
+      limit: argValue('--limit') ? parseInt(argValue('--limit'), 10) : undefined,
+      concurrency: argValue('--concurrency') ? parseInt(argValue('--concurrency'), 10) : undefined,
+      dryRun: hasFlag('--dry-run'),
+      forceRecompute: hasFlag('--force-recompute'),
+    });
+    process.stdout.write(JSON.stringify(res, null, 2) + '\n');
+  });
 }

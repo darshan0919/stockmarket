@@ -184,4 +184,42 @@ describe('NseClient MCP-backed methods', () => {
       expect(res.stock.lastTradedPrice).toBe(1170.3);
     });
   });
+
+  describe('getTopMovers and getTopByVolume', () => {
+    test('getTopMovers delegates to get_top_movers and clamps n to 50', async () => {
+      const mockMovers = {
+        date: '2026-12-01',
+        direction: 'gainers',
+        count: 1,
+        stocks: [{ symbol: 'CORONA', close: 2216.47, pct_change: 28.12, volume: 2311851 }],
+      };
+      mcpSession.callTool.mockResolvedValue(mockMovers);
+
+      const res = await client.getTopMovers({ date: '2026-12-01', n: 100, direction: 'gain' });
+      expect(mcpSession.callTool).toHaveBeenCalledWith(
+        NseMcpSession.BHAVCOPY_URL,
+        'get_top_movers',
+        { date: '2026-12-01', n: 50, direction: 'gain' }
+      );
+      expect(res).toEqual(mockMovers);
+    });
+
+    test('getTopByVolume delegates to get_top_by_volume', async () => {
+      const mockVol = {
+        date: '2026-12-01',
+        sort_by: 'volume',
+        count: 1,
+        stocks: [{ symbol: 'IDEA', volume: 374159572, close: 11.83, pct_change: 1.63 }],
+      };
+      mcpSession.callTool.mockResolvedValue(mockVol);
+
+      const res = await client.getTopByVolume({ date: '2026-12-01', n: 20, sortBy: 'volume' });
+      expect(mcpSession.callTool).toHaveBeenCalledWith(
+        NseMcpSession.BHAVCOPY_URL,
+        'get_top_by_volume',
+        { date: '2026-12-01', n: 20, sortBy: 'volume' }
+      );
+      expect(res).toEqual(mockVol);
+    });
+  });
 });

@@ -19,3 +19,16 @@ Call the following exact script:
 Do NOT run any logic, calculations, data fetching, filtering, or file modifications directly. Your only job is to orchestrate the script above exactly as specified and report its output.
 
 Final step (every run, per `skills/tooling/cowork-task-architect/SKILL.md`): execute `python scripts/metrics/track_invocation.py --name weekly-gainers-digest --type task --model <the exact model executing this run, e.g. claude-sonnet-5>`. No `modelUsed` needed — purely scripted streak scoring, no LLM judgment.
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=weekly-gainers-digest yarn job-report-email --job weekly-gainers-digest --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

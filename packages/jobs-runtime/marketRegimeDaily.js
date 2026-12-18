@@ -15,8 +15,6 @@
 
 const { stockscans, nse, tradingview } = require('@stock/api');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const { istDate } = require('./lib/ist');
 const { buildObservations } = require('./lib/marketRegime');
 const signalLedger = require('./lib/signalLedger');
@@ -172,15 +170,12 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(DETECTOR);
-  stockscans.setJobName(jobName);
-  tradingview.setJobName(jobName);
-  main()
-    .catch((e) => {
-      console.error('marketRegimeDaily failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(DETECTOR, async (jobName) => {
+    stockscans.setJobName(jobName);
+    tradingview.setJobName(jobName);
+    await main();
+  });
 }
 
 module.exports = { main, fetchBreadth };

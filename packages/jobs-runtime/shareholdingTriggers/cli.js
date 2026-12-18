@@ -287,8 +287,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error('[triggers] Fatal error:', err);
-    process.exit(1);
+  const { runMainWithFailureReport } = require('../lib/jobFailureTracker');
+  runMainWithFailureReport('weekly-triggers-suite', async () => {
+    await main();
   });
 }

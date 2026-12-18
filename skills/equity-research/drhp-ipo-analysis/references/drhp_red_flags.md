@@ -167,3 +167,9 @@ Count of YELLOW flags is informational; it modifies confidence in the SUBSCRIBE 
 - **SME IPO:** Lower bar on disclosure depth; recalibrate thresholds slightly. SME platform RPT/promoter checks remain unchanged.
 - **FPO / Follow-on:** Skip §3 OFS analysis but add: dilution impact, EPS impact post-issue, was the prior IPO's promised use-of-proceeds executed?
 - **Pre-IPO placement / anchor book disclosure:** Read who's anchoring; reputable institutional anchors lend some credibility, but anchor allocations don't immunise against the red flags above.
+
+## Post-IPO & Subsidiary-IPO Heuristics — Dhruv Bajaj (`@dhruvbajaj184`, 2021–2026)
+
+- **Wait 2–3 years post-IPO for clean base metrics:** Flag abrupt **pre-IPO margin spikes** as potential window dressing; multi-year post-IPO numbers give a truer picture of steady-state economics.
+- **Subsidiary-IPO Value-Unlocking Model:** When a listed parent IPOs a high-growth subsidiary, compare the implied subsidiary valuation against the parent's entire market cap to spot hidden SOTP mispricing.
+- **Post-IPO Cash Hoarding Check:** Track whether cash-rich new listings actually deploy or return idle cash (buybacks/dividends) vs. hoarding reserves with zero payout (e.g., _CarTrade_ holding ₹2,000 Cr reserves / ₹750 Cr cash post-IPO prior to OLX deployment).

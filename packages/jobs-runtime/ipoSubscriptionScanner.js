@@ -511,8 +511,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-  main().catch((e) => {
-    console.error(e && e.stack ? e.stack : e);
-    process.exit(1);
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('daily-ipo-subscription-analysis-stockmarket', async () => {
+    await main();
   });
 }

@@ -130,10 +130,12 @@ describe('stored stats', () => {
         quoted: { id: '8', by: 'Other', text: 'q' },
       }),
       row({ id: '5', by: 'Exp', at: T(5), text: 'RT @Other: x', conv: '5', rt: { id: '7' } }),
+      row({ id: '6', by: 'Exp', at: T(6), text: '@Other thanks!', conv: '6' }),
+      row({ id: '7', by: 'Exp', at: T(7), text: '@Exp thread note', conv: '7' }),
     ];
     capture.commitRows('Exp', rows);
     const s = experts.publicConfig().experts.find((e) => e.handle === 'Exp').stats;
-    expect(s).toMatchObject({ posts: 3, replies: 1, quotes: 1, reposts: 1 });
+    expect(s).toMatchObject({ posts: 4, replies: 2, quotes: 1, reposts: 1 });
   });
 });
 

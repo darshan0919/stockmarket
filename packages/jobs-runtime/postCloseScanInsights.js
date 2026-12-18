@@ -32,8 +32,6 @@ const axios = require('axios');
 const { StockscansAuth } = require('../../stock-api/src/auth/stockscansAuth');
 const { sendHtmlEmail } = require('@stock/cloud-utils');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const ist = require('./lib/ist');
 const tradingCalendar = require('./lib/tradingCalendar');
 const db = require('./lib/db');
@@ -1601,12 +1599,9 @@ module.exports = {
 // run the CLI and exit — same pattern gainersScanner.js uses, noted at the top
 // of this file.
 if (require.main === module) {
-  const jobName = resolveJobName('post-close-scan-insights');
-  stockscans.setJobName(jobName);
-  main()
-    .catch((err) => {
-      process.stderr.write(JSON.stringify({ error: err.message }) + '\n');
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('post-close-scan-insights', async (jobName) => {
+    stockscans.setJobName(jobName);
+    await main();
+  });
 }

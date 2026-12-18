@@ -20,6 +20,7 @@ automation), which run via Claude Code/Cowork. The `screener-api` +
 | [Bulk filing scan](./BULK_FILING_SCAN.md)                       | List filings (results, concalls, PPTs, orders, SAST, ...) for hundreds of companies via a throwaway watchlist + `announcementType`; backoff, resumable; use instead of looping `documents(companyId)` (429s) |
 | [Vision & Roadmap](./VISION_AND_ROADMAP.md)                     | Project philosophy, goals, and roadmap                                                                                                                                                                       |
 | [Architecture](./ARCHITECTURE.md)                               | System design and component overview                                                                                                                                                                         |
+| [Backtest Engine](./BACKTEST_ENGINE.md)                         | Full-market NSE/BSE historical backtesting engine (`@stock/api/backtest`, `ohlcv-corpus`, `yarn backtest:*`)                                                                                                 |
 | [Data Ecosystem v2](./DATA_ECOSYSTEM.md)                        | Flat JSON collections in `data/` ↔ Drive `StockMarket/data/v2` — design, envelope, sync                                                                                                                      |
 | [Data Rules](./DATA_RULES.md)                                   | MANDATORY checklist for any skill/job that persists data or adds a collection/type                                                                                                                           |
 | [Skill Data Audit](./SKILL_DATA_AUDIT.md)                       | Per-skill classification: what each skill needs, generates, and stores                                                                                                                                       |
@@ -103,12 +104,9 @@ stockmarket/
   [DATA_ECOSYSTEM.md](./DATA_ECOSYSTEM.md) and [DATA_RULES.md](./DATA_RULES.md).
   This is a separate data layer from the MongoDB one above — the two coexist
   for different purposes.
-- **Every scheduled job must end with an email to the owner's Gmail.** Jobs with a
-  purpose-built digest (e.g. `deals-digest`, `weekly-gainers-digest`) send it themselves; all
-  others call `yarn job-report-email --job <name> --status ok|partial|failed --title "…"
---body-file <md> [--attach <file>]` as their last step (`packages/jobs-runtime/jobReportEmail.js`
-  — renders a markdown report to HTML via `sendHtmlEmail`, exits non-zero if not actually sent).
-  Signal-ledger jobs email only when a signal changes (`signal-ledger-digest`).
+- **Every scheduled job must end with an email to the owner's Gmail — including on failure.** Jobs with a
+  purpose-built digest (e.g. `deals-digest`, `weekly-gainers-digest`) send it themselves on success; on any script/pipeline failure, `packages/jobs-runtime/lib/jobFailureTracker.js` (`runMainWithFailureReport` / `notifyAndRecordFailure`) and `yarn job-report-email --job <name> --status failed` send an error email and persist a `type: 'job_failure'` event in `events-YYYY.json`. The weekly `weekly-job-failure-audit` job (`yarn audit-job-failures`) aggregates failures, API outages, delivery issues, stale cursors, and coverage gaps into apply-ready proposals.
+  Signal-ledger jobs email only when a signal changes (`signal-ledger-digest`), or on failure.
 
 ## Getting Started
 

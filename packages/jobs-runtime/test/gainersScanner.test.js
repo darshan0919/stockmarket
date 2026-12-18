@@ -669,3 +669,101 @@ describe('fetchVolumeDeliveryRatios30d', () => {
     expect(r.vol_ratio_30d).toBe(100); // 1000 / median(all-10s) = 1000/10 = 100, outlier excluded
   });
 });
+
+describe('NSE primary + Stockscans/BSE combined gainers & prices', () => {
+  test('fetchTopGainers merges NSE getTopMovers primary data with Stockscans metadata and BSE-only gainers', async () => {
+    const ssClient = {
+      runScan: jest.fn().mockResolvedValue({
+        table: [
+          ['companyId', 'Name', 'Industry', 'Sector', 'Market Capitalization', 'Returns 1D'],
+          ['NSE:MTARTECH', 'MTAR Technologies Ltd', 'Aerospace', 'Industrials', 21677, 19.5],
+          ['BSE:500001', 'BSE Only Co', 'Chemicals', 'Materials', 800, 15.0],
+        ],
+      }),
+      cardDetails: jest.fn().mockResolvedValue({
+        cardData: {
+          'NSE:CORONA': {
+            metaRatios: {
+              Name: 'Corona Remedies Ltd',
+              'Market Capitalization': 1500,
+              'Price To Earnings': 45.2,
+            },
+          },
+        },
+      }),
+    };
+    const nseClient = {
+      getTopMovers: jest.fn().mockResolvedValue({
+        stocks: [
+          {
+            symbol: 'CORONA',
+            close: 2216.47,
+            prev_close: 1730,
+            high: 2216.47,
+            low: 2216.47,
+            volume: 2311851,
+            pct_change: 28.12,
+          },
+          {
+            symbol: 'MTARTECH',
+            close: 7047.5,
+            prev_close: 5873,
+            high: 7047.5,
+            low: 6252,
+            volume: 1406058,
+            pct_change: 20.0,
+          },
+        ],
+      }),
+    };
+
+    const rows = await g.fetchTopGainers(ssClient, 10, { nseClient, marketDate: '2026-12-01' });
+    expect(rows).toHaveLength(3);
+    expect(rows[0].companyId).toBe('NSE:CORONA');
+    expect(rows[0]['Returns 1D']).toBe(28.12);
+    expect(rows[0].Name).toBe('Corona Remedies Ltd');
+    expect(rows[0]['Market Capitalization']).toBe(1500);
+    expect(rows[1].companyId).toBe('NSE:MTARTECH');
+    expect(rows[1]['Returns 1D']).toBe(20.0); // NSE primary overrode Stockscans 19.5
+    expect(rows[1].Industry).toBe('Aerospace'); // Stockscans metadata preserved
+    expect(rows[2].companyId).toBe('BSE:500001'); // BSE-only retained
+  });
+
+  test('fetchPrices prefers NSE getHistoricalOhlcv for NSE: tickers and uses Stockscans ohlcv for BSE: tickers', async () => {
+    const ssClient = {
+      ohlcv: jest.fn().mockResolvedValue({
+        prices: [['2026-12-01T09:15:00Z', 100, 105, 99, 104, 5000]],
+      }),
+    };
+    const nseClient = {
+      getHistoricalOhlcv: jest.fn().mockResolvedValue([
+        {
+          date: '2026-12-01',
+          open: 6252,
+          high: 7047.5,
+          low: 6252,
+          close: 7047.5,
+          volume: 1406058,
+        },
+      ]),
+    };
+
+    const nseCandles = await g.fetchPrices('NSE:MTARTECH', ssClient, {
+      nseClient,
+      marketDate: '2026-12-01',
+    });
+    expect(nseClient.getHistoricalOhlcv).toHaveBeenCalledWith('MTARTECH', {
+      months: 3,
+      endDate: '2026-12-01',
+    });
+    expect(ssClient.ohlcv).not.toHaveBeenCalled();
+    expect(nseCandles[0].close).toBe(7047.5);
+
+    const bseCandles = await g.fetchPrices('BSE:500001', ssClient, {
+      nseClient,
+      marketDate: '2026-12-01',
+    });
+    expect(ssClient.ohlcv).toHaveBeenCalledWith('BSE:500001', { tf: '1h' });
+    expect(bseCandles[0].close).toBe(104);
+  });
+});

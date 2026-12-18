@@ -77,3 +77,16 @@ For each company returned from the scan:
    `python scripts/metrics/track_invocation.py --name daily-quarterly-result-analysis --type task --model gemini-3.8-flash-high`
 
 Do NOT run any ad-hoc data fetching or manual calculations directly. Orchestrate the companion script and skill strictly in order.
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=daily-quarterly-result-analysis yarn job-report-email --job daily-quarterly-result-analysis --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

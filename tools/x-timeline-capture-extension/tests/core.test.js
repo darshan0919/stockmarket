@@ -459,3 +459,160 @@ test('describeVerify summarises results per user and stream', () => {
   assert.equal(d.users[1].state, 'gap');
   assert.equal(C.describeVerify({ ...v, status: 'running', idx: 1 }).users[1].state, 'active');
 });
+
+test('parseOperationMeta and buildUrl handle x-web Relay bundle format', () => {
+  const js =
+    'params:{id:`QpAZS4Ggo4zNhWvRkjUtsQ`,metadata:{},name:`UserRepliesTimeline`,operationKind:`query`,text:null,providedVariables:{__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider:y,__relay_internal__pv__replydownvoteenabledrelayprovider:u}}';
+  const m = C.parseOperationMeta(js, 'UserRepliesTimeline');
+  assert.equal(m.q, 'QpAZS4Ggo4zNhWvRkjUtsQ');
+  assert.equal(m.mode, 'xweb');
+  assert.deepEqual(m.pvs, [
+    '__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider',
+    '__relay_internal__pv__replydownvoteenabledrelayprovider',
+  ]);
+  const url = C.buildUrl('UserRepliesTimeline', m, m, { screenName: 'dhruvbajaj184' }, true);
+  assert.match(
+    url,
+    /^https:\/\/api\.x\.com\/graphql\/QpAZS4Ggo4zNhWvRkjUtsQ\/UserRepliesTimeline\?variables=/
+  );
+  const parsedVars = JSON.parse(decodeURIComponent(url.split('variables=')[1]));
+  assert.equal(parsedVars.screenName, 'dhruvbajaj184');
+  assert.equal(
+    parsedVars.__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider,
+    true
+  );
+  assert.equal(parsedVars.__relay_internal__pv__replydownvoteenabledrelayprovider, false);
+});
+
+test('parseTimeline handles x-web tweet schema (details, counts, cursor_type, __typename)', () => {
+  const xwebFixture = {
+    data: {
+      user_result_by_screen_name: {
+        result: {
+          profile_user_originals_timeline: {
+            timeline: {
+              instructions: [
+                {
+                  __typename: 'TimelinePinEntry',
+                  entry: {
+                    content: {
+                      itemContent: {
+                        tweet_results: {
+                          result: {
+                            rest_id: '100',
+                            core: { user_results: { result: { core: { screen_name: 'Exp' } } } },
+                            details: { created_at_ms: 1796752179000, full_text: 'pinned xweb' },
+                            counts: {
+                              retweet_count: 4,
+                              reply_count: 5,
+                              favorite_count: 6,
+                              quote_count: 1,
+                            },
+                            url_entities: [{ expanded_url: 'https://example.com' }],
+                            media_entities2: [
+                              { type: 'photo', media_url_https: 'https://pbs.twimg.com/a.jpg' },
+                            ],
+                            legacy: { entities: {}, lang: 'en' },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+                {
+                  __typename: 'TimelineAddEntries',
+                  entries: [
+                    {
+                      content: {
+                        itemContent: {
+                          tweet_results: {
+                            result: {
+                              rest_id: '101',
+                              core: { user_results: { result: { core: { screen_name: 'Exp' } } } },
+                              details: { created_at_ms: 1796752279000, full_text: 'reply xweb' },
+                              counts: {
+                                retweet_count: 0,
+                                reply_count: 0,
+                                favorite_count: 2,
+                                quote_count: 0,
+                              },
+                              reply_to_results: { result: { rest_id: '99' } },
+                              reply_to_user_results: {
+                                result: { core: { screen_name: 'Other' } },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                    {
+                      content: {
+                        items: [
+                          {
+                            item: {
+                              itemContent: {
+                                tweet_results: {
+                                  result: {
+                                    rest_id: '200',
+                                    core: {
+                                      user_results: { result: { core: { screen_name: 'Alice' } } },
+                                    },
+                                    details: { created_at_ms: 1796752300000, full_text: 'parent' },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                          {
+                            item: {
+                              itemContent: {
+                                tweet_results: {
+                                  result: {
+                                    rest_id: '201',
+                                    core: {
+                                      user_results: { result: { core: { screen_name: 'Exp' } } },
+                                    },
+                                    details: {
+                                      created_at_ms: 1796752400000,
+                                      full_text: 'reply without reply_to_results',
+                                    },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    { content: { cursor_type: 'Bottom', value: 'CUR_XWEB' } },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+  };
+  const { rows, next } = C.parseTimeline(xwebFixture);
+  assert.equal(next, 'CUR_XWEB');
+  assert.equal(rows.length, 4);
+  assert.equal(rows[0].pinned, true);
+  assert.equal(rows[0].text, 'pinned xweb');
+  assert.equal(new Date(rows[0].at).getTime(), 1796752179000);
+  assert.deepEqual(rows[0].urls, ['https://example.com']);
+  assert.deepEqual(rows[0].media, [{ type: 'photo', url: 'https://pbs.twimg.com/a.jpg' }]);
+  assert.deepEqual(rows[0].m, { rt: 4, rp: 5, lk: 6, qt: 1, vw: undefined });
+  assert.equal(rows[1].reply_to, '99');
+  assert.equal(rows[1].reply_to_user, 'Other');
+  assert.equal(rows[3].reply_to, '200');
+  assert.equal(rows[3].reply_to_user, 'Alice');
+});
+
+test('isReplyRow counts explicit replies and @mention replies when reply_to is absent', () => {
+  assert.equal(C.isReplyRow({ reply_to: '1', reply_to_user: 'Other', text: 'hi' }, 'Exp'), true);
+  assert.equal(C.isReplyRow({ reply_to: '1', reply_to_user: 'exp', text: 'thread' }, 'Exp'), false);
+  assert.equal(C.isReplyRow({ reply_to: null, text: '@Other thanks!' }, 'Exp'), true);
+  assert.equal(C.isReplyRow({ reply_to: null, text: '@exp self-note' }, 'Exp'), false);
+  assert.equal(C.isReplyRow({ reply_to: null, text: 'hello @Other' }, 'Exp'), false);
+});

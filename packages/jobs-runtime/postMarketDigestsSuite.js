@@ -18,8 +18,6 @@
 const { execSync } = require('child_process');
 const path = require('path');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 
 const rootDir = path.resolve(__dirname, '../..');
 
@@ -99,15 +97,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName('post-market-digests-suite');
-  main()
-    .catch((err) => {
-      console.error('Fatal error in postMarketDigestsSuite:', err);
-      process.exit(1);
-    })
-    .finally(() => {
-      apiUsageTracker.flush(jobName);
-    });
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('post-market-digests-suite', async () => {
+    await main();
+  });
 }
 
 module.exports = { main };

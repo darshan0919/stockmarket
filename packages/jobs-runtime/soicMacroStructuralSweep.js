@@ -16,8 +16,6 @@
 const { execSync } = require('child_process');
 const path = require('path');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 
 const rootDir = path.resolve(__dirname, '../..');
 
@@ -96,15 +94,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName('soic-macro-structural-daily');
-  main()
-    .catch((err) => {
-      console.error('Fatal error in soicMacroStructuralSweep:', err);
-      process.exit(1);
-    })
-    .finally(() => {
-      apiUsageTracker.flush(jobName);
-    });
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport('soic-macro-structural-daily', async () => {
+    await main();
+  });
 }
 
 module.exports = { main };

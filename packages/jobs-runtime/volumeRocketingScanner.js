@@ -20,9 +20,9 @@ const fs = require('fs');
 const path = require('path');
 const { stockscans, nse, bse } = require('@stock/api');
 const { StorageService } = require('@stock/cloud-utils');
-const { loadEnv, argValue } = require('./lib/env');
+const { argValue } = require('./lib/env');
 const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
+const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
 const dbV2 = require('./lib/db');
 const gainersScanner = require('./gainersScanner');
 
@@ -62,8 +62,11 @@ function loadGainersTickers(mDateStr, runsDir = RUNS_DIR) {
  * takes the first `topN` (default 20) of what remains, preserving scan order.
  */
 function makeVolumeRocketingUniverseFetcher(mDateStr) {
-  return async function fetchVolumeRocketingUniverse(client, topN = TARGET_COUNT) {
-    const rows = await gainersScanner.fetchVolumeRocketing(client);
+  return async function fetchVolumeRocketingUniverse(client, topN = TARGET_COUNT, opts = {}) {
+    const rows = await gainersScanner.fetchVolumeRocketing(client, {
+      ...opts,
+      marketDate: opts.marketDate || mDateStr,
+    });
     const gainersTickers = loadGainersTickers(mDateStr);
     const out = [];
     for (const row of rows) {
@@ -105,17 +108,16 @@ async function main({
 module.exports = { main, loadGainersTickers, makeVolumeRocketingUniverseFetcher, TARGET_COUNT };
 
 if (require.main === module) {
-  loadEnv(argValue('--env-file'));
-  const jobName = resolveJobName('daily-volume-rocketing-signal-stockmarket');
-  stockscans.setJobName(jobName);
-  (async () => {
-    const dateArg = argValue('--date');
-    const marketDate = dateArg ? new Date(`${dateArg}T00:00:00Z`) : undefined;
-    const output = await main({ marketDate, jobName });
-    apiUsageTracker.flush(jobName);
-    process.stdout.write(JSON.stringify(output));
-  })().catch((e) => {
-    console.error(e.message);
-    process.exit(1);
-  });
+  runMainWithFailureReport(
+    'daily-volume-rocketing-signal-stockmarket',
+    async (jobName) => {
+      stockscans.setJobName(jobName);
+      const dateArg = argValue('--date');
+      const marketDate = dateArg ? new Date(`${dateArg}T00:00:00Z`) : undefined;
+      const output = await main({ marketDate, jobName });
+      apiUsageTracker.flush(jobName);
+      process.stdout.write(JSON.stringify(output));
+    },
+    { stage: 'scanner' }
+  );
 }

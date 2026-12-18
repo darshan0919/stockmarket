@@ -136,6 +136,12 @@ const SIDECAR_OVERRIDES = {
     displayName: 'Daily Quarterly Result Analysis',
     model: 'flash',
   },
+  'weekly-job-failure-audit': {
+    sidecarFolder: 'weekly-job-failure-audit',
+    displayName: 'Weekly Job Failure Audit',
+    cron: '30 10 * * 0',
+    model: 'flash',
+  },
 };
 
 function parseSkillMd(filePath) {

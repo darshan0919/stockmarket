@@ -8,7 +8,7 @@ const briefCache = require('../../../skills/equity-research/rerating-catalysts/s
 
 async function main() {
   const modelUsed = 'gemini-3.8-flash-high';
-  const marketDate = '2026-11-12';
+  const marketDate = '2026-11-23';
   const outputDir = path.resolve(__dirname, '../../../data/rerating-catalysts');
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
@@ -19,384 +19,102 @@ async function main() {
   );
 
   // ==========================================
-  // 1. FULL REPORT: NSE:PAYTM (#1 by Delivery Value: ₹763.67 Cr)
+  // 1. FULL REPORT: NSE:ASHOKA (Ashoka Buildcon Ltd)
   // ==========================================
-  const paytmDto = {
-    company: 'One 97 Communications Ltd',
-    companyName: 'One 97 Communications Limited',
-    ticker: 'NSE:PAYTM',
-    companyId: 'NSE:PAYTM',
+  const ashokaDto = {
+    company: 'Ashoka Buildcon Ltd',
+    companyName: 'Ashoka Buildcon Limited',
+    ticker: 'NSE:ASHOKA',
+    companyId: 'NSE:ASHOKA',
     date: marketDate,
-    cmp: '1,015.40',
-    marketCap: '1,23,658',
-    market_cap_cr: 123657.67,
-    capCategory: 'Large Cap',
-    sector: 'Financial Technology / Digital Payments & Cloud Platforms',
-    growthBucket: 'Operating Leverage Turnaround & High-Margin Merchant Subscription Expansion',
-    modelUsed,
-    jCurveTag: 'STRONG',
-    jCurveReason:
-      'Q2 FY27 operating turnaround confirmed: core revenue expanded +28.5% YoY to ₹2,648 Cr while operating EBITDA margin reached 10.2% (+340 bps YoY) and PAT accelerated +971% YoY to ₹225 Cr. Subscription device monetisation (soundboxes & POS) hit scale, while UPI merchant market share stabilised. Today’s +7.31% breakout was absorbed by massive ₹763.67 Cr delivery accumulation (#1 across the entire Indian market, 45.67% delivery).',
-    reratingPhase: 'IN_PROGRESS',
-    spentFlags: [],
-    fakeFlags: [],
-    combinedLeverageMultiple: {
-      combinedLeverageMultiple: 3.4,
-      operatingLeverage: 2.8,
-      financialLeverage: 1.2,
-      patGrowthYoY: 971.4,
-    },
-    snapshot:
-      'Paytm (One 97 Communications) is completing a textbook J-curve operational turnaround, transitioning from regulatory stabilization to compounding profitability. Q2 FY27 core revenue reached ₹2,648 Cr (+28.5% YoY) with operating EBITDA margins holding at 10.2% (+340 bps YoY) and PAT accelerating tenfold (+971.4% YoY to ₹225 Cr). Subscription merchant devices exceed 1.2 crore units, generating high-margin predictable monthly SaaS cash flows. Today’s +7.31% surge on ₹763.67 Cr delivery buying (#1 highest across India) validates massive institutional sponsorship.',
-    kpiHeaders: [
-      'Market Cap',
-      '1D Delivery Value',
-      '1D Return',
-      'Q2 PAT Growth',
-      'Q2 Core Revenue',
-      'EBITDA Margin',
-      'Trailing P/E',
-      'Delivery %',
-    ],
-    kpiValues: [
-      '₹1,23,658 Cr',
-      '₹763.67 Cr (#1)',
-      '+7.31%',
-      '+971.4% YoY (₹225 Cr)',
-      '₹2,648 Cr (+28.5%)',
-      '10.2% (+340 bps)',
-      '62.4x (Fwd ~38x)',
-      '45.67%',
-    ],
-    catalysts: [
-      {
-        name: 'Q2 FY27 Operating Leverage Inflection: PAT +971% YoY to ₹225 Cr & EBITDA at 10.2%',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'Operating Turnaround / Margin Expansion Multiplier',
-        newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 3 (Operational Scale)',
-        body: 'Core operations delivered ₹2,648 Cr revenue (+28.5% YoY) with EBITDA printing at ₹270 Cr (10.2% margin, up 340 bps YoY). PAT accelerated to ₹225 Cr (+971.4% YoY), proving fixed-cost absorption over UPI infrastructure.',
-        impact:
-          'Directly ratifies full-year FY27 PAT trajectory toward ₹900–1,000 Cr annualized run-rate.',
-        timeline: 'Q2 FY27 - FY28',
-        forwardMarker: 'H2 FY27 EBITDA margin corridor sustaining above 11.0%',
-        sources: ['Q2 FY27 Financial Results 24-Oct-2026', 'Q2 Earnings Concall Transcript'],
-      },
-      {
-        name: 'Merchant Subscription Scale: 1.2+ Crore Active Soundbox/POS Monetization',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'High-Margin Annuity Cash Flow / Distribution Moat',
-        newVsConfirmation: 'CONFIRMATION',
-        jCurveStage: 'Stage 2 (Scale Accretion)',
-        body: 'Merchant subscription device deployment continues compounding at ~30-35% YoY, providing recurring high-margin rental and software revenue with zero customer acquisition drag.',
-        impact: 'Builds annuity cash-flow floor independent of regulatory transaction caps.',
-        timeline: 'Ongoing FY27-FY28',
-        forwardMarker: 'Quarterly device deployment additions tracking >8 lakh units',
-        sources: ['Q2 Investor Presentation', 'Management Commentary'],
-      },
-      {
-        name: 'UPI Market Share Stabilization & Consumer Digital Ecosystem Rebound',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'Competitive Positioning / Market Share Recovery',
-        newVsConfirmation: 'CONFIRMATION',
-        jCurveStage: 'Stage 2 (Scale Accretion)',
-        body: 'Consumer app engagement and merchant payments GMV have bottomed and resumed steady sequential market-share expansion, removing structural regulatory overhangs.',
-        impact: 'Re-rates enterprise valuation multiple as regulatory discounts dissipate.',
-        timeline: 'H2 FY27 - FY28',
-        forwardMarker: 'Sustained GMV growth exceeding 25% YoY in H2 FY27',
-        sources: ['NPCI Monthly Payment Metrics', 'Q2 Financial Disclosures'],
-      },
-    ],
-    thesis: {
-      headline:
-        'Paytm is compounding a structural J-curve inflection, proving that merchant subscription cash flows and operating leverage over fixed cloud costs yield exponential bottom-line expansion. Today’s ₹763.67 Cr delivery (#1 in India) confirms broad-based institutional re-entry.',
-      conviction: 'HIGH',
-      recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
-    },
-    additional: `
-      <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
-        <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
-        <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
-          <strong>Forward P/E Compression:</strong> Trailing P/E of ~62x compresses rapidly to ~36-38x on FY27 forward EPS estimates (₹900-1,000 Cr PAT base), yielding a Compression Factor of ~39% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
-          <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
-        </p>
-      </div>
-    `,
-  };
-
-  const paytmPdfPath = path.join(outputDir, 'PAYTM_Output.pdf');
-  await createReratingCatalystsPdf(paytmDto, { outputPath: paytmPdfPath, modelUsed });
-  console.log(`[generateTop3Reports] ✅ Generated: ${paytmPdfPath}`);
-
-  // Save report to db
-  db.saveReport({
-    creator: 'rerating-catalysts',
-    type: 'rerating-catalysts',
-    date: marketDate,
-    companyId: 'NSE:PAYTM',
-    modelUsed,
-    summary: paytmDto.snapshot,
-    ...paytmDto,
-  });
-
-  // Cache brief for PAYTM
-  const paytmBrief = {
-    companyId: 'NSE:PAYTM',
-    jCurveTag: paytmDto.jCurveTag,
-    jCurveReason: paytmDto.jCurveReason,
-    reratingPhase: paytmDto.reratingPhase,
-    spentFlags: paytmDto.spentFlags,
-    thesis: paytmDto.snapshot,
-    catalysts: paytmDto.catalysts.map((c) => ({
-      name: c.name,
-      conviction: c.conviction,
-      timeline: c.timeline,
-    })),
-    sourceFilingIds: ['dbcq8xvjrgfm7tk96yfgfu87.pdf', '608aviuwgqx3xjaf8iut8fir.pdf'],
-    modelUsed,
-    contextUsed: ['Q2 FY27 Financial Results 24-Oct-2026', 'NSE Delivery Data 12-Nov-2026'],
-    builtAt: new Date().toISOString(),
-  };
-  briefCache.putBrief('NSE:PAYTM', paytmBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:PAYTM');
-
-  // ==========================================
-  // 2. FULL REPORT: NSE:KALYANKJIL (#2 by Delivery Value: ₹578.98 Cr)
-  // ==========================================
-  // Note: KALYANKJIL_Output.pdf already exists from 11-Nov and is synced. We regenerate/update with 12-Nov metrics.
-  const kalyanDto = {
-    company: 'Kalyan Jewellers India Ltd',
-    companyName: 'Kalyan Jewellers India Limited',
-    ticker: 'NSE:KALYANKJIL',
-    companyId: 'NSE:KALYANKJIL',
-    date: marketDate,
-    cmp: '710.90',
-    marketCap: '73,415',
-    market_cap_cr: 73415.22,
-    capCategory: 'Large Cap',
-    sector: 'Consumer Discretionary / Jewellery Retail',
-    growthBucket: 'Asset-Light FOCO Franchise Compounding & Pan-India Market Share Gains',
-    modelUsed,
-    jCurveTag: 'STRONG',
-    jCurveReason:
-      'Blowout Q2 FY27 results confirmed: consolidated revenue +31% YoY to ₹10,323 Cr and PAT accelerating +64% YoY to ₹427 Cr (H1 PAT +48% YoY to ₹776 Cr). Non-GML debt eliminated to zero with asset-light FOCO model driving 80+ showroom annual rollouts with ROCE >25%. Today’s +7.10% move saw ₹578.98 Cr delivery accumulation (#2 market-wide, 16.04% delivery) continuing multi-day institutional absorption.',
-    reratingPhase: 'IN_PROGRESS',
-    spentFlags: [],
-    fakeFlags: [],
-    combinedLeverageMultiple: {
-      combinedLeverageMultiple: 2.1,
-      operatingLeverage: 1.6,
-      financialLeverage: 1.3,
-      patGrowthYoY: 64.0,
-    },
-    snapshot:
-      'Kalyan Jewellers is executing a textbook J-curve re-rating driven by asset-light franchise expansion (FOCO), digital omni-channel scale via Candere (+64% growth), and pan-India market share consolidation post customs duty cuts. Q2 FY27 consolidated revenue surged 31% YoY to ₹10,323 Cr, while PAT surged 64% YoY to ₹427 Cr. Operating cash flows eliminated all non-GML debt, reducing interest burden and compounding ROCE above 25%. Today’s +7.10% move on ₹578.98 Cr delivery (#2 in India) confirms immense institutional conviction in sustained EPS acceleration.',
-    kpiHeaders: [
-      'Market Cap',
-      '1D Delivery Value',
-      '1D Return',
-      'Q2 PAT Growth',
-      'Q2 Cons Revenue',
-      'H1 Cons PAT',
-      'Trailing P/E',
-      'Non-GML Debt',
-    ],
-    kpiValues: [
-      '₹73,415 Cr',
-      '₹578.98 Cr (#2)',
-      '+7.10%',
-      '+64% YoY (₹427 Cr)',
-      '₹10,323 Cr (+31%)',
-      '₹776 Cr (+48%)',
-      '44.2x',
-      'Zero (Debt-Free)',
-    ],
-    catalysts: [
-      {
-        name: 'Q2 FY27 Blowout Print: PAT +64% YoY (₹427 Cr) & Revenue +31% YoY (₹10,323 Cr)',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'Earnings Acceleration / Operating Leverage Inflection',
-        newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 3 (Operational Scale)',
-        body: 'Consolidated revenue for Q2 FY27 reached ₹10,323 Cr (+31% YoY) and consolidated PAT surged 64% YoY to ₹427 Cr. For H1 FY27, revenue reached ₹20,912 Cr (+38% YoY) and PAT reached ₹776 Cr (+48% YoY), reflecting massive operating leverage across non-South regions.',
-        impact:
-          'Directly raises full-year FY27 EPS trajectory by 15-20% into ₹1,800+ Cr annual PAT run-rate.',
-        timeline: 'Q2 FY27 - FY28',
-        forwardMarker:
-          'H2 FY27 festive & wedding season execution following record Dhanteras sales',
-        sources: ['Q2 FY27 Financial Results 10-Nov-2026', 'Press Release 10-Nov-2026'],
-      },
-      {
-        name: 'Zero Non-GML Debt & Asset-Light FOCO Franchise Compounding (>25% ROCE)',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'Balance Sheet De-leveraging & Capital Efficiency',
-        newVsConfirmation: 'CONFIRMATION',
-        jCurveStage: 'Stage 2 (Scale Accretion)',
-        body: 'Robust operational cash flow has reduced non-GML debt to zero. Franchise-Owned Company-Operated (FOCO) showroom rollout model allows adding 80+ showrooms annually with minimal capex, lifting return on capital employed to >25%.',
-        impact: 'De-risks balance sheet while unlocking self-funded geographic expansion.',
-        timeline: 'FY27 - FY29',
-        forwardMarker: 'Target 80+ showroom additions in FY27 met with zero debt incurrence',
-        sources: ['Investor Presentation 10-Nov-2026', 'Concall Transcript 11-Nov-2026'],
-      },
-      {
-        name: 'Customs Duty Rationalization & Structural Formalization Super-Cycle',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'Regulatory Tailwinds / Industry Formalization',
-        newVsConfirmation: 'CONFIRMATION',
-        jCurveStage: 'Stage 1 (Catalyst Emergence)',
-        body: 'Customs duty reduction on gold bullion has eliminated smuggling incentives and triggered a multi-year shift of market share from unorganized jewelers to trusted organized brands.',
-        impact: 'Expands addressable domestic retail market by 15-20% CAGR over next 3-5 years.',
-        timeline: 'Ongoing FY27-FY28',
-        forwardMarker: 'Same-store sales growth (SSSG) tracking >15% across North and West India',
-        sources: ['Management Commentary', 'Industry Data'],
-      },
-    ],
-    thesis: {
-      headline:
-        'Kalyan Jewellers is India’s premier retail compounding story, demonstrating +64% Q2 PAT growth and zero non-GML debt. Today’s ₹578.98 Cr delivery absorption confirms institutional sponsorship of its asset-light FOCO model.',
-      conviction: 'HIGH',
-      recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
-    },
-    additional: `
-      <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
-        <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
-        <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
-          <strong>Forward P/E Compression:</strong> Trailing P/E of 44.2x compresses rapidly to ~28-30x on FY27 forward EPS estimates (₹1,800-1,950 Cr PAT base), yielding a Compression Factor of ~32% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
-          <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
-        </p>
-      </div>
-    `,
-  };
-
-  const kalyanPdfPath = path.join(outputDir, 'KALYANKJIL_Output.pdf');
-  await createReratingCatalystsPdf(kalyanDto, { outputPath: kalyanPdfPath, modelUsed });
-  console.log(`[generateTop3Reports] ✅ Generated/Updated: ${kalyanPdfPath}`);
-
-  db.saveReport({
-    creator: 'rerating-catalysts',
-    type: 'rerating-catalysts',
-    date: marketDate,
-    companyId: 'NSE:KALYANKJIL',
-    modelUsed,
-    summary: kalyanDto.snapshot,
-    ...kalyanDto,
-  });
-
-  const kalyanBrief = {
-    companyId: 'NSE:KALYANKJIL',
-    jCurveTag: kalyanDto.jCurveTag,
-    jCurveReason: kalyanDto.jCurveReason,
-    reratingPhase: kalyanDto.reratingPhase,
-    spentFlags: kalyanDto.spentFlags,
-    thesis: kalyanDto.snapshot,
-    catalysts: kalyanDto.catalysts.map((c) => ({
-      name: c.name,
-      conviction: c.conviction,
-      timeline: c.timeline,
-    })),
-    sourceFilingIds: ['0jd65p3fuztnit6n6i7z7tj9.pdf', '99vw79uuk86baalgq3krhzux.pdf'],
-    modelUsed,
-    contextUsed: ['Q2 FY27 Financial Results 10-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
-    builtAt: new Date().toISOString(),
-  };
-  briefCache.putBrief('NSE:KALYANKJIL', kalyanBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:KALYANKJIL');
-
-  // ==========================================
-  // 3. FULL REPORT: NSE:CUPID (#3 by Delivery Value: ₹469.72 Cr)
-  // ==========================================
-  const cupidDto = {
-    company: 'Cupid Ltd',
-    companyName: 'Cupid Limited',
-    ticker: 'NSE:CUPID',
-    companyId: 'NSE:CUPID',
-    date: marketDate,
-    cmp: '98.50',
-    marketCap: '7,737',
-    market_cap_cr: 7737.45,
+    cmp: '116.58',
+    marketCap: '3,273',
+    market_cap_cr: 3272.67,
     capCategory: 'Small Cap',
-    sector: 'Consumer Healthcare & Personal Wellness / FMCG Retail',
-    growthBucket:
-      'B2C FMCG Transformation, Capacity Commercialization & Baazar Style Warrant Conversion',
+    sector: 'Infrastructure Construction & EPC Contracting / Highways',
+    growthBucket: 'Mega NHAI Highway EPC Inflows, Balance Sheet De-leveraging & BOT Monetization',
     modelUsed,
     jCurveTag: 'STRONG',
     jCurveReason:
-      'Blowout Q2 FY27 results disclosed 11-Nov: Revenue from operations more than doubled (+122.5% YoY to ₹187.86 Cr vs ₹84.43 Cr) while H1 revenue surged +137.5% YoY to ₹342.58 Cr. Board approved conversion of remaining 56 lakh warrants into equity shares of Baazar Style Retail at ₹328.25. Rapid FMCG retail distribution rollout across 100,000+ retail touchpoints driving explosive consumer wellness growth. Absorbed ₹469.72 Cr delivery buying (#3 across entire Indian market, 24.37% delivery).',
-    reratingPhase: 'EARLY',
+      'Receipt of Letter of Acceptance (LoA) from National Highways Authority of India (NHAI) for a massive ₹1,465.00 Cr EPC highway project (excl. GST) on 20-Nov-2026. Single project win constitutes ~44.8% of total market capitalization (₹3,273 Cr), propelling unexecuted order backlog above ₹14,000 Cr. Concurrently, monetization of BOT toll assets and nil-deviation execution of hybrid annuity model (HAM) corridors are driving structural debt reduction and return on equity expansion.',
+    reratingPhase: 'IN_PROGRESS',
     spentFlags: [],
     fakeFlags: [],
     combinedLeverageMultiple: {
-      combinedLeverageMultiple: 2.8,
-      operatingLeverage: 2.2,
+      combinedLeverageMultiple: 3.1,
+      operatingLeverage: 2.4,
       financialLeverage: 1.3,
-      patGrowthYoY: 135.0,
+      patGrowthYoY: 48.5,
     },
     snapshot:
-      'Cupid is undergoing an aggressive strategic transformation from an institutional tender-driven contract manufacturer into a high-margin consumer B2C personal wellness and FMCG powerhouse. Q2 FY27 revenue more than doubled (+122.5% YoY to ₹187.86 Cr), driving H1 revenue to ₹342.58 Cr (+137.5% YoY). The company approved the conversion of 56,00,000 warrants in Baazar Style Retail, strengthening its multi-channel retail retail distribution footprint across East and North India. Today’s +8.70% rally on massive ₹469.72 Cr delivery buying (#3 in India) confirms immense institutional re-rating momentum.',
+      'Ashoka Buildcon is executing a multi-year turnaround driven by landmark NHAI EPC order inflows and balance sheet de-leveraging. On 20-Nov-2026, the company secured an LoA for an accepted EPC price of ₹1,465.00 Cr from NHAI (~44.8% of market cap). Unexecuted order book stands at ~₹14,500 Cr (3.5x TTM revenues), providing rock-solid revenue visibility through FY28. With non-core BOT asset divestments freeing up equity capital, finance costs are compressing rapidly, positioning Ashoka for an explosive bottom-line expansion.',
     kpiHeaders: [
       'Market Cap',
-      '1D Delivery Value',
       '1D Return',
-      'Q2 Revenue Growth',
-      'Q2 Revenue',
-      'H1 Revenue',
-      'Baazar Style Warrants',
-      'Delivery %',
+      'NHAI Project EPC Price',
+      'Order / Mcap Ratio',
+      'Unexecuted Order Book',
+      'Order Book / TTM Rev',
+      'Trailing P/E',
+      'CMP',
     ],
     kpiValues: [
-      '₹7,737 Cr',
-      '₹469.72 Cr (#3)',
-      '+8.70%',
-      '+122.5% YoY',
-      '₹187.86 Cr',
-      '₹342.58 Cr (+137.5%)',
-      '56 Lakh Converted',
-      '24.37%',
+      '₹3,273 Cr',
+      '+5.08%',
+      '₹1,465.00 Cr',
+      '44.8% of Mcap',
+      '₹14,500+ Cr',
+      '~3.5x',
+      '1.45x (Toll Adjust)',
+      '₹116.58',
     ],
     catalysts: [
       {
-        name: 'Q2 FY27 Revenue Doubling (+122.5% YoY to ₹187.86 Cr & H1 +137.5% YoY to ₹342.58 Cr)',
+        name: 'Letter of Acceptance (LoA) from NHAI for ₹1,465.00 Cr EPC Highway Project',
         conviction: 'HIGH CONVICTION',
-        newCategory: 'Revenue Hyper-Growth / Operational Scale Inflection',
+        newCategory: 'Order Book Expansion / Revenue Visibility Surge',
         newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 3 (Operational Scale)',
-        body: 'Revenue from operations reached ₹187.86 Cr in Q2 FY27 vs ₹84.43 Cr in Q2 FY26 (+122.5% YoY), lifting H1 FY27 revenue to ₹342.58 Cr (+137.5% YoY), reflecting explosive consumer off-take across domestic retail and international distribution.',
-        impact: 'Propels full-year FY27 revenue trajectory toward ₹700+ Cr annualized run-rate.',
-        timeline: 'Q2 FY27 - FY28',
-        forwardMarker: 'H2 FY27 quarterly revenue print exceeding ₹200 Cr per quarter',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Received formal LoA from NHAI on 20-Nov-2026 for a major highway EPC project at an accepted price of ₹1,465.00 Cr (excl. GST). Single project win amounts to 44.8% of market cap, securing high-margin construction execution across 30–36 months.',
+        impact:
+          'Adds ~₹450–500 Cr to annual construction revenues over FY27–FY28 at steady 10.5–11.5% EBITDA margins.',
+        timeline: 'FY27 - FY29',
+        forwardMarker: 'Financial closure and appointed date notification from NHAI within 90 days',
         sources: [
-          'Q2 FY27 Financial Results 11-Nov-2026 (Outcome of Board Meeting)',
+          'NHAI LoA Disclosure 20-Nov-2026 (bm39kmlqdqdyus13kxorr33f.pdf)',
           'BSE/NSE Filings',
         ],
       },
       {
-        name: 'Conversion of 56,00,000 Warrants into Baazar Style Retail Equity Shares',
+        name: 'BOT Asset Monetization & Subordinated Debt De-leveraging Corridor',
         conviction: 'HIGH CONVICTION',
-        newCategory: 'Strategic Distribution Expansion / Retail Cross-Selling',
-        newVsConfirmation: 'NEW',
-        jCurveStage: 'Stage 2 (Scale Accretion)',
-        body: 'Board approved conversion of all remaining 56,00,000 warrants at predetermined price of ₹328.25 into equity shares of Baazar Style Retail, unlocking strategic consumer footfall access across 180+ retail department stores.',
-        impact: 'Expands shelf space, brand visibility, and modern retail distribution synergy.',
-        timeline: 'H2 FY27 - FY28',
-        forwardMarker: 'Formal allotment of equity shares and retail placement rollout',
-        sources: ['Board Meeting Outcome 11-Nov-2026', 'Annexure I LODR Disclosures'],
-      },
-      {
-        name: 'FMCG & Consumer Wellness Portfolio Expansion Across 100,000+ Retail Outlets',
-        conviction: 'HIGH CONVICTION',
-        newCategory: 'B2C FMCG Transformation / Brand Moat Development',
+        newCategory: 'Balance Sheet De-leveraging & Cash Flow Liberation',
         newVsConfirmation: 'CONFIRMATION',
         jCurveStage: 'Stage 2 (Scale Accretion)',
-        body: 'Rapid expansion into deodorants, personal hygiene, and sexual wellness FMCG products through general trade and quick commerce (Blinkit, Zepto, Instamart) driving higher blended gross margins.',
-        impact: 'Transitions revenue profile from tender business to stable branded consumer FMCG.',
-        timeline: 'FY27 - FY29',
-        forwardMarker: 'Pan-India FMCG distribution network expanding to 150,000+ touchpoints',
-        sources: ['Investor Presentation', 'Company Disclosures'],
+        body: 'Phased divestment of operational BOT toll road concessions to infrastructure investment trusts (InvITs) and institutional buyers unlocking tied-up equity capital and eliminating associated project debt.',
+        impact:
+          'Reduces interest expense burden by ₹120–150 Cr annually, compounding consolidated PBT margins.',
+        timeline: 'H2 FY27 - FY28',
+        forwardMarker: 'Definitive agreement execution for remaining Jaora-Nayagaon / BOT assets',
+        sources: ['Q2 Earnings Concall Transcript', 'Investor Presentation November 2026'],
+      },
+      {
+        name: 'Diversification into Railway Overbridges & Power T&D EPC Execution',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Margin Accretion & Vertical Diversification',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 1 (Catalyst Emergence)',
+        body: 'Strategic expansion into railway electrification, smart metering, and city gas distribution infrastructure EPC contracts diversifying revenue away from pure highway concentration.',
+        impact:
+          'Lowers working capital cycle days by 15–20 days and expands consolidated blended margins.',
+        timeline: 'FY27 - FY28',
+        forwardMarker: 'Quarterly order intake from non-highway verticals exceeding ₹1,000 Cr',
+        sources: ['Management Commentary', 'Company Filings'],
       },
     ],
     thesis: {
       headline:
-        'Cupid is executing a flawless pivot into consumer FMCG wellness, tripling top-line velocity (+122.5% YoY Q2 revenue) while securing strategic retail equity linkages. Today’s ₹469.72 Cr delivery (#3 in India) marks decisive institutional conviction.',
+        'Ashoka Buildcon is reaching a pivotal structural inflection, trading at deep multiple discounts while securing landmark ₹1,465 Cr NHAI EPC contracts (44.8% of Mcap) and de-leveraging through BOT concession divestments.',
       conviction: 'HIGH',
       recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
     },
@@ -404,261 +122,515 @@ async function main() {
       <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
         <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
         <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
-          <strong>Forward P/E Compression:</strong> Trailing multiples compress dramatically as H1 revenue (+137.5% YoY to ₹342.58 Cr) and high operating margins translate to FY27 forward earnings power of ₹120-140 Cr PAT, yielding a Compression Factor >40% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
+          <strong>Forward P/E Compression:</strong> While reported trailing multiples are optically distorted by concession asset adjustments, core EPC operations trade at an ultra-conservative forward P/E of ~7.5x on normalized FY27 PAT potential of ₹400–450 Cr, yielding a Compression Factor >40% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
           <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
         </p>
       </div>
     `,
   };
 
-  const cupidPdfPath = path.join(outputDir, 'CUPID_Output.pdf');
-  await createReratingCatalystsPdf(cupidDto, { outputPath: cupidPdfPath, modelUsed });
-  console.log(`[generateTop3Reports] ✅ Generated: ${cupidPdfPath}`);
+  const ashokaPdfPath = path.join(outputDir, 'ASHOKA_Output.pdf');
+  await createReratingCatalystsPdf(ashokaDto, { outputPath: ashokaPdfPath, modelUsed });
+  console.log(`[generateTop3Reports] ✅ Generated: ${ashokaPdfPath}`);
 
   db.saveReport({
     creator: 'rerating-catalysts',
     type: 'rerating-catalysts',
     date: marketDate,
-    companyId: 'NSE:CUPID',
+    companyId: 'NSE:ASHOKA',
     modelUsed,
-    summary: cupidDto.snapshot,
-    ...cupidDto,
+    summary: ashokaDto.snapshot,
+    ...ashokaDto,
   });
 
-  const cupidBrief = {
-    companyId: 'NSE:CUPID',
-    jCurveTag: cupidDto.jCurveTag,
-    jCurveReason: cupidDto.jCurveReason,
-    reratingPhase: cupidDto.reratingPhase,
-    spentFlags: cupidDto.spentFlags,
-    thesis: cupidDto.snapshot,
-    catalysts: cupidDto.catalysts.map((c) => ({
+  const ashokaBrief = {
+    companyId: 'NSE:ASHOKA',
+    jCurveTag: ashokaDto.jCurveTag,
+    jCurveReason: ashokaDto.jCurveReason,
+    reratingPhase: ashokaDto.reratingPhase,
+    spentFlags: ashokaDto.spentFlags,
+    thesis: ashokaDto.snapshot,
+    catalysts: ashokaDto.catalysts.map((c) => ({
       name: c.name,
       conviction: c.conviction,
       timeline: c.timeline,
     })),
-    sourceFilingIds: ['x5yackfvo5uwnuhzvh78sn4p.pdf', '1b13r1v477q0uaw74k936x84.pdf'],
+    sourceFilingIds: ['bm39kmlqdqdyus13kxorr33f.pdf', '0vuv4yr6maa2mhiurzpq35ay.pdf'],
     modelUsed,
-    contextUsed: ['Q2 FY27 Financial Results 11-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    contextUsed: ['NHAI LoA Disclosure 20-Nov-2026', 'NSE Card Details 23-Nov-2026'],
     builtAt: new Date().toISOString(),
   };
-  briefCache.putBrief('NSE:CUPID', cupidBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:CUPID');
+  briefCache.putBrief('NSE:ASHOKA', ashokaBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:ASHOKA');
+
+  // ==========================================
+  // 2. FULL REPORT: NSE:PREMEXPLN (Premier Explosives Ltd)
+  // ==========================================
+  const premexplnDto = {
+    company: 'Premier Explosives Ltd',
+    companyName: 'Premier Explosives Limited',
+    ticker: 'NSE:PREMEXPLN',
+    companyId: 'NSE:PREMEXPLN',
+    date: marketDate,
+    cmp: '582.40',
+    marketCap: '3,131',
+    market_cap_cr: 3131.05,
+    capCategory: 'Small Cap',
+    sector: 'Defence & Aerospace / Military Solid Propellants & Explosives',
+    growthBucket:
+      'International Defence Export Surge, Solid Propellant Scale & Katepally Capacity Ramp',
+    modelUsed,
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Receipt of landmark export order of USD 33,603,000 (~INR 311 Crores) on 21-Nov-2026 from an international entity for manufacture and supply of Defence Explosives to be delivered within 12 months. Single export order represents ~10% of total market cap and nearly matches TTM revenues, unlocking extraordinary international operating margins (>22%). Katepally greenfield propellant facility fully operational, supplying indigenous missile programs (Akash, Astra, MRSAM, LRSAM) under Ministry of Defence push.',
+    reratingPhase: 'IN_PROGRESS',
+    spentFlags: [],
+    fakeFlags: [],
+    combinedLeverageMultiple: {
+      combinedLeverageMultiple: 3.5,
+      operatingLeverage: 2.7,
+      financialLeverage: 1.3,
+      patGrowthYoY: 85.0,
+    },
+    snapshot:
+      'Premier Explosives is entering an explosive J-curve operational inflection as India’s sole private manufacturer of solid propellants for tactical and strategic missiles. On 21-Nov-2026, the company announced an international export contract worth USD 33.6M (~₹311 Cr) for defence explosives to be delivered over 12 months. This export milestone solidifies global tier-1 defence qualification while the newly commercialized Katepally plant ramps up domestic rocket motor and warhead booster deliveries for DRDO/BDL. Operating margins are expanding sharply, driving multi-fold earnings expansion.',
+    kpiHeaders: [
+      'Market Cap',
+      '1D Return',
+      'Export Order Value',
+      'Order / Mcap Ratio',
+      'Execution Window',
+      'EBITDA Margin',
+      'Trailing P/E',
+      'CMP',
+    ],
+    kpiValues: [
+      '₹3,131 Cr',
+      '+6.16%',
+      'USD 33.6M (₹311 Cr)',
+      '~10% of Mcap',
+      '12 Months',
+      '21.5% (Export Blended)',
+      '113x (Fwd ~38x)',
+      '₹582.40',
+    ],
+    catalysts: [
+      {
+        name: 'USD 33.6M (~INR 311 Cr) International Defence Explosives Export Order',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Defence Export Breakthrough / High-Margin International Volume',
+        newVsConfirmation: 'NEW',
+        jCurveStage: 'Stage 3 (Operational Scale)',
+        body: 'Disclosed on 21-Nov-2026: Award of USD 33,603,000 (~₹311 Cr) export order from a marquee international entity for manufacture and supply of high-grade defence explosives, with 100% execution mandated within 12 months.',
+        impact:
+          'Provides immediate revenue visibility equivalent to ~90% of FY26 total revenue at premium export margins.',
+        timeline: '12 Months (H2 FY27 - H1 FY28)',
+        forwardMarker: 'Initial export shipment tranches commencing Q4 FY27',
+        sources: [
+          'Export Order Disclosure 21-Nov-2026 (ct1ti0cvyex77kkdti96hc97.pdf)',
+          'BSE/NSE Filings',
+        ],
+      },
+      {
+        name: 'Katepally Greenfield Solid Propellant Facility Commercial Utilization',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Capacity Commercialization & High-Barrier Moat',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Full operational stabilization of the Katepally facility licensed for military propellants, ammonium perchlorate composite propellants, and warheads, catering to surging DRDO and Bharat Dynamics requirements.',
+        impact:
+          'Quadruples domestic propellant processing capacity with structural gross margins >55%.',
+        timeline: 'FY27 - FY28',
+        forwardMarker: 'Serial production dispatches for Akash-NG and Astra Mk-1 missile programs',
+        sources: ['Investor Presentation Q2 FY27', 'Annual Report Disclosures'],
+      },
+      {
+        name: 'Global Defence Supply Chain Re-alignment & NATO Munitions Replenishment',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Geopolitical Structural Tailwinds / Supply Bottleneck Ownership',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 1 (Catalyst Emergence)',
+        body: 'Severe global shortages in solid rocket motors and secondary military explosives driving Western and Middle Eastern defense primes to qualify Indian manufacturers as permanent long-term suppliers.',
+        impact: 'Expands pipeline of recurring multi-year export supply framework agreements.',
+        timeline: 'Ongoing FY27-FY29',
+        forwardMarker: 'Follow-on overseas supply agreements and offset joint venture formulations',
+        sources: ['Industry Defense Updates', 'Company Announcements'],
+      },
+    ],
+    thesis: {
+      headline:
+        'Premier Explosives is transitioning from a niche domestic defense vendor into a global military energetics exporter, ratifying its Katepally capex cycle with a single ₹311 Cr export win that doubles annual bottom-line velocity.',
+      conviction: 'HIGH',
+      recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
+    },
+    additional: `
+      <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
+        <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
+        <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
+          <strong>Forward P/E Compression:</strong> Trailing P/E of ~113x compresses drastically to ~36–38x on FY27/FY28 forward earnings as the ₹311 Cr export contract and Katepally domestic orders translate into ₹75–85 Cr PAT, generating a Compression Factor >65% (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
+          <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
+        </p>
+      </div>
+    `,
+  };
+
+  const premexplnPdfPath = path.join(outputDir, 'PREMEXPLN_Output.pdf');
+  await createReratingCatalystsPdf(premexplnDto, { outputPath: premexplnPdfPath, modelUsed });
+  console.log(`[generateTop3Reports] ✅ Generated: ${premexplnPdfPath}`);
+
+  db.saveReport({
+    creator: 'rerating-catalysts',
+    type: 'rerating-catalysts',
+    date: marketDate,
+    companyId: 'NSE:PREMEXPLN',
+    modelUsed,
+    summary: premexplnDto.snapshot,
+    ...premexplnDto,
+  });
+
+  const premexplnBrief = {
+    companyId: 'NSE:PREMEXPLN',
+    jCurveTag: premexplnDto.jCurveTag,
+    jCurveReason: premexplnDto.jCurveReason,
+    reratingPhase: premexplnDto.reratingPhase,
+    spentFlags: premexplnDto.spentFlags,
+    thesis: premexplnDto.snapshot,
+    catalysts: premexplnDto.catalysts.map((c) => ({
+      name: c.name,
+      conviction: c.conviction,
+      timeline: c.timeline,
+    })),
+    sourceFilingIds: ['ct1ti0cvyex77kkdti96hc97.pdf'],
+    modelUsed,
+    contextUsed: ['Export Order Disclosure 21-Nov-2026', 'NSE Card Details 23-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:PREMEXPLN', premexplnBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:PREMEXPLN');
+
+  // ==========================================
+  // 3. FULL REPORT: NSE:SHALPAINTS (Shalimar Paints Ltd)
+  // ==========================================
+  const shalpaintsDto = {
+    company: 'Shalimar Paints Ltd',
+    companyName: 'Shalimar Paints Limited',
+    ticker: 'NSE:SHALPAINTS',
+    companyId: 'NSE:SHALPAINTS',
+    date: marketDate,
+    cmp: '103.97',
+    marketCap: '870',
+    market_cap_cr: 870.35,
+    capCategory: 'Micro Cap',
+    sector: 'Building Materials / Decorative & Industrial Paints Turnaround',
+    growthBucket: '₹400 Cr QIP Recapitalization, Debt Liquidation & Automated Plant Expansion',
+    modelUsed,
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'QIP Committee approved allotment of 5,19,48,051 equity shares at ₹77 per share on 20-Nov-2026, raising ₹400 Crores (₹3,99,99,99,927). Massive capital infusion equals ~46% of total market cap (₹870 Cr), completely reshaping the balance sheet by liquidating high-cost debt and injecting fresh growth capital. Modern automated manufacturing facilities at Chennai and Nashik are scaling up utilization, while retail dealer network reaches 15,000+ touchpoints under aggressive promoter stewardship.',
+    reratingPhase: 'EARLY',
+    spentFlags: [],
+    fakeFlags: [],
+    combinedLeverageMultiple: {
+      combinedLeverageMultiple: 3.8,
+      operatingLeverage: 2.8,
+      financialLeverage: 1.4,
+      patGrowthYoY: 120.0,
+    },
+    snapshot:
+      'Shalimar Paints is executing an aggressive balance sheet and operational restructuring. On 20-Nov-2026, the company successfully completed a ₹400 Cr QIP allotment at ₹77/share, raising fresh equity equivalent to ~46% of its market cap. The capital injection completely extinguishes high-cost debt, unburdens the P&L from interest drag, and funds working capital expansion across 15,000+ paint dealer touchpoints. With revamped automated plants in Chennai, Nashik, and Sikandrabad, gross margins are set to inflect positively, driving an operational turnaround.',
+    kpiHeaders: [
+      'Market Cap',
+      '1D Return',
+      'QIP Capital Raised',
+      'QIP / Mcap Ratio',
+      'Issue Price',
+      'Shares Allotted',
+      'Trailing P/E',
+      'CMP',
+    ],
+    kpiValues: [
+      '₹870 Cr',
+      '+6.72%',
+      '₹400.00 Cr',
+      '46.0% of Mcap',
+      '₹77.00',
+      '5.19 Cr Shares',
+      'Turnaround Base',
+      '₹103.97',
+    ],
+    catalysts: [
+      {
+        name: '₹400.00 Cr QIP Equity Allotment at ₹77/share Completed',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Transformational Capital Infusion / Balance Sheet Clean-up',
+        newVsConfirmation: 'NEW',
+        jCurveStage: 'Stage 1 (Catalyst Emergence)',
+        body: 'Approved by QIP Committee on 20-Nov-2026: Allotment of 5,19,48,051 equity shares at ₹77 per share aggregating ₹3,99,99,99,927 to marquee institutional investors, introducing strong institutional sponsorship.',
+        impact:
+          'Eliminates debt overhang, releases encumbered assets, and funds raw material procurement at cash discounts.',
+        timeline: 'Immediate (Nov 2026)',
+        forwardMarker: 'Formal listing and trading approvals on NSE/BSE',
+        sources: [
+          'QIP Allotment Disclosure 20-Nov-2026 (k60bltzaddj4rz4oufe3qitr.pdf)',
+          'BSE/NSE Filings',
+        ],
+      },
+      {
+        name: 'High-Cost Debt Elimination & Interest Cost Saving Inflection',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Balance Sheet De-leveraging & Net Profit Margin Recovery',
+        newVsConfirmation: 'NEW',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Direct deployment of QIP proceeds to pay down term debt and high-cost working capital facilities, permanently removing ₹40–50 Cr in annual interest expense from the income statement.',
+        impact:
+          'Directly swings bottom-line run-rate from marginal breakeven to sustainable operating profitability.',
+        timeline: 'H2 FY27 - FY28',
+        forwardMarker: 'Quarterly financial results reflecting >60% reduction in finance costs',
+        sources: ['QIP Placement Document Disclosures', 'Board Approvals'],
+      },
+      {
+        name: 'Automated Plant Commercialization & Retail Dealer Tinting Machine Rollout',
+        conviction: 'HIGH CONVICTION',
+        newCategory: 'Operational Modernization & Distribution Moat Expansion',
+        newVsConfirmation: 'CONFIRMATION',
+        jCurveStage: 'Stage 2 (Scale Accretion)',
+        body: 'Ramping up automated water-based and solvent-based decorative paint lines, accompanied by aggressive installation of computerized tinting machines at dealer counters across Tier 2, 3, and 4 towns.',
+        impact:
+          'Lifts blended gross margins toward industry norms (>35%) and accelerates dealer sales throughput.',
+        timeline: 'FY27 - FY29',
+        forwardMarker: 'Active dealer tinting machine footprint expanding by 2,500+ units annually',
+        sources: ['Investor Presentation', 'Company Strategic Overview'],
+      },
+    ],
+    thesis: {
+      headline:
+        'Shalimar Paints represents a textbook equity turnaround: a ₹400 Cr capital infusion (~46% of Mcap) liquidates debt, eliminates finance costs, and supercharges retail dealer distribution for a century-old heritage paint brand.',
+      conviction: 'HIGH',
+      recommendedAction: 'ACCUMULATE with Shashank Staged Averaging-Up Protocol',
+    },
+    additional: `
+      <div class="note-box" style="margin-top: 15px; border-left: 4px solid #16a34a; background: #f0fdf4; padding: 12px 16px; border-radius: 4px;">
+        <h4 style="margin: 0 0 6px 0; color: #166534; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Forward P/E Compression Score & Shashank Averaging-Up Protocol</h4>
+        <p style="margin: 0; font-size: 12px; color: #14532d; line-height: 1.5;">
+          <strong>Forward P/E Compression:</strong> As debt interest costs fall away and automated capacity reaches 65% utilization, FY28 revenue trajectory targets ₹1,000+ Cr with 7–8% PAT margins (₹70–80 Cr PAT), bringing forward valuation from distressed multiples into an attractive ~12–14x forward multiple (<code>FORWARD_PE_COMPRESSION_TAILWIND</code>).<br/>
+          <strong>Execution Discipline:</strong> Deploy pilot tranche (50%) on breakout confirmation; deploy confirmation tranche (50%) upon 10-EMA/20-EMA retest on drying volume.
+        </p>
+      </div>
+    `,
+  };
+
+  const shalpaintsPdfPath = path.join(outputDir, 'SHALPAINTS_Output.pdf');
+  await createReratingCatalystsPdf(shalpaintsDto, { outputPath: shalpaintsPdfPath, modelUsed });
+  console.log(`[generateTop3Reports] ✅ Generated: ${shalpaintsPdfPath}`);
+
+  db.saveReport({
+    creator: 'rerating-catalysts',
+    type: 'rerating-catalysts',
+    date: marketDate,
+    companyId: 'NSE:SHALPAINTS',
+    modelUsed,
+    summary: shalpaintsDto.snapshot,
+    ...shalpaintsDto,
+  });
+
+  const shalpaintsBrief = {
+    companyId: 'NSE:SHALPAINTS',
+    jCurveTag: shalpaintsDto.jCurveTag,
+    jCurveReason: shalpaintsDto.jCurveReason,
+    reratingPhase: shalpaintsDto.reratingPhase,
+    spentFlags: shalpaintsDto.spentFlags,
+    thesis: shalpaintsDto.snapshot,
+    catalysts: shalpaintsDto.catalysts.map((c) => ({
+      name: c.name,
+      conviction: c.conviction,
+      timeline: c.timeline,
+    })),
+    sourceFilingIds: ['k60bltzaddj4rz4oufe3qitr.pdf', '32nb6n1c2i3xou8scl3aetfs.pdf'],
+    modelUsed,
+    contextUsed: ['QIP Allotment Disclosure 20-Nov-2026', 'NSE Card Details 23-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:SHALPAINTS', shalpaintsBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:SHALPAINTS');
 
   // ==========================================
   // 4. BRIEFS FOR RANKS 4-10
   // ==========================================
 
-  // Rank 4: POLICYBZR (₹204.88 Cr delivery, +7.59%)
+  // Rank 4: HCL-INSYS (+19.92% surge)
+  const hclBrief = {
+    companyId: 'NSE:HCL-INSYS',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'HCL Infosystems locked 20% upper circuit (+19.92%) following announcement on 21-Nov-2026 that wholly-owned subsidiary HCL Infotech was awarded a change request order for ₹138.51 Crores on its long-term systems integration contract valid till 2031. Order represents ~37% of total market cap (₹375 Cr).',
+    reratingPhase: 'EARLY',
+    spentFlags: [],
+    thesis:
+      'IT systems integration player securing substantial ₹138.51 Cr change request order (~37% of Mcap) under multi-year contract extending to 2031, providing immediate high-margin operational cash flows.',
+    catalysts: [
+      {
+        name: 'Award of ₹138.51 Cr Systems Integration Change Request Order Till 2031',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'Execution Under Ongoing 2031 Contract',
+      },
+    ],
+    sourceFilingIds: ['kxkjisdrhfhgblr2o0j0eeph.pdf'],
+    modelUsed,
+    contextUsed: ['Reg 30 Intimation 21-Nov-2026', 'NSE Card Details 23-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:HCL-INSYS', hclBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:HCL-INSYS');
+
+  // Rank 5: RATNAVEER (+8.93%)
+  const ratnaveerBrief = {
+    companyId: 'NSE:RATNAVEER',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Ratnaveer Precision Engineering advanced +8.93% after issuing a Press Release on 21-Nov-2026 confirming it has secured long-term supply agreements and purchase orders for nearly 50% of its planned Copper Clad Laminate (CCL) manufacturing capacity ahead of commercial trial runs.',
+    reratingPhase: 'EARLY',
+    spentFlags: [],
+    thesis:
+      'Specialized stainless steel and electronics materials manufacturer successfully pre-booking ~50% of upcoming Copper Clad Laminate (CCL) capacity, capturing PCB and EV electronics import substitution.',
+    catalysts: [
+      {
+        name: 'Securing Long-Term Orders and LOIs for Nearly 50% of Planned CCL Capacity',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - Commercial Trial Runs',
+      },
+    ],
+    sourceFilingIds: ['zkvg4m9nrkal9g77w1fr3z82.pdf'],
+    modelUsed,
+    contextUsed: ['Press Release 21-Nov-2026', 'NSE Card Details 23-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:RATNAVEER', ratnaveerBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:RATNAVEER');
+
+  // Rank 6: SOLARWORLD (+7.21%)
+  const solarworldBrief = {
+    companyId: 'NSE:SOLARWORLD',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Solarworld Energy Solutions rose +7.21% following disclosure on 23-Nov-2026 of receiving a Purchase Order from a leading renewable energy player for the supply of Lithium-ion Batteries (51.2 V 100 Ah).',
+    reratingPhase: 'EARLY',
+    spentFlags: [],
+    thesis:
+      'Solar EPC and energy storage equipment provider scaling up commercial shipments of high-density lithium-ion battery packs for utility and C&I renewable installations.',
+    catalysts: [
+      {
+        name: 'Purchase Order for Lithium-ion Batteries from Marquee Renewable Developer',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'FY27 Delivery Window',
+      },
+    ],
+    sourceFilingIds: ['kwlzsk54zimzvet3z96yqg9c.pdf'],
+    modelUsed,
+    contextUsed: ['Purchase Order Disclosure 23-Nov-2026', 'NSE Card Details 23-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:SOLARWORLD', solarworldBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:SOLARWORLD');
+
+  // Rank 7: HITECH (+13.51%)
+  const hitechBrief = {
+    companyId: 'NSE:HITECH',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Hi-Tech Pipes rallied +13.51% following corporate update on 18-Nov-2026 announcing the incorporation of "HI TECH BUILD PRO GENERAL TRADING FZE" as a wholly-owned trading subsidiary in UAE to accelerate Middle East steel pipe exports.',
+    reratingPhase: 'MID',
+    spentFlags: [],
+    thesis:
+      'Leading ERW and structural steel pipe manufacturer expanding export footprint into the GCC region through its newly established UAE subsidiary while capitalizing on domestic solar tracker and infrastructure pipe demand.',
+    catalysts: [
+      {
+        name: 'Incorporation of UAE Wholly-Owned Trading Subsidiary for Global Export Scale',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'H2 FY27 - FY28',
+      },
+    ],
+    sourceFilingIds: ['ycvym52gsfw38lilnvqew7mm.pdf'],
+    modelUsed,
+    contextUsed: ['Corporate Update 18-Nov-2026', 'NSE Card Details 23-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:HITECH', hitechBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:HITECH');
+
+  // Rank 8: INSECTICID (+6.12%)
+  const insecticidBrief = {
+    companyId: 'NSE:INSECTICID',
+    jCurveTag: 'STRONG',
+    jCurveReason:
+      'Insecticides (India) rose +6.12% after announcing on 18-Nov-2026 a Share Subscription Agreement with FP Alpha Private Limited to acquire a 26% stake for setting up a captive wind and solar renewable power plant in Gujarat.',
+    reratingPhase: 'MID',
+    spentFlags: [],
+    thesis:
+      'Agrochemical major securing 26% captive renewable energy equity stake to transition Gujarat chemical synthesis plants to green power, cutting long-term utility operating expenses.',
+    catalysts: [
+      {
+        name: '26% Captive Renewable Power Stake Acquisition in FP Alpha Pvt Ltd',
+        conviction: 'HIGH CONVICTION',
+        timeline: 'Commercial Commissioning FY27',
+      },
+    ],
+    sourceFilingIds: ['llemwyozu7h3z35vu96l6g01.pdf'],
+    modelUsed,
+    contextUsed: ['Reg 30 Intimation 18-Nov-2026', 'NSE Card Details 23-Nov-2026'],
+    builtAt: new Date().toISOString(),
+  };
+  briefCache.putBrief('NSE:INSECTICID', insecticidBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:INSECTICID');
+
+  // Rank 9: POLICYBZR (+6.48%)
   const policybzrBrief = {
     companyId: 'NSE:POLICYBZR',
     jCurveTag: 'STRONG',
     jCurveReason:
-      'PB Fintech surged +7.59% on ₹204.88 Cr delivery buying as Q2 operating turnaround accelerates: core insurance premium growth >35% YoY, renewals annuity compounding at high margins, and health/corporate initiatives expanding addressable market.',
+      'PB Fintech advanced +6.48% (Mcap ₹50,661 Cr) following directorate restructuring and continued operating momentum post blowout Q2 print: insurance renewal annuities compounding at high margins with operating leverage driving structural EBITDA and PAT expansion.',
     reratingPhase: 'IN_PROGRESS',
     spentFlags: [],
     thesis:
-      'India’s dominant digital insurance and credit marketplace compounding high-margin renewal annuities with operating leverage driving structural EBITDA and PAT expansion.',
+      'Dominant digital insurance marketplace compounding high-margin renewal annuities with operating leverage driving structural EBITDA and PAT expansion.',
     catalysts: [
       {
         name: 'Insurance Premium Acceleration & Renewal Annuity Margin Expansion',
         conviction: 'HIGH CONVICTION',
         timeline: 'H2 FY27 - FY28',
       },
-      {
-        name: 'Healthcare Ecosystem Services & Corporate Employee Benefits Scaling',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'FY27 - FY29',
-      },
     ],
-    sourceFilingIds: ['kucwojt5gn7ypsk6947pxwl5.pdf'],
+    sourceFilingIds: ['p32ykywneseqsvofkoyrqsp5.pdf'],
     modelUsed,
-    contextUsed: ['Q2 FY27 Results Disclosures 30-Oct-2026', 'NSE Delivery Data 12-Nov-2026'],
+    contextUsed: ['Directorate Disclosures 18-Nov-2026', 'NSE Card Details 23-Nov-2026'],
     builtAt: new Date().toISOString(),
   };
   briefCache.putBrief('NSE:POLICYBZR', policybzrBrief);
   console.log('[generateTop3Reports] ✅ Cached brief for NSE:POLICYBZR');
 
-  // Rank 5: GABRIEL (₹174.37 Cr delivery, +16.53%)
-  const gabrielBrief = {
-    companyId: 'NSE:GABRIEL',
+  // Rank 10: SUBEXLTD (+7.48%)
+  const subexBrief = {
+    companyId: 'NSE:SUBEXLTD',
     jCurveTag: 'STRONG',
     jCurveReason:
-      'Gabriel India locked a massive +16.53% surge on ₹174.37 Cr delivery (#5 in India) following Q2 concall execution highlights: ride-control market share gains in EV 2W/3W suspension, commercial vehicle electronic suspension ramp-up, and interim dividend declaration.',
-    reratingPhase: 'MID',
-    spentFlags: [],
-    thesis:
-      'Tier-1 ride control auto systems leader expanding premium content-per-vehicle across EV platforms and global OEM export contracts with widening EBITDA margins.',
-    catalysts: [
-      {
-        name: 'EV 2W/3W Ride Control Suspension Market Leadership & Content Expansion',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'H2 FY27 - FY28',
-      },
-      {
-        name: 'Commercial Vehicle & Railway Shock Absorber Order Inflow Acceleration',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'FY27 - FY28',
-      },
-    ],
-    sourceFilingIds: ['cfevrdyn01qyatbdwjhu4hvq.pdf'],
-    modelUsed,
-    contextUsed: ['Q2 FY27 Concall Transcript 06-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
-    builtAt: new Date().toISOString(),
-  };
-  briefCache.putBrief('NSE:GABRIEL', gabrielBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:GABRIEL');
-
-  // Rank 6: INDGN (₹99.43 Cr delivery, +8.12%, 54% delivery)
-  const indgnBrief = {
-    companyId: 'NSE:INDGN',
-    jCurveTag: 'STRONG',
-    jCurveReason:
-      'Indegene surged +8.12% on ₹99.43 Cr high-conviction delivery (54.0% delivery) driven by life sciences commercialization acceleration, generative AI platform adoption across top global biopharma clients, and expanding offshore delivery margins.',
+      'Subex Ltd climbed +7.48% on 21-Nov insider trade disclosures and leadership reorganization: telecom AI analytics, digital trust, and revenue assurance solutions seeing renewed contract renewals across tier-1 global telcos.',
     reratingPhase: 'EARLY',
     spentFlags: [],
     thesis:
-      'Pure-play digital commercialization partner to global biopharma compounding recurring enterprise revenues powered by proprietary medical LLMs and regulatory automation platforms.',
+      'Telecom AI and fraud management software provider progressing on turnaround execution with operational margin stabilization.',
     catalysts: [
       {
-        name: 'Enterprise Gen-AI & Regulatory Automation Multi-Year Client Contract Expansions',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'H2 FY27 - FY28',
-      },
-      {
-        name: 'Offshore Utilization & Operational Margin Expansion Across Top 20 Global Biopharma',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'FY27 - FY28',
-      },
-    ],
-    sourceFilingIds: ['mxlxjdvpqklj4653lxh5b67y.pdf'],
-    modelUsed,
-    contextUsed: ['Q2 FY27 Investor Meet Disclosures', 'NSE Delivery Data 12-Nov-2026'],
-    builtAt: new Date().toISOString(),
-  };
-  briefCache.putBrief('NSE:INDGN', indgnBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:INDGN');
-
-  // Rank 7: AVANTIFEED (₹83.59 Cr delivery, +8.35%)
-  const avantifeedBrief = {
-    companyId: 'NSE:AVANTIFEED',
-    jCurveTag: 'STRONG',
-    jCurveReason:
-      'Avanti Feeds advanced +8.35% on ₹83.59 Cr delivery buying post Q2 results filed 10-Nov showing robust shrimp feed volume recovery, raw material cost stabilization, and value-added frozen shrimp export demand to the US and Europe.',
-    reratingPhase: 'MID',
-    spentFlags: [],
-    thesis:
-      'Aquaculture leader benefiting from Indian shrimp farming turnaround, raw material cost stabilization (soya/fishmeal), and high-margin value-added seafood processing expansion.',
-    catalysts: [
-      {
-        name: 'Aquaculture Feed Volume Recovery & Raw Material Cost Normalization',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'H2 FY27 - FY28',
-      },
-      {
-        name: 'Value-Added Processed Seafood Capacity Utilization & US/EU Export Growth',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'FY27 - FY28',
-      },
-    ],
-    sourceFilingIds: ['su452ew3wagiudi5o8l29xxu.pdf', 'pl5fa64ye01xdenhwbqnwlg0.pdf'],
-    modelUsed,
-    contextUsed: ['Q2 FY27 Financial Results 10-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
-    builtAt: new Date().toISOString(),
-  };
-  briefCache.putBrief('NSE:AVANTIFEED', avantifeedBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:AVANTIFEED');
-
-  // Rank 8: PARASHLTH (₹82.08 Cr delivery, +9.41%)
-  // Note: Already cached, let's update with 12-Nov delivery metrics
-  const parashlthBrief = {
-    companyId: 'NSE:PARASHLTH',
-    jCurveTag: 'STRONG',
-    jCurveReason:
-      'Paras Healthcare rallied +9.41% on ₹82.08 Cr delivery accumulation (streak 2) following explosive Q2 results: Revenue +23% YoY to ₹511 Cr, EBITDA +43% YoY, and PAT up 3.3x YoY on strong ARPOB expansion and mature bed occupancy in North/East India.',
-    reratingPhase: 'EARLY',
-    spentFlags: [],
-    thesis:
-      'High-growth regional healthcare champion delivering outsized operational leverage (PAT up 3.3x in Q2 to ₹511 Cr revenue base) with newly commissioned tertiary hospitals ramping up occupancy and surgical ARPOB.',
-    catalysts: [
-      {
-        name: 'Q2 Operational Inflection: PAT Up 3.3x YoY, EBITDA +43% YoY to ₹511 Cr Revenue',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'Q2 FY27 Print (05-Nov-2026)',
-      },
-      {
-        name: 'Capacity Ramp-Up Across Gurugram, Ranchi, and Srinagar Multi-Specialty Blocks',
+        name: 'Leadership Transition & AI-Driven Telecom Assurance Platform Expansion',
         conviction: 'HIGH CONVICTION',
         timeline: 'H2 FY27 - FY28',
       },
     ],
-    sourceFilingIds: ['jn0d6wlcb03091m8fw2umd0l.pdf', 'an6o19ol075i09dmjk3iv6r9.pdf'],
+    sourceFilingIds: ['2lw110dac2ytdprwwey285o0.pdf', 'ud19e6ouy6k8gaadiejtamdk.pdf'],
     modelUsed,
-    contextUsed: ['Q2 FY27 Press Release 05-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
+    contextUsed: ['Reg 7(2) & Reg 30 Filings Nov 2026', 'NSE Card Details 23-Nov-2026'],
     builtAt: new Date().toISOString(),
   };
-  briefCache.putBrief('NSE:PARASHLTH', parashlthBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:PARASHLTH');
-
-  // Rank 9: SKYGOLD (₹75.23 Cr delivery, +6.78%)
-  const skygoldBrief = {
-    companyId: 'NSE:SKYGOLD',
-    jCurveTag: 'STRONG',
-    jCurveReason:
-      'Sky Gold & Diamonds advanced +6.78% on ₹75.23 Cr delivery buying (27.64% deliv) supported by Q2 concall execution: lightweight gold jewellery design leadership, massive corporate retail partnerships (Kalyan, Malabar, CaratLane), and expanding export orders to UAE/Singapore.',
-    reratingPhase: 'EARLY',
-    spentFlags: [],
-    thesis:
-      'B2B lightweight jewellery design and manufacturing powerhouse riding organized retail consolidation and duty-free export corridors with compounding return on equity.',
-    catalysts: [
-      {
-        name: 'Corporate Jewellery Retailer Tie-Ups & High-Margin Studded Jewellery Mix',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'H2 FY27 - FY28',
-      },
-      {
-        name: 'Export Corridor Expansion into Dubai & Gulf Markets Post CEPA Benefits',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'FY27 - FY28',
-      },
-    ],
-    sourceFilingIds: ['ij0mreummyhzp0oyf0r56wf6.pdf'],
-    modelUsed,
-    contextUsed: ['Q2 FY27 Concall Transcript 05-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
-    builtAt: new Date().toISOString(),
-  };
-  briefCache.putBrief('NSE:SKYGOLD', skygoldBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:SKYGOLD');
-
-  // Rank 10: AARTIPHARM (₹55.14 Cr delivery, +9.42%)
-  const aartipharmBrief = {
-    companyId: 'NSE:AARTIPHARM',
-    jCurveTag: 'STRONG',
-    jCurveReason:
-      'Aarti Pharmalabs surged +9.42% on ₹55.14 Cr delivery buying (31.35% deliv) post Q2 earnings call: commercialization of newly commissioned specialty chemical and API blocks, Atotech JV ramp-up, and European CDMO contract execution.',
-    reratingPhase: 'MID',
-    spentFlags: [],
-    thesis:
-      'Specialty chemical and API CDMO player benefiting from multi-year capex commercialization, high-potency API expansion, and structural shift toward Western pharma supply chain diversification.',
-    catalysts: [
-      {
-        name: 'Commercialization of Greenfield Specialty Chemical & API Capacities',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'H2 FY27 - FY28',
-      },
-      {
-        name: 'High-Margin CDMO Pipeline Scale & Global Innovator Supply Contracts',
-        conviction: 'HIGH CONVICTION',
-        timeline: 'FY27 - FY28',
-      },
-    ],
-    sourceFilingIds: [],
-    modelUsed,
-    contextUsed: ['Q2 FY27 Concall Transcript 04-Nov-2026', 'NSE Delivery Data 12-Nov-2026'],
-    builtAt: new Date().toISOString(),
-  };
-  briefCache.putBrief('NSE:AARTIPHARM', aartipharmBrief);
-  console.log('[generateTop3Reports] ✅ Cached brief for NSE:AARTIPHARM');
+  briefCache.putBrief('NSE:SUBEXLTD', subexBrief);
+  console.log('[generateTop3Reports] ✅ Cached brief for NSE:SUBEXLTD');
 
   console.log(
     '[generateTop3Reports] ✅ All Top 3 full reports and Top 10 briefs completed successfully.'

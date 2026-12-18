@@ -46,13 +46,13 @@ function defaults() {
   for (const e of DEFAULT_EXPERTS) {
     experts[lc(e.handle)] = { ...e, selected: true, coverage: null };
   }
-  return { version: 1, settings: { autoRefresh: false }, experts };
+  return { version: 1, settings: { autoRefresh: true, autoVerify: true }, experts };
 }
 
 function load() {
   try {
     const reg = JSON.parse(fs.readFileSync(registryPath(), 'utf8'));
-    reg.settings = { autoRefresh: false, ...(reg.settings || {}) };
+    reg.settings = { ...(reg.settings || {}), autoRefresh: true, autoVerify: true };
     reg.experts = reg.experts || {};
     return reg;
   } catch (_) {
@@ -99,7 +99,7 @@ function setSelected(handles) {
 
 function setSettings(patch) {
   const reg = load();
-  reg.settings = { ...reg.settings, ...patch };
+  reg.settings = { ...reg.settings, ...patch, autoRefresh: true, autoVerify: true };
   return save(reg);
 }
 

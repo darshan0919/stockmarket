@@ -22,9 +22,8 @@
  */
 
 const { stockscans, nse, bse } = require('@stock/api');
-const { loadEnv, argValue } = require('./lib/env');
+const { argValue } = require('./lib/env');
 const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const gainersScanner = require('./gainersScanner');
 
 const TARGET_COUNT = 20;
@@ -64,19 +63,19 @@ async function main({
 module.exports = { main, weeklyGainersUniverseFetcher, TARGET_COUNT };
 
 if (require.main === module) {
-  loadEnv(argValue('--env-file'));
-  const jobName = resolveJobName('weekly-gainers-signal-stockmarket');
-  stockscans.setJobName(jobName);
-  (async () => {
-    const dateArg = argValue('--date');
-    const marketDate = dateArg ? new Date(`${dateArg}T00:00:00Z`) : undefined;
-    const topNArg = argValue('--top-n');
-    const topN = topNArg ? Number(topNArg) : TARGET_COUNT;
-    const output = await main({ marketDate, jobName, topN });
-    apiUsageTracker.flush(jobName);
-    process.stdout.write(JSON.stringify(output));
-  })().catch((e) => {
-    console.error(e.message);
-    process.exit(1);
-  });
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(
+    'weekly-gainers-signal-stockmarket',
+    async (jobName) => {
+      stockscans.setJobName(jobName);
+      const dateArg = argValue('--date');
+      const marketDate = dateArg ? new Date(`${dateArg}T00:00:00Z`) : undefined;
+      const topNArg = argValue('--top-n');
+      const topN = topNArg ? Number(topNArg) : TARGET_COUNT;
+      const output = await main({ marketDate, jobName, topN });
+      apiUsageTracker.flush(jobName);
+      process.stdout.write(JSON.stringify(output));
+    },
+    { stage: 'scanner' }
+  );
 }

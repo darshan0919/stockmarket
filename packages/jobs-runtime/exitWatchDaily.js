@@ -13,8 +13,6 @@
 
 const { stockscans, nse } = require('@stock/api');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const signalLedger = require('./lib/signalLedger');
 const { evaluate } = require('./lib/exitSignals');
 const X = require('./lib/exitSignalsExtra');
@@ -287,13 +285,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(DETECTOR);
-  stockscans.setJobName(jobName);
-  main()
-    .catch((e) => {
-      console.error('exitWatchDaily failed:', e);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(DETECTOR, async (jobName) => {
+    stockscans.setJobName(jobName);
+    await main();
+  });
 }
 module.exports = { main };

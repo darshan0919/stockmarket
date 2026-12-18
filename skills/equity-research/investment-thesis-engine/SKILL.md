@@ -121,6 +121,7 @@ End every memo with the mandatory section **"What could be wrong with this analy
 - **This is not investment advice** — the memo footer must carry the standard disclaimer;
   final decisions are Darshan's.
 - Position-sizing language is allowed only as: High conviction / Standard / Tracking.
+- **Valuation & Hold/Exit Guardrails (`@dhruvbajaj184`):** Anchor low-margin names with `OPM < 10% → ideal P/S ≤ 1x` (prefer P/S or P/B over PEG for cyclicals/low-margin turns), sanity-check public multiples against M&A Guideline Transaction Method (GTM) comps, and be cautious initiating above **40–45x normalized P/E**. Do **not** exit growth stocks purely on temporary headwinds if the long-term thesis is intact (pause adding until clarity returns), and do **not** sell purely on valuation unless rotating into a clearly superior opportunity.
 
 ## IPO lock-in line (≤24-month listings) — mandatory
 

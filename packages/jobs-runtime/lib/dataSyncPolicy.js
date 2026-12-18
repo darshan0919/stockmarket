@@ -8,8 +8,9 @@ const path = require('path');
  *  - `pdf-corpus/`  PDF extraction study corpus: downloaded filings, XBRL truth, scan listings,
  *                   benchmark runs (docs/PDF_OCR_EXTRACTION_PLAN.md). Study/testing/training only.
  *  - `xbrl-corpus/` reserved for raw XBRL filings kept for the same purpose.
+ *  - `ohlcv-corpus/` sharded full-market OHLCV price history for quantitative backtesting.
  */
-const LOCAL_ONLY_DIRS = ['pdf-corpus/', 'xbrl-corpus/'];
+const LOCAL_ONLY_DIRS = ['pdf-corpus/', 'xbrl-corpus/', 'ohlcv-corpus/'];
 
 /**
  * True for paths (relative to the data root, forward slashes) that `data push`/`pull`/`status`

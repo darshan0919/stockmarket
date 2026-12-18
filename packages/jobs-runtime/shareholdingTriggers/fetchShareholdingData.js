@@ -21,7 +21,7 @@ const {
 
 const MIN_MARKET_CAP_CR = 300;
 const PAGE_SIZE = 50;
-const SLEEP_MS = 2200;
+const SLEEP_MS = 5000;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));

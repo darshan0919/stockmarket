@@ -793,6 +793,28 @@
         "institutional accumulation"
       ]
     },
+    "special-situations": {
+      "skill_md": "skills/equity-research/special-situations/SKILL.md",
+      "entry": "skills/equity-research/special-situations/scripts/fetch_ss_context.js",
+      "references": ["skills/equity-research/special-situations/references/framework.md"],
+      "shared": ["skills/_shared/conventions.md", "skills/_shared/pdf-design-guide.md"],
+      "aliases": [
+        "special situations",
+        "event driven investing",
+        "demerger",
+        "spin off",
+        "reverse merger",
+        "delisting",
+        "rights issue",
+        "management change",
+        "promoter change",
+        "open offer analysis",
+        "takeover special situation",
+        "sast open offer",
+        "promoter buyout",
+        "nclt turnaround"
+      ]
+    },
     "dead-code-scanner": {
       "skill_md": "skills/development/dead-code-scanner/SKILL.md",
       "entry": null,
@@ -1002,7 +1024,10 @@
       "modules": [
         "skills/equity-research/ask-anil-lamba/scripts/search_anil_lamba.py",
         "skills/equity-research/ask-soic/scripts/search_soic.py",
-        "skills/equity-research/ask-stockscans/scripts/search_stockscans.py"
+        "skills/equity-research/ask-stockscans/scripts/search_stockscans.py",
+        "skills/equity-research/ask-expert/scripts/search_kb.py",
+        "skills/equity-research/ask-expert/scripts/search_xposts.py",
+        "skills/_shared/youtube_channel_search.py"
       ],
       "references": [],
       "shared": ["skills/_shared/conventions.md"],
@@ -1013,7 +1038,10 @@
         "compare soic and anil lamba",
         "anil lamba vs soic",
         "expert opinion on",
-        "corporate finance vs equity investing"
+        "corporate finance vs equity investing",
+        "ask kushal lodha",
+        "what does kushal lodha say about",
+        "konversation with kushal"
       ]
     },
     "volume-rocketing": {

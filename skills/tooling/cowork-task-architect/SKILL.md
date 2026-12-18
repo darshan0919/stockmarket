@@ -170,6 +170,9 @@ Call the following exact scripts/APIs in order:
    (Fallback: https://raw.githubusercontent.com/darshan0919/stockmarket/main/skills/skill_name/SKILL.md)
 3. [etc...]
 N. (FINAL STEP ALWAYS) Execute script: `python scripts/metrics/track_invocation.py --name [insert task name] --type task --model [the exact model string executing this run, e.g. claude-sonnet-5]`
+N+1. (FAILURE EMAIL FALLBACK — ALWAYS) If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`, write the exact error/stage/context to a temp file (`f=$(mktemp)`) and run:
+   `STOCKMARKET_JOB_NAME=[insert task name] yarn job-report-email --job [insert task name] --status failed --title "<failing stage> failed" --body-file "$f"`
+   (This emails the owner AND persists a `job_failure` event for the weekly `weekly-job-failure-audit` job.)
 
 Do NOT call generic `yarn data:push` (data synchronization is handled by the dedicated nightly sync job). If the task persisted anything, include a "Files touched" section in the run summary listing every file created or modified (from the scripts' touchedFiles() output — docs/DATA_RULES.md §7). Only tasks that generate an asset requiring an immediate Drive share link for an email should invoke targeted push (`--files <paths>`).
 

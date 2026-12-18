@@ -20,3 +20,16 @@ Suggested slot: Sunday, after sector-pe-snapshot-weekly (first run fetches ~1,00
 If step 2 exits non-zero, surface the exact error. Do NOT run logic directly.
 
 Final step: `python scripts/metrics/track_invocation.py --name sector-lifecycle-weekly --type task --model <exact model>`. Purely scripted.
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=sector-lifecycle-weekly yarn job-report-email --job sector-lifecycle-weekly --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

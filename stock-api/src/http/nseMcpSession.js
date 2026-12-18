@@ -1,6 +1,7 @@
 'use strict';
 
 const axios = require('axios');
+const { HostRateLimiter, executeWithBackoff, defaultSleep } = require('./retryPolicy');
 
 const DEFAULT_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -20,10 +21,45 @@ class NseMcpSession {
    * @param {import('axios').AxiosInstance} [opts.axiosInstance]
    * @param {number} [opts.timeout]
    */
-  constructor({ axiosInstance, timeout = DEFAULT_TIMEOUT_MS } = {}) {
+  constructor({
+    axiosInstance,
+    timeout = DEFAULT_TIMEOUT_MS,
+    minIntervalMs = 200,
+    max429Retries = 4,
+    maxTransientRetries = 2,
+    retryBaseDelayMs = 2000,
+    maxRetryDelayMs = 60000,
+    rateLimiter,
+    sleep = defaultSleep,
+  } = {}) {
     this.axios = axiosInstance || axios.create({ timeout });
     /** @type {Map<string, string>} */
     this.sessions = new Map();
+    this.minIntervalMs = minIntervalMs;
+    this.max429Retries = max429Retries;
+    this.maxTransientRetries = maxTransientRetries;
+    this.retryBaseDelayMs = retryBaseDelayMs;
+    this.maxRetryDelayMs = maxRetryDelayMs;
+    this._sleep = sleep;
+    this.rateLimiter = rateLimiter || new HostRateLimiter({ sleep });
+  }
+
+  _withBackoff(serverUrl, fn) {
+    return executeWithBackoff(serverUrl, fn, {
+      rateLimiter: this.rateLimiter,
+      minIntervalMs: this.minIntervalMs,
+      max429Retries: this.max429Retries,
+      maxTransientRetries: this.maxTransientRetries,
+      retryBaseDelayMs: this.retryBaseDelayMs,
+      maxRetryDelayMs: this.maxRetryDelayMs,
+      sleep: this._sleep,
+      onRetry: ({ attempt, maxRetries, delayMs, status }) => {
+        const label = status != null ? status : 'transient error';
+        process.stderr.write(
+          `[NseMcpSession] ${label} from ${serverUrl} — retry ${attempt}/${maxRetries} in ${Math.round(delayMs / 1000)}s\n`
+        );
+      },
+    });
   }
 
   static get BHAVCOPY_URL() {
@@ -50,36 +86,37 @@ class NseMcpSession {
 
   /**
    * Initialize a new MCP session with the target server.
+   * Stateless MCP servers (protocol 2025-11-25+) return 200 without an `Mcp-Session-Id`
+   * header; in that case `null` is cached so subsequent calls skip re-initializing.
    * @param {string} serverUrl
-   * @returns {Promise<string>} The Mcp-Session-Id.
+   * @returns {Promise<string|null>} The Mcp-Session-Id, or null if stateless.
    */
   async initialize(serverUrl) {
-    const res = await this.axios.post(
-      serverUrl,
-      {
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'initialize',
-        params: {
-          protocolVersion: '2024-11-05',
-          capabilities: {},
-          clientInfo: { name: 'stock-api', version: '0.1.0' },
+    const res = await this._withBackoff(serverUrl, () =>
+      this.axios.post(
+        serverUrl,
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'initialize',
+          params: {
+            protocolVersion: '2025-11-25',
+            capabilities: {},
+            clientInfo: { name: 'stock-api', version: '0.1.0' },
+          },
         },
-      },
-      {
-        headers: this._baseHeaders(),
-      }
+        {
+          headers: this._baseHeaders(),
+        }
+      )
     );
 
     const headers = res.headers || {};
     const sid =
       headers['mcp-session-id'] ||
       headers['Mcp-Session-Id'] ||
-      (typeof headers.get === 'function' ? headers.get('mcp-session-id') : null);
-
-    if (!sid) {
-      throw new Error(`NSE MCP initialize failed: no Mcp-Session-Id returned from ${serverUrl}`);
-    }
+      (typeof headers.get === 'function' ? headers.get('mcp-session-id') : null) ||
+      null;
 
     this.sessions.set(serverUrl, sid);
     return sid;
@@ -105,27 +142,30 @@ class NseMcpSession {
    * @returns {Promise<any>} Parsed result content.
    */
   async callTool(serverUrl, toolName, toolArgs = {}) {
-    let sid = this.sessions.get(serverUrl);
-    if (!sid) {
-      sid = await this.initialize(serverUrl);
+    if (!this.sessions.has(serverUrl)) {
+      await this.initialize(serverUrl);
     }
+    let sid = this.sessions.get(serverUrl);
 
     const postCall = async (currentSid) => {
-      return this.axios.post(
-        serverUrl,
-        {
-          jsonrpc: '2.0',
-          id: Date.now(),
-          method: 'tools/call',
-          params: { name: toolName, arguments: toolArgs },
-        },
-        {
-          headers: {
-            ...this._baseHeaders(),
-            'Mcp-Session-Id': currentSid,
+      const headers = { ...this._baseHeaders() };
+      if (currentSid) {
+        headers['Mcp-Session-Id'] = currentSid;
+      }
+      return this._withBackoff(serverUrl, () =>
+        this.axios.post(
+          serverUrl,
+          {
+            jsonrpc: '2.0',
+            id: Date.now(),
+            method: 'tools/call',
+            params: { name: toolName, arguments: toolArgs },
           },
-          responseType: 'text',
-        }
+          {
+            headers,
+            responseType: 'text',
+          }
+        )
       );
     };
 

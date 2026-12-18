@@ -21,8 +21,6 @@ const fs = require('fs');
 const { stockscans } = require('@stock/api');
 const { sendHtmlEmail } = require('@stock/cloud-utils');
 const { loadEnv, argValue } = require('./lib/env');
-const apiUsageTracker = require('./lib/apiUsageTracker');
-const { resolveJobName } = require('./lib/scriptJobName');
 const signalLedger = require('./lib/signalLedger');
 const { absorption, stateFor, ageDays, THRESH } = require('./lib/policyEvents');
 
@@ -201,13 +199,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  const jobName = resolveJobName(DETECTOR);
-  stockscans.setJobName(jobName);
-  main()
-    .catch((e) => {
-      console.error('policyEventsDaily failed:', e.message);
-      process.exit(1);
-    })
-    .finally(() => apiUsageTracker.flush(jobName));
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(DETECTOR, async (jobName) => {
+    stockscans.setJobName(jobName);
+    await main();
+  });
 }
 module.exports = { validate, buildEmail };

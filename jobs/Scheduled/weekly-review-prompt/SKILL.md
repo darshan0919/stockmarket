@@ -17,3 +17,16 @@ From `kba_x-soic-handles_process-playbook_weekly-review`. A prompt/report routin
 5. Do not give sizing or stop advice.
 
 Reasoning is limited to summarising step 2–3 data; no other LLM use.
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=weekly-review-prompt yarn job-report-email --job weekly-review-prompt --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

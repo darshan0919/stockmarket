@@ -6,6 +6,11 @@ const {
   bseGetXbrlFile,
   BSE_REQUEST_TIMEOUT_MS,
 } = require('../http/bseHttp');
+const { unzipFirstText } = require('../utils/zipExtract');
+
+const BSE_BHAVCOPY_BASE = 'https://www.bseindia.com/download/BhavCopy/Equity';
+const BSE_UDIFF_CUTOFF = '2024-07-08';
+const BSE_ISIN_CUTOFF = '2018-01-01';
 
 /**
  * Parse BSE PeerSmartSearch HTML into autocomplete-shaped symbol objects.
@@ -362,6 +367,72 @@ class BseClient {
       // eslint-disable-next-line no-console
       console.warn('BSE getSastAnnouncements failed:', error.message);
       return [];
+    }
+  }
+
+  /**
+   * @typedef {Object} BseEquityBhavcopyArchive
+   * @property {string} date - Trade date YYYY-MM-DD
+   * @property {'udiff'|'isin'|'legacy'} format - Archive schema format
+   * @property {string} csvText - Extracted raw CSV text covering all ~4,400–5,100 BSE instruments
+   */
+
+  /**
+   * Fetch (and unzip when applicable) the official daily BSE Equity Bhavcopy archive for `isoDate`
+   * directly from `bseindia.com/download/BhavCopy/Equity/` (covers 2006–present; 1 request/day).
+   * Uses `fetch` (undici) to tolerate BSE's malformed HTTP response headers.
+   *
+   * @param {string} isoDate - Trade date in 'YYYY-MM-DD'
+   * @param {Object} [opts]
+   * @param {number} [opts.timeoutMs=15000]
+   * @returns {Promise<BseEquityBhavcopyArchive|null>} Null on trading holidays (404 / HTML page).
+   */
+  async getEquityBhavcopy(isoDate, { timeoutMs = 15000 } = {}) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ''))) {
+      throw new Error(`BseClient.getEquityBhavcopy: invalid date "${isoDate}"`);
+    }
+    const [yyyy, mm, dd] = isoDate.split('-');
+    const yy = yyyy.slice(2);
+    let format = 'legacy';
+    let url = `${BSE_BHAVCOPY_BASE}/EQ${dd}${mm}${yy}_CSV.ZIP`;
+
+    if (isoDate >= BSE_UDIFF_CUTOFF) {
+      format = 'udiff';
+      url = `${BSE_BHAVCOPY_BASE}/BhavCopy_BSE_CM_0_0_0_${yyyy}${mm}${dd}_F_0000.CSV`;
+    } else if (isoDate >= BSE_ISIN_CUTOFF) {
+      format = 'isin';
+      url = `${BSE_BHAVCOPY_BASE}/EQ_ISINCODE_${dd}${mm}${yy}.zip`;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          Referer: 'https://www.bseindia.com/',
+          Accept: '*/*',
+        },
+        signal: controller.signal,
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = new Error(`BSE bhavcopy HTTP ${res.status} for ${isoDate}`);
+        err.status = res.status;
+        throw err;
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (format === 'udiff') {
+        const csvText = buf.toString('utf8');
+        if (!csvText.startsWith('TradDt,')) return null; // BSE serves HTML on holidays
+        return { date: isoDate, format, csvText };
+      }
+      if (buf.length < 22 || buf.readUInt32LE(0) !== 0x04034b50) return null;
+      const csvText = unzipFirstText(buf);
+      if (!csvText.startsWith('SC_CODE,')) return null;
+      return { date: isoDate, format, csvText };
+    } finally {
+      clearTimeout(timer);
     }
   }
 }

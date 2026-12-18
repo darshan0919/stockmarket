@@ -57,8 +57,18 @@ const { record, totalCalls, getSummary, activeJobs, resetJob, reset } = counter;
  * @param {string} [opts.date] - YYYY-MM-DD market/run date; defaults to IST today.
  * @returns {Object|null} the appendEvents stats, or null if nothing to persist.
  */
+function flushCompanionTrackers(jobName, opts = {}) {
+  // Flush in-process counters alongside API usage so delivery_summary,
+  // cache_usage_summary, and calibration_summary persist in the same process
+  // that actually executed sendHtmlEmail / resolveFilingContent / docExtracts.
+  require('./deliveryUsageTracker').flush(jobName, opts);
+  require('./cacheUsageTracker').flush(jobName, opts);
+  require('./extractionQualityTracker').flush(jobName, opts);
+}
+
 function flush(jobName, { date } = {}) {
   if (!jobName) return null;
+  flushCompanionTrackers(jobName, { date });
   const summary = getSummary(jobName);
   if (summary.total === 0) return null;
 

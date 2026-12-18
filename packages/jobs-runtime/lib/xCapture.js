@@ -61,16 +61,23 @@ function appendRaw(handle, rows) {
  * that quote another; counted inside posts/replies too) and reposts (pure retweets; kept in the raw
  * cache only, never as KB docs). `docs` = KB items after grouping threads.
  */
+function isReplyRow(r, handle) {
+  const h = lc(handle);
+  if (r.reply_to) return lc(r.reply_to_user) !== h;
+  const m = String(r.text || '').match(/^@(\w{1,15})\b/);
+  return !!(m && lc(m[1]) !== h);
+}
+
 function statsFrom(rows, docs, handle) {
   const h = lc(handle);
-  const s = { v: 3, posts: 0, replies: 0, quotes: 0, reposts: 0, articles: 0, docs: docs.length };
+  const s = { v: 4, posts: 0, replies: 0, quotes: 0, reposts: 0, articles: 0, docs: docs.length };
   for (const r of rows) {
     if (!r || lc(r.by) !== h) continue;
     if (isPureRetweet(r)) {
       s.reposts++;
       continue;
     }
-    if (r.reply_to && lc(r.reply_to_user) !== h) s.replies++;
+    if (isReplyRow(r, handle)) s.replies++;
     else s.posts++;
     if (r.quoted) s.quotes++;
     if (r.article && (r.article.title || r.article.text)) s.articles++;

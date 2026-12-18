@@ -9,3 +9,16 @@ Before doing anything else, run `export STOCKMARKET_JOB_NAME=daily-gainers-signa
 Follow the `gainers-signal` skill (stockmarket/skills/equity-research/gainers-signal/SKILL.md) — read it from the local mounted repo path.
 
 Final step (every run, per `skills/tooling/cowork-task-architect/SKILL.md`): execute `python scripts/metrics/track_invocation.py --name daily-gainers-signal-stockmarket --type task --model <the exact model executing this run, e.g. claude-sonnet-5>`, and set that same model string as `modelUsed` on any LLM-authored DTO this run writes (the top-3 briefing reports — not the classifier's `gainer` events, which stay script-only per the skill's own instructions).
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=daily-gainers-signal-stockmarket yarn job-report-email --job daily-gainers-signal-stockmarket --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

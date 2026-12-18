@@ -23,7 +23,14 @@ class StockscansClient {
    * @param {StockscansAuth} [opts.auth]
    */
   constructor({ http, auth } = {}) {
-    this.http = http || new HttpClient({ timeout: 30000 });
+    this.http =
+      http ||
+      new HttpClient({
+        timeout: 30000,
+        minIntervalMs: 150,
+        max429Retries: 5,
+        retryBaseDelayMs: 3000,
+      });
     this.auth = auth || new StockscansAuth();
     this.baseUrl = BASE_URL;
     this.s3BaseUrl = S3_BASE_URL;

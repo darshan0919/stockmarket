@@ -722,3 +722,13 @@ These are priors from the source material, not hard-coded pass/fail gates for an
 outside §5f's specific tag logic — cite them as directional benchmarks in 3b/3d/3f, and
 say so explicitly if a company's numbers sit right at a boundary rather than clearly on
 one side of it.
+
+## 8. Dhruv Bajaj Tweet-Sourced Re-Rating Lenses (`@dhruvbajaj184`, 2021–2026)
+
+Extracted via `/learn-and-automate` (383 verified units in `data/knowledge-units.json`, `sourceKey: "x:dhruvbajaj184"`). Use these alongside §1–§5 when evaluating transition/catalyst setups:
+
+- **Committee-Formation Edge & Counterfactual Test:** In demergers/slump sales, much of the re-rating occurs between _board-meeting intimation / restructuring committee formation_ and the formal scheme (_HFCL_, _Chemplast Sanmar_). Ask immediately: _"If the restructuring had already happened, would I value it differently?"_
+- **Never Value Inflections/Restructurings on TTM:** Pair opportunity size with **annualized inflection-quarter P/E** (not lagging TTM P/E or rigid high-ROCE filters) and underwrite `Growth = ROCE × Reinvestment` + `Future Annual Profits ≈ Current Sales` for 5–10x potential.
+- **Credit-Rating Upgrade Drivers as a Re-Rating Proxy:** Read credit rating reports through a lender's lens, isolate the explicit upgrade/downgrade triggers, and track whether management is executing on them — equity re-rating often follows (especially sharply in lenders via cost-of-funds).
+- **Restructuring as a Cheap Backdoor into Expensive Tailwind Sectors:** When sector leaders are optically expensive, scan the same tailwinded industry for demergers, M&A, management changes, debt restructuring/OTS, or pref/IPOs.
+- **Micro-Cap Hidden-Moat Signals:** Prioritize small suppliers serving marquee enterprise clients, depressed consolidated PAT caused by an incubating growth subsidiary, or senior MNC talent (e.g., ex-Boeing, ex-SRF) joining a sub-₹100–500 Cr company.

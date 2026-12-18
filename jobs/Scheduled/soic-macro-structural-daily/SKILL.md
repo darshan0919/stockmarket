@@ -29,3 +29,16 @@ Call the exact script:
 Do NOT run any data fetching or formatting directly. Your only job is to execute the script and report the result.
 
 Final step: `python scripts/metrics/track_invocation.py --name soic-macro-structural-daily --type task --model <exact model>`.
+
+## Failure handling & Email delivery
+
+If ANY step fails, exits non-zero (and did not already log `[failure-reported]`), or if a purpose-built email step returns `skipped`/`error`:
+
+1. Write the exact failing stage and error output to a temp file outside the repo (`f=$(mktemp)`).
+2. Execute:
+
+   ```bash
+   STOCKMARKET_JOB_NAME=soic-macro-structural-daily yarn job-report-email --job soic-macro-structural-daily --status failed --title "<failing stage> failed" --body-file "$f"
+   ```
+
+   (This emails the owner AND persists a `job_failure` event for `weekly-job-failure-audit`.)

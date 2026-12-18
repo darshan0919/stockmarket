@@ -10,6 +10,7 @@ describe('data sync policy', () => {
       'pdf-corpus/scan/rows.jsonl',
       'pdf-corpus/truth.jsonl',
       'xbrl-corpus/NSE/A.xml',
+      'ohlcv-corpus/shard_0.jsonl',
     ])
       expect(NEVER_SYNC(rel)).toBe(true);
   });

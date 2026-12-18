@@ -365,9 +365,9 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch((e) => {
-    process.stderr.write(`[preprocess-queue] fatal: ${e.message}\n`);
-    process.exit(1);
+  const { runMainWithFailureReport } = require('./lib/jobFailureTracker');
+  runMainWithFailureReport(JOB_NAME, async () => {
+    await main();
   });
 }
 

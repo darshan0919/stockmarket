@@ -38,6 +38,13 @@ One env var: **`STOCKSCANS_AUTH_TOKEN`** (legacy `STOCKSCANS_AUTHTOKEN` is read 
 deprecated fallback for one release, with a warning). Token is read lazily per
 request so a refresh applies without a restart.
 
+## Rate Limiting & Backoff
+
+All outbound HTTP transports (`HttpClient`, `NseSession`, `NseMcpSession`, `bseHttp`) share `src/http/retryPolicy.js` (`HostRateLimiter` + `executeWithBackoff`):
+
+- **Exponential backoff with equal jitter** on HTTP `429` (up to 5 retries on `HttpClient`, 4 on NSE/BSE) and transient `408`/`5xx`/network errors (`ECONNRESET`, `ETIMEDOUT`, etc., up to 2 retries), honoring server `Retry-After` headers (seconds or HTTP-date) up to 60s.
+- **Shared per-host cooldowns & request pacing**: any `429` extends the host's cooldown gate so concurrent callers queue cleanly instead of triggering a thundering herd (`StockscansClient` defaults `minIntervalMs: 150`, `ScreenerClient` `900`, `NseSession` `250`, `bseHttp` & `NseMcpSession` `200`).
+
 ## Cloud skills
 
 Skills can't import this package, so they carry a vendored copy of the Python port
