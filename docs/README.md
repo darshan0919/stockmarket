@@ -31,6 +31,8 @@ automation), which run via Claude Code/Cowork. The `screener-api` +
 | [NSE API Schemas](./nse-api-schemas.md)                         | NSE announcements and historical deals contracts                                                                                                                                                             |
 | [BSE API Schemas](./bse-api-schemas.md)                         | BSE market-wide SAST and bulk/block deals contracts                                                                                                                                                          |
 | [IndiaMTF API Schemas](./indiamtf-api-schemas.md)               | indiamtf.com MTF disclosure aggregator contracts used by mtf-flush-daily                                                                                                                                     |
+| [TandemTrader API Schemas](./tandemtrader-api-schemas.md)       | app.tandemtrader.com (StockBee service, profile content listing, screener, courses) contracts captured via `/api-discovery`                                                                                  |
+| [Blogspot API Schemas](./blogspot-api-schemas.md)               | Public Blogger JSON Feed v1.0 contract used to fetch Pradeep Bonde's Stockbee blog archive (`yarn blogspot:fetch`)                                                                                           |
 | [Anthropic API Schemas](./anthropic-api-schemas.md)             | Anthropic Messages API contract used by jobs-runtime digests                                                                                                                                                 |
 | [Google Drive API Schemas](./google-drive-api-schemas.md)       | Google Drive API v3 sync contracts used by cloud-utils and jobs-runtime                                                                                                                                      |
 | [QR history pack](./QUARTERLY_RESULT_HISTORY_PACK_PLAN.md)      | Pre-result history packs that quarterly-result-analysis reads instead of rebuilding history                                                                                                                  |
@@ -74,6 +76,7 @@ stockmarket/
 ├── cloud-utils/                # Google Drive/Gmail integration shared across workspaces
 ├── packages/jobs-runtime/      # shared data/env/job-scheduling runtime for digests, trackers, skills
 ├── jobs/                       # scheduled-task definitions (delegate to packages/jobs-runtime)
+├── tools/                      # local browser extensions (x-timeline-capture, api-discovery) & task dashboards
 ├── skills/                     # Claude Agent Skills (equity-research, tooling, development) — see skills/README.md
 ├── data/                       # flat JSON collections ("Data Ecosystem v2") — gitignored, see DATA_ECOSYSTEM.md
 ├── docs/                       # Documentation

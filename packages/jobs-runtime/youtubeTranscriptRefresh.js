@@ -4,8 +4,9 @@
 /**
  * YouTube Transcript Refresh — fetches caption transcripts for public videos
  * uploaded to YouTube channels (defaults: SOIC Finance @SOICfinance,
- * Dr. Anil Lamba @AnilLamba, StockScans @StockScans, and
- * Kushal Lodha @KushalLodha548), storing them in the `youtube-transcripts`
+ * Dr. Anil Lamba @AnilLamba, StockScans @StockScans,
+ * Kushal Lodha @KushalLodha548, Stockbee @Stockbeevideos, and
+ * Mark Minervini @TheRealMarkMinervini), storing them in the `youtube-transcripts`
  * collection (docs/DATA_ECOSYSTEM.md §1).
  *
  * Scales to process multiple channels one by one in a single run.
@@ -47,7 +48,7 @@
  * this pipeline, so no `modelUsed` is ever set on the records it writes.
  *
  * Usage:
- *   node youtubeTranscriptRefresh.js [--channels @SOICfinance,@AnilLamba,@StockScans,@KushalLodha548]
+ *   node youtubeTranscriptRefresh.js [--channels @SOICfinance,@AnilLamba,@StockScans,@KushalLodha548,@Stockbeevideos,@TheRealMarkMinervini]
  *     [--channel-handle @StockScans] [--channel-id UC...]
  *     [--only ID,ID] [--skip ID,ID] [--force]
  *     [--recheck-no-captions] [--limit N] [--request-delay-ms N]
@@ -64,7 +65,7 @@
  *   GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + GOOGLE_REFRESH_TOKEN (fallback —
  *   reuses the Drive OAuth2 credentials, requires youtube.readonly consent) —
  *   one of the two is required.
- *   YOUTUBE_CHANNEL_HANDLES (default SOICfinance,AnilLamba,StockScans,KushalLodha548), YOUTUBE_CAPTION_LANG
+ *   YOUTUBE_CHANNEL_HANDLES (default SOICfinance,AnilLamba,StockScans,KushalLodha548,Stockbeevideos,TheRealMarkMinervini), YOUTUBE_CAPTION_LANG
  *   (default en), YOUTUBE_ALLOW_AUTO_CAPTIONS (default true),
  *   YOUTUBE_REQUEST_DELAY_MS (default 4000), YOUTUBE_MAX_RETRIES (default 4),
  *   YOUTUBE_YTDLP_COOKIES_FROM_BROWSER (unset by default — set to e.g.
@@ -77,7 +78,14 @@ const { loadEnv, hasFlag, argValue } = require('./lib/env');
 
 // ── Config ───────────────────────────────────────────────────────────────────
 
-const DEFAULT_CHANNEL_HANDLES = ['SOICfinance', 'AnilLamba', 'StockScans', 'KushalLodha548'];
+const DEFAULT_CHANNEL_HANDLES = [
+  'SOICfinance',
+  'AnilLamba',
+  'StockScans',
+  'KushalLodha548',
+  'Stockbeevideos',
+  'TheRealMarkMinervini',
+];
 
 /**
  * Normalizes a channel handle string or URL into a clean handle (without leading @).

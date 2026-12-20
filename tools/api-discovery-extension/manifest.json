@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "API & UI Discovery (personal KB)",
+  "version": "1.0.0",
+  "description": "Passively records sanitized XHR/fetch/GraphQL traffic and UI click triggers from DevTools into the local stockmarket KB for API schema documentation. Personal use only.",
+  "permissions": ["nativeMessaging", "downloads", "activeTab"],
+  "devtools_page": "devtools.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0gG+Aq6Sjqezn/yBdPa1KqrldNjgRd4YkX5uuV2yghFR0YNpGqPPdduWnSE7IDlBq3pfjbFDuiy/ahULtDNzzT/znntUAF94qT5kInjwyIu6jOo16zq74ne0TZMwpkPrwPYS0udug5Tjs5X8wyIyiNqbRrkNv30j8R0pvfXvY29CjwzxXBoZE8FnAN/GJnr/nb80E0Y9xBEJR8hKzrAMikI3+jr9Qirdwi01xOcC3TOJU7rzyhcEckx7w0mQ28LW86kO5gPABcOvBUY2VoGZj/u/sI9Bo0DXi3uUZsQ/qL0//lHKZefLCigtjlWI4sqa9Ypd79gm/S5G3ydDPdrzZQIDAQAB"
+}

@@ -125,7 +125,12 @@
     "generate-top3-reports": "node scripts/generateTop3Reports.js",
     "compose-gainers-content": "node scripts/composeGainersContent.js",
     "save-step4-reports": "node scripts/saveStep4Reports.js",
-    "auth:check": "node scripts/checkTokens.js"
+    "auth:check": "node scripts/checkTokens.js",
+    "api-discovery": "node scripts/apiDiscovery.js",
+    "ta-entry": "node scripts/taEntryAnalyzer.js",
+    "ta-entry-signals-daily": "node taEntrySignalsDaily.js",
+    "ta-entry-weekly-digest": "node taEntryWeeklyDigest.js",
+    "blogspot:fetch": "node scripts/fetchBlogspotPosts.js"
   },
   "dependencies": {
     "@stock/api": "workspace:*",

@@ -636,6 +636,7 @@ async function verifyUser(handle, expert, tabId, tracker = null) {
       missing: new Set(chk.missing),
       statuses,
       storedTotal: st ? st.posts + st.replies + st.reposts : null,
+      storedReposts: st ? st.reposts : null,
     });
     const notes = [...a.notes];
     if (fetchErr) notes.push(`Stopped early during 90-day walk (${fetchErr}).`);

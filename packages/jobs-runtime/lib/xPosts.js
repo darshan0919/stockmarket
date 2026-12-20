@@ -133,10 +133,23 @@ function buildDocs(rows, handle, opts = {}) {
         text: parent ? cleanText(parent.text) : null,
       };
     } else if (first.quoted) {
+      const qArt = first.quoted.article;
       context = {
         by: first.quoted.by || null,
         id: first.quoted.id,
         text: cleanText(first.quoted.text),
+        ...(Array.isArray(first.quoted.media) && first.quoted.media.length
+          ? { media: first.quoted.media }
+          : {}),
+        ...(qArt && (qArt.title || qArt.text)
+          ? {
+              article: {
+                title: qArt.title || null,
+                preview: qArt.preview || null,
+                text: qArt.text || null,
+              },
+            }
+          : {}),
       };
     }
 
@@ -144,7 +157,21 @@ function buildDocs(rows, handle, opts = {}) {
       .map((r) => cleanText(r.text))
       .filter(Boolean)
       .join('\n\n');
-    if (!text && !g.rows.some((r) => r.article) && !g.rows.some(hasPhoto)) continue; // image-only posts (frameworks, charts) are content
+    const quotedHasPhoto = hasPhoto(first.quoted);
+    const quotedHasArticle = Boolean(
+      first.quoted &&
+      first.quoted.article &&
+      (first.quoted.article.title || first.quoted.article.text)
+    );
+    if (
+      !text &&
+      !g.rows.some((r) => r.article) &&
+      !g.rows.some(hasPhoto) &&
+      !quotedHasPhoto &&
+      !quotedHasArticle
+    ) {
+      continue; // image-only posts (frameworks, charts) and media/article quotes are content
+    }
 
     const articles = g.rows
       .filter((r) => r.article && (r.article.title || r.article.text))

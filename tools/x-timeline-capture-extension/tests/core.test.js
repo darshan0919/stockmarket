@@ -616,3 +616,62 @@ test('isReplyRow counts explicit replies and @mention replies when reply_to is a
   assert.equal(C.isReplyRow({ reply_to: null, text: '@exp self-note' }, 'Exp'), false);
   assert.equal(C.isReplyRow({ reply_to: null, text: 'hello @Other' }, 'Exp'), false);
 });
+
+test('row extracts note-tweet inline media and article plain_text fallback', () => {
+  const r = C.row({
+    rest_id: '500',
+    core: { user_results: { result: { core: { screen_name: 'Exp' } } } },
+    legacy: { id_str: '500', created_at: 'Tue Oct 06 10:00:00 +0000 2026', full_text: 'short' },
+    note_tweet: {
+      note_tweet_results: {
+        result: {
+          text: 'long note tweet',
+          media: {
+            inline_media: [
+              {
+                media_info: { type: 'photo', original_img_url: 'https://pbs.twimg.com/note1.jpg' },
+              },
+            ],
+          },
+        },
+      },
+    },
+    article: {
+      article_results: {
+        result: {
+          rest_id: 'a1',
+          title: 'Situational Awareness',
+          preview_text: 'Preview...',
+          plain_text: 'Full article body text',
+        },
+      },
+    },
+  });
+  assert.equal(r.long, true);
+  assert.equal(r.text, 'long note tweet');
+  assert.deepEqual(r.media, [{ type: 'photo', url: 'https://pbs.twimg.com/note1.jpg' }]);
+  assert.equal(r.article.text, 'Full article body text');
+});
+
+test('flags enables longform_notetweets_inline_media_enabled', () => {
+  const f = C.flags({
+    fs: ['longform_notetweets_inline_media_enabled', 'rweb_video_screen_enabled'],
+  });
+  assert.equal(f.longform_notetweets_inline_media_enabled, true);
+  assert.equal(f.rweb_video_screen_enabled, false);
+});
+
+test('assessCoverage flags reposts stream capped at 1000', () => {
+  const a = C.assessCoverage({
+    handle: 'Exp',
+    stream: 'reposts',
+    cov: { fromMs: 0, toMs: Date.parse('2026-12-01T00:00:00Z'), exhausted: true },
+    newest: {
+      rows: [{ id: '1', by: 'Exp', at: '2026-11-30T00:00:00Z' }],
+    },
+    missing: new Set(),
+    storedReposts: 1000,
+  });
+  assert.equal(a.state, 'partial');
+  assert.ok(a.notes.some((n) => n.includes('1,000')));
+});

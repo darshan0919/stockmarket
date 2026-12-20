@@ -1214,6 +1214,56 @@
         "quarter forecast",
         "score growth predictions"
       ]
+    },
+    "api-discovery": {
+      "skill_md": "skills/tooling/api-discovery/SKILL.md",
+      "entry": "packages/jobs-runtime/scripts/apiDiscovery.js",
+      "mode": "local",
+      "modules": [
+        "packages/jobs-runtime/lib/apiCapture.js",
+        "packages/jobs-runtime/lib/db.js",
+        "tools/api-discovery-extension/native-host/handlers.js"
+      ],
+      "references": [],
+      "shared": ["skills/_shared/conventions.md", "docs/DATA_RULES.md"],
+      "aliases": [
+        "api discovery",
+        "reverse engineer api",
+        "reverse engineer website",
+        "capture api calls",
+        "document api schemas",
+        "chrome devtools capture"
+      ]
+    },
+    "technical-analysis-entry": {
+      "skill_md": "skills/equity-research/technical-analysis-entry/SKILL.md",
+      "entry": "packages/jobs-runtime/scripts/taEntryAnalyzer.js",
+      "mode": "local",
+      "modules": [
+        "packages/jobs-runtime/lib/taEntryTactics.js",
+        "packages/jobs-runtime/lib/technicalSetups.js",
+        "packages/jobs-runtime/lib/ohlcvCorpus.js",
+        "packages/jobs-runtime/lib/companyContext.js",
+        "packages/jobs-runtime/lib/db.js"
+      ],
+      "references": [
+        "skills/equity-research/technical-analysis-entry/references/entry_playbook.md"
+      ],
+      "shared": [
+        "skills/_shared/conventions.md",
+        "skills/_shared/pdf-design-guide.md",
+        "docs/DATA_RULES.md"
+      ],
+      "aliases": [
+        "ta entry",
+        "technical analysis entry",
+        "entry check",
+        "entry tactics",
+        "should i enter",
+        "breakout entry check",
+        "pullback entry check",
+        "episodic pivot entry"
+      ]
     }
   }
 }

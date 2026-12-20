@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>API Discovery</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 12px;
+      }
+      body {
+        margin: 0;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      input[type='text'] {
+        padding: 4px 8px;
+        border: 1px solid #6664;
+        border-radius: 4px;
+        min-width: 170px;
+      }
+      button {
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid #6665;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      button.primary {
+        background: #15803d;
+        color: #fff;
+        border-color: #15803d;
+      }
+      button.warn {
+        background: #b91c1c;
+        color: #fff;
+        border-color: #b91c1c;
+      }
+      .status {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        opacity: 0.85;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 4px 6px;
+        border-bottom: 1px solid #6663;
+        vertical-align: top;
+      }
+      th {
+        opacity: 0.75;
+      }
+      .badge {
+        display: inline-block;
+        padding: 1px 5px;
+        border-radius: 3px;
+        background: #6663;
+        font-size: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <button id="toggleBtn" class="primary">Recording</button>
+      <input id="hostFilter" type="text" placeholder="Host filter (optional)" />
+      <input id="goalInput" type="text" placeholder="Capture goal (e.g. Discover bundles)" />
+      <label><input id="xhrOnly" type="checkbox" checked /> XHR/Fetch only</label>
+      <button id="commitBtn" class="primary">Commit to KB</button>
+      <button id="snapshotBtn">Snapshot UI DOM</button>
+      <button id="exportBtn">Export JSON</button>
+      <button id="clearBtn">Clear</button>
+    </div>
+    <div class="status" id="statusLine">Checking native host...</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Host</th>
+          <th>Path / Operation</th>
+          <th>Status</th>
+          <th>Auth Headers</th>
+          <th>UI Trigger</th>
+          <th>Hits</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <script src="panel.js"></script>
+  </body>
+</html>

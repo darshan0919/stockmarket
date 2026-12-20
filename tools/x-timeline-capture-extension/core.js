@@ -22,7 +22,6 @@
     'rweb_tipjar_consumption_enabled',
     'premium_content_api_read_enabled',
     'responsive_web_grok_analyze_button_fetch_trends_enabled',
-    'longform_notetweets_inline_media_enabled',
     'responsive_web_enhance_cards_enabled',
     'responsive_web_graphql_skip_user_profile_image_extensions_enabled',
   ]);
@@ -59,11 +58,25 @@
     const qt = t.quoted_tweet_results?.result || t.quoted_status_result?.result;
     const rep = t.reply_to_results?.result;
     const repUser = t.reply_to_user_results?.result;
-    const note = t.note_tweet?.note_tweet_results?.result?.text;
+    const noteObj = t.note_tweet?.note_tweet_results?.result;
+    const note = noteObj?.text;
     const at =
       l?.created_at || (d?.created_at_ms != null ? new Date(d.created_at_ms).toUTCString() : null);
     const urls = t.url_entities || l?.entities?.urls || [];
-    const media = t.media_entities2 || l?.extended_entities?.media || l?.entities?.media || [];
+    const baseMedia = t.media_entities2 || l?.extended_entities?.media || l?.entities?.media || [];
+    const inlineMedia = (noteObj?.media?.inline_media || [])
+      .map((im) => im?.media_info || im)
+      .filter((m) => m && (m.media_url_https || m.original_img_url));
+    const mediaMap = new Map();
+    for (const m of baseMedia) {
+      const url = m?.media_url_https || m?.original_img_url;
+      if (url) mediaMap.set(url, { type: m.type || 'photo', url });
+    }
+    for (const m of inlineMedia) {
+      const url = m.media_url_https || m.original_img_url;
+      if (url && !mediaMap.has(url)) mediaMap.set(url, { type: m.type || 'photo', url });
+    }
+    const media = [...mediaMap.values()];
     return {
       id: t.rest_id || l?.id_str,
       at,
@@ -82,10 +95,7 @@
       rt: rt ? row(rt) : null,
       quoted: qt ? row(qt) : null,
       urls: urls.map((x) => x.expanded_url),
-      media: media.map((m) => ({
-        type: m.type,
-        url: m.media_url_https,
-      })),
+      media,
       m: {
         rt: t.counts?.retweet_count ?? l?.retweet_count,
         rp: t.counts?.reply_count ?? l?.reply_count,
@@ -98,7 +108,10 @@
             title: art.title,
             preview: art.preview_text,
             id: art.rest_id,
-            text: art.content_state?.blocks?.map((b) => b.text).join('\n'),
+            text:
+              art.plain_text ||
+              art.content_state?.blocks?.map((b) => b.text).join('\n') ||
+              (typeof art.body === 'string' ? art.body : null),
           }
         : null,
     };
@@ -163,7 +176,7 @@
     );
     const m = rx.exec(js);
     if (!m) return null;
-    const tail = js.slice(m.index, m.index + 2500);
+    const tail = js.slice(m.index, m.index + 4000);
     const pvBlock = (tail.match(/providedVariables:\{([^}]*)\}/) || [])[1] || '';
     const pvs = [...pvBlock.matchAll(/(__relay_internal__pv__[\w]+)/g)].map((x) => x[1]);
     return { q: m[1], fs: [], ft: [], mode: 'xweb', pvs };
@@ -517,6 +530,17 @@
           `Older-edge check failed: ${edgeBad}. The cursor was dropped; the next run will walk back again.`
         );
       }
+    }
+    if (
+      a.stream === 'reposts' &&
+      cov.exhausted &&
+      a.storedReposts != null &&
+      a.storedReposts >= 1000
+    ) {
+      if (state === 'ok') state = 'partial';
+      notes.push(
+        `Stored ${a.storedReposts.toLocaleString('en-US')} reposts (may be capped by X's reposts timeline around 1,000 items).`
+      );
     }
     if (a.stream === 'main' && a.statuses > 0 && a.storedTotal != null) {
       const pct = Math.round((a.storedTotal / a.statuses) * 100);

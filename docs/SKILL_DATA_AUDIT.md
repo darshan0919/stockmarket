@@ -14,7 +14,8 @@ annual-report-analysis, concall-analysis, consecutive-filings-diff, drhp-ipo-ana
 equity-research-deepdive, equity-research-dashboard, equity-research-master,
 financial-model, forensic-accounting, growth-triggers-1pager,
 management-credibility-tracker, quarterly-result-analysis, stage2-catalyst-analysis,
-stock-report, value-chain-analysis, pead-predictor (formerly growth-predictor).
+stock-report, value-chain-analysis, pead-predictor (formerly growth-predictor),
+technical-analysis-entry.
 
 - **pead-predictor** (2026-10-14, renamed from growth-predictor): `reports.json` `type=pead-prediction` (or legacy `type=growth-prediction`; bear/base/bull
   projection + narrative + pre-result price action + SureshKBN 5-gate scorecard, `status: open|scored`); its post-result score →
@@ -80,6 +81,15 @@ them, and edits target equity-research skill files. Its own run record → **exi
 — no new collection). Not company-scoped: `lessonsUsed`/`lessonsSkipped` (Learnyst
 lesson ids), `targetSkillsUpdated`, `filesChanged`, `digestSummary` (LLM-authored →
 carries `modelUsed`). No `companyId`/`companyIds`, so no `companies.json` link.
+
+api-discovery (`skills/tooling/api-discovery/`, `tools/api-discovery-extension/`,
+`yarn api-discovery`) — captures sanitized XHR/fetch/GraphQL traffic and UI click
+triggers from DevTools / HAR exports into **existing `events-YYYY.json`**,
+`type=api_capture`, `creator=api-discovery` (DATA_RULES §2 "prefer existing collection").
+All auth headers, cookies, JWTs, and sensitive query parameters are redacted before
+persistence; only normalized endpoint paths, merged request/response JSON schemas, compact
+sanitized samples, and UI triggers are stored (not company-scoped). Synthesizes
+`docs/<provider>-api-schemas.md` drafts.
 
 ## C. Scheduled event/signal jobs
 

@@ -42,6 +42,18 @@ const SIDECAR_OVERRIDES = {
     cron: '30 19 * * 1-5',
     model: 'flash_lite',
   },
+  'ta-entry-signals-daily': {
+    sidecarFolder: 'ta-entry-signals-daily',
+    displayName: 'TA Entry Signals Daily',
+    cron: '40 19 * * 1-5',
+    model: 'flash_lite',
+  },
+  'ta-entry-weekly-digest': {
+    sidecarFolder: 'ta-entry-weekly-digest',
+    displayName: 'TA Entry Weekly Review',
+    cron: '30 20 * * 0',
+    model: 'flash_lite',
+  },
   'daily-gainers-signal-stockmarket': {
     sidecarFolder: 'daily-gainers-signal',
     displayName: 'Daily Gainers Signal',

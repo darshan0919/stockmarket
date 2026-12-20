@@ -40,7 +40,7 @@ data/
   notes.json            # all company notes (watchlist-insights, manual, validation follow-ups)
   theses.json           # current thesis per company
   thesis-history.jsonl  # append-only thesis deltas
-  events-YYYY.json      # annual event partitions (~1-3 MB per year; also carries `job_failure`, `api_usage_summary`, `token_usage_summary`, `delivery_summary`, `cache_usage_summary`, `calibration_summary`)
+  events-YYYY.json      # annual event partitions (~1-3 MB per year; also carries `job_failure`, `api_usage_summary`, `token_usage_summary`, `delivery_summary`, `cache_usage_summary`, `calibration_summary`, `api_capture`)
   validation.json       # insight-validation ledger records (+ type=growth-prediction-score: forecast vs actual)
   ipos.json             # per-IPO subscription-quality state (+ `type: ipo-lockin` exact unlock schedules, see skills/_shared/ipo-lockin-watch.md)
   supportive-investors.json # investor registry (anchor-bulk-deal-tracker script)

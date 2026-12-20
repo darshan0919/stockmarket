@@ -139,4 +139,33 @@ describe('db.saveXPosts', () => {
     const ids = new Set(lines.map((l) => JSON.parse(l).id));
     expect(ids.size).toBe(1);
   });
+
+  test('preserves quoted tweet media and article in context', () => {
+    const docs = buildDocs(
+      [
+        row({
+          id: '10',
+          by: 'Exp',
+          at: 'Mon Oct 05 10:00:00 +0000 2026',
+          text: '',
+          conv: '10',
+          quoted: {
+            id: '9',
+            by: 'Other',
+            text: 'Chart setup',
+            media: [{ type: 'photo', url: 'https://pbs.twimg.com/q1.jpg' }],
+            article: { title: 'Deep Dive', preview: 'Prev', text: 'Full text' },
+          },
+        }),
+      ],
+      'Exp'
+    );
+    expect(docs).toHaveLength(1);
+    expect(docs[0].context.media).toEqual([{ type: 'photo', url: 'https://pbs.twimg.com/q1.jpg' }]);
+    expect(docs[0].context.article).toEqual({
+      title: 'Deep Dive',
+      preview: 'Prev',
+      text: 'Full text',
+    });
+  });
 });

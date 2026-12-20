@@ -135,13 +135,15 @@ describe('youtubeTranscriptRefresh', () => {
       process.env = origEnv;
     });
 
-    test('defaults channelHandles to SOICfinance, AnilLamba, StockScans, and KushalLodha548', () => {
+    test('defaults channelHandles to SOICfinance, AnilLamba, StockScans, KushalLodha548, Stockbeevideos, and TheRealMarkMinervini', () => {
       const cfg = ytr.loadConfig();
       expect(cfg.channelHandles).toEqual([
         'SOICfinance',
         'AnilLamba',
         'StockScans',
         'KushalLodha548',
+        'Stockbeevideos',
+        'TheRealMarkMinervini',
       ]);
       expect(cfg.channelHandle).toBe('SOICfinance');
     });

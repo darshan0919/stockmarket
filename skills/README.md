@@ -91,6 +91,7 @@ skills/
 │   ├── post-close-scan-insights/
 │   ├── transcript-availability-scanner/
 │   ├── stage2-catalyst-analysis/
+│   ├── technical-analysis-entry/    # 5-gate TA entry evaluator (E1-E6, Chartitude + SOIC L4 + SureshKBN + Stockbee)
 │   ├── stock-report/
 │   ├── monthly-sales-tracker/
 │   ├── monthly-updates-tracker/
@@ -104,6 +105,7 @@ skills/
 │   ├── ask-stockscans/              # lookup & answer tool for StockScans YouTube tutorials
 │   └── ask-expert/                  # multi-expert orchestrator (KB-unit routed: Anil Lamba, SOIC, StockScans, Kushal Lodha, X experts)
 ├── tooling/                         # meta-skills that operate on this repo itself
+│   ├── api-discovery/               # reverse-engineer site UI & APIs via Chrome DevTools extension/MCP → docs/*-api-schemas.md
 │   ├── find-skills/
 │   ├── skill-manager/
 │   ├── review-proposals/

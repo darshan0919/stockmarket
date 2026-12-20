@@ -1004,6 +1004,46 @@
         "stock-api/src/analyzers/incomeStatementSignals.js",
         "skills/equity-research/quarterly-result-extractor/scripts/extract_result_xbrl.js"
       ]
+    },
+    {
+      "name": "api-discovery",
+      "description": "Reverse-engineer a website's UI flows and API endpoints from authorized browser sessions using chrome-devtools MCP and the API Discovery Chrome extension (or HAR export), persist sanitized schemas in the KB, document docs/<provider>-api-schemas.md, and propose client/workflow integration.",
+      "aliases": [
+        "api discovery",
+        "reverse engineer api",
+        "reverse engineer website",
+        "capture api calls",
+        "document api schemas",
+        "chrome devtools capture"
+      ],
+      "entry": "packages/jobs-runtime/scripts/apiDiscovery.js",
+      "modules": [
+        "packages/jobs-runtime/lib/apiCapture.js",
+        "packages/jobs-runtime/lib/db.js",
+        "tools/api-discovery-extension/native-host/handlers.js"
+      ]
+    },
+    {
+      "name": "technical-analysis-entry",
+      "description": "Institutional 5-gate Technical Analysis Entry evaluator synthesizing Chartitude, SOIC L4, SureshKBN, and Stockbee frameworks. Evaluates market regime (Gate 0), trend/RS/liquidity (Gate 1), base contraction & VDU (Gate 2), E1-E6 entry tactics (Gate 3), and SL/position-sizing math (Gate 4), producing a JSON DTO + PDF scorecard.",
+      "aliases": [
+        "ta entry",
+        "technical analysis entry",
+        "entry check",
+        "entry tactics",
+        "should i enter",
+        "breakout entry check",
+        "pullback entry check",
+        "episodic pivot entry"
+      ],
+      "entry": "packages/jobs-runtime/scripts/taEntryAnalyzer.js",
+      "modules": [
+        "packages/jobs-runtime/lib/taEntryTactics.js",
+        "packages/jobs-runtime/lib/technicalSetups.js",
+        "packages/jobs-runtime/lib/ohlcvCorpus.js",
+        "packages/jobs-runtime/lib/companyContext.js",
+        "packages/jobs-runtime/lib/db.js"
+      ]
     }
   ],
   "classes": [

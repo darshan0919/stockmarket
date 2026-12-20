@@ -66,6 +66,8 @@ Available high-level agentic skills defined in the project:
 | N/A | `N/A` | fetch quarterly result documents, quarterly result extractor, pull result and transcript, extract result data |
 | [packages/jobs-runtime/monthlyUpdates/cli.js](packages/jobs-runtime/monthlyUpdates/cli.js) | `packages/jobs-runtime/monthlyUpdates/cli.js` | monthly updates, monthly sales numbers, monthly business update, auto sales for the month, monthly volume tracker, who reported monthly numbers, monthly sales tracker, refresh the monthly updates page, monthly volumes trend, compare monthly sales, 1st of month sales numbers, auto volumes, tractor volumes |
 | [skills/equity-research/pead-predictor/scripts/gather_inputs.js](skills/equity-research/pead-predictor/scripts/gather_inputs.js) | `skills/equity-research/pead-predictor/scripts/gather_inputs.js` | pead predictor, predict pead, growth predictor, predict next quarter, predict upcoming quarter, pre-earnings price action, estimate next quarter revenue and pat, forecast eps, what will the company report, do the maths before results, qoq yoy fyofy estimate, quarter forecast, score growth predictions |
+| [packages/jobs-runtime/scripts/apiDiscovery.js](packages/jobs-runtime/scripts/apiDiscovery.js) | `packages/jobs-runtime/scripts/apiDiscovery.js` | api discovery, reverse engineer api, reverse engineer website, capture api calls, document api schemas, chrome devtools capture |
+| [packages/jobs-runtime/scripts/taEntryAnalyzer.js](packages/jobs-runtime/scripts/taEntryAnalyzer.js) | `packages/jobs-runtime/scripts/taEntryAnalyzer.js` | ta entry, technical analysis entry, entry check, entry tactics, should i enter, breakout entry check, pullback entry check, episodic pivot entry |
 
 ---
 
