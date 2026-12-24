@@ -46,7 +46,7 @@ Review the JSON DTO alongside `references/entry_playbook.md`:
 2. **Trend & Liquidity (Gate 1):** Verify `EMA 200`, distance from 52wH (≤ 15–20%), 52wL (+40–50%), `RS`, `RSI > 50`, and 20D turnover ≥ ₹7 Cr.
 3. **Base Quality & Contraction (Gate 2):** Check right-side tightness (≤ 7%), volume dry-up (`vduRatio ≤ 0.75`), and overhead supply / base count.
 4. **Entry Tactic (Gate 3):** Interpret active `E1–E6` signals (`E1` Standard/Pivot Breakout, `E2` Pullback, `E3` Shakeout, `E4` EP / Momentum Burst, `E5` Gap-Up/Fill, `E6` Pilot/Anticipation). For **`E4` (EP)**, verify whether a **real catalyst** (earnings surprise, order win, policy shift) exists in `contextUsed` / recent filings.
-5. **Risk & Final Verdict (Gate 4):** Confirm hard SL ≤ 5–7%, 1% portfolio risk sizing, and no-chase rule. Tag every claim (`VERIFIED` script output / `KB` rule citation / `DERIVED` judgment). Issue one final verdict:
+5. **Risk, MTF Crowding & Final Verdict (Gate 4):** Confirm hard SL ≤ 5–7%, 1% portfolio risk sizing, and no-chase rule. Always inspect `mtfRisk` (from `mtf-risk-daily` / `https://mtf-risk.vercel.app`): if the stock sits in **`DOUBLE_CROWD`**, **`FUEL_SPARK`**, **`EXTREME_MTF`**, **`ELEVATED`**, or **`WATCH`**, explicitly flag the MTF × Retail crowding risk (e.g. `MTF % MCap`, `Broad Pub %`, `Prom 1Y Δ`, `DTC`) and downgrade aggressive sizing or mark `AVOID` unless an institutional/fundamental catalyst clearly offsets unwind risk. Tag every claim (`VERIFIED` script output / `KB` rule citation / `DERIVED` judgment). Issue one final verdict:
    - **`ENTER`** · **`PILOT`** · **`WATCH-ALERT`** · **`EXTENDED-WAIT`** · **`AVOID`** · **`STAND-ASIDE-REGIME`**
 
 ### 3. Render & Wrap Up

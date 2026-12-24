@@ -37,10 +37,55 @@
 
 const dbV2 = require('./db');
 const { sanitizeCompanyId } = require('@stock/api/utils/companyId');
+const { ema } = require('@stock/api/backtest/indicators');
 
 const TTL_DAYS = 10;
-const WATCHLIST_NAME = 'Daily Gainers';
+const EMA_PERIOD = 9;
+const WATCHLIST_NAME = 'Momentum';
 const STATE_KEY = 'gainersWatchlistTtl';
+
+const round2 = (n) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : null);
+
+/**
+ * Evaluate whether a company's latest daily close up to `today` is strictly below its 9-day EMA.
+ * Fails safe (`below: false`) if OHLCV cannot be fetched or has fewer than `EMA_PERIOD` bars,
+ * so transient data issues never drop a valid momentum holding.
+ * @param {string} companyId
+ * @param {string} today YYYY-MM-DD
+ * @param {Object} client StockscansClient
+ * @returns {Promise<{below: boolean, close: number|null, ema9: number|null, reason?: string}>}
+ */
+async function checkCompanyBelowEma9(companyId, today, client) {
+  if (!client || typeof client.ohlcv !== 'function') {
+    return { below: false, close: null, ema9: null, reason: 'no_ohlcv_client' };
+  }
+  try {
+    const resp = await client.ohlcv(companyId, { tf: '1D' });
+    const rawPrices = Array.isArray(resp && resp.prices) ? resp.prices : [];
+    const bars = rawPrices
+      .filter((b) => Array.isArray(b) && b.length >= 5 && Number.isFinite(Number(b[4])))
+      .map((b) => ({ date: String(b[0]).slice(0, 10), close: Number(b[4]) }))
+      .filter((b) => b.date <= today)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (bars.length < EMA_PERIOD) {
+      return { below: false, close: null, ema9: null, reason: 'insufficient_bars' };
+    }
+    const closes = bars.map((b) => b.close);
+    const emaSeries = ema(closes, EMA_PERIOD);
+    const close = closes[closes.length - 1];
+    const ema9 = emaSeries[emaSeries.length - 1];
+    if (!Number.isFinite(close) || !Number.isFinite(ema9)) {
+      return { below: false, close: null, ema9: null, reason: 'invalid_ema' };
+    }
+    return {
+      below: close < ema9,
+      close: round2(close),
+      ema9: round2(ema9),
+    };
+  } catch (err) {
+    return { below: false, close: null, ema9: null, reason: `ohlcv_error:${err.message}` };
+  }
+}
 
 /** `Date` → `YYYY-MM-DD`, UTC-safe (matches how marketDate is handled elsewhere
  * in this pipeline — calendar-date arithmetic only, no IST-hour boundary logic
@@ -83,7 +128,7 @@ async function resolveWatchlistId(client, { log = () => {} } = {}) {
  */
 async function syncGainersWatchlist(
   qualifiedTickers,
-  { marketDate, client, creator = 'gainers-signal', log = () => {} } = {}
+  { marketDate, client, creator = 'gainers-signal', checkBelowEma9, log = () => {} } = {}
 ) {
   if (!client) throw new Error('syncGainersWatchlist requires { client } (a StockscansClient)');
   const today = toDateStr(marketDate || new Date());
@@ -131,23 +176,60 @@ async function syncGainersWatchlist(
   }
 
   // 2) Everyone currently active and tracked but NOT in today's qualified
-  // set: check TTL. Expired → remove from the watchlist, mark inactive.
-  // Not expired → leave alone entirely (no write) so an untouched company's
-  // modifiedTime doesn't churn every day for no reason.
+  // set: check TTL. Once age >= TTL_DAYS, only remove if close < 9EMA;
+  // otherwise keep it on the Momentum Trading Watchlist.
   const qualifiedSet = new Set(qualified);
+  const expiredCandidates = [];
   for (const c of tracked) {
     const st = c.state[STATE_KEY];
     if (!st.active || qualifiedSet.has(c.id)) continue; // handled above, or already inactive
     const age = daysBetween(st.addedDate, today);
     if (age >= TTL_DAYS) {
-      toRemove.push(c.id);
-      stateUpdates.push({
-        id: c.id,
-        companyId: c.id,
-        creator,
-        state: { ...c.state, [STATE_KEY]: { ...st, active: false, removedDate: today } },
-      });
+      expiredCandidates.push(c);
     }
+  }
+
+  const keptAboveEma9 = [];
+  const emaChecker =
+    typeof checkBelowEma9 === 'function'
+      ? checkBelowEma9
+      : (cid, dt) => checkCompanyBelowEma9(cid, dt, client);
+
+  const CONCURRENCY = 5;
+  for (let i = 0; i < expiredCandidates.length; i += CONCURRENCY) {
+    const batch = expiredCandidates.slice(i, i + CONCURRENCY);
+    const results = await Promise.all(
+      batch.map(async (c) => ({ c, res: await emaChecker(c.id, today) }))
+    );
+    for (const { c, res } of results) {
+      const st = c.state[STATE_KEY];
+      if (res && res.below) {
+        toRemove.push(c.id);
+        stateUpdates.push({
+          id: c.id,
+          companyId: c.id,
+          creator,
+          state: {
+            ...c.state,
+            [STATE_KEY]: {
+              ...st,
+              active: false,
+              removedDate: today,
+              removalReason: 'below_9ema',
+              lastClose: res.close ?? null,
+              lastEma9: res.ema9 ?? null,
+            },
+          },
+        });
+      } else {
+        keptAboveEma9.push(c.id);
+      }
+    }
+  }
+  if (keptAboveEma9.length) {
+    log(
+      `      [gainersWatchlistTtl] kept ${keptAboveEma9.length} (>= ${TTL_DAYS}d, holding >= ${EMA_PERIOD}EMA): ${keptAboveEma9.join(', ')}\n`
+    );
   }
 
   // 3) Apply to the real Stockscans watchlist. Additions and removals are
@@ -188,6 +270,7 @@ async function syncGainersWatchlist(
     watchlistId,
     added: toAdd,
     removed: toRemove,
+    keptAboveEma9,
     stateWriteStats: stats,
     activeAfter,
   };
@@ -196,9 +279,11 @@ async function syncGainersWatchlist(
 module.exports = {
   syncGainersWatchlist,
   resolveWatchlistId,
+  checkCompanyBelowEma9,
   toDateStr,
   daysBetween,
   TTL_DAYS,
+  EMA_PERIOD,
   WATCHLIST_NAME,
   STATE_KEY,
 };

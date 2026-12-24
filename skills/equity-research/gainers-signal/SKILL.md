@@ -47,7 +47,7 @@ Exporting paths derived from fragile `find`s is what previously scattered
 | Step | What                                           | Where it's documented                             |
 | ---- | ---------------------------------------------- | ------------------------------------------------- |
 | 1    | `node "$SCAN"`                                 | shared §Step 1 (+ scan specifics below)           |
-| 1b   | `yarn gainers-watchlist-ttl-sync`              | below — "Daily Gainers" watchlist TTL sync        |
+| 1b   | `yarn gainers-watchlist-ttl-sync`              | below — "Momentum" watchlist TTL sync             |
 | 2    | `node "$RUNTIME/lib/gainersClassifier.js"`     | shared §Step 2                                    |
 | 3    | read the research seed                         | shared §Step 3                                    |
 | 4    | top-20 trigger research                        | shared §Step 4 (+ DTO shape below)                |
@@ -63,17 +63,19 @@ must exist first. Step 1b runs right after the scanner (it reads
 relative to the classifier doesn't matter (Step 1b reads the raw file, not
 classified events), but it must come after Step 1.
 
-## "Daily Gainers" watchlist TTL sync (Step 1b)
+## "Momentum" watchlist TTL sync (Step 1b)
 
 `yarn gainers-watchlist-ttl-sync` (`packages/jobs-runtime/gainersWatchlistTtlSync.js`,
 logic in `lib/gainersWatchlistTtl.js`) keeps a real, standing Stockscans
-watchlist named **"Daily Gainers"** (not the throwaway per-run kind — see
-conventions §14 — this one is user-visible and persists) in sync with the
-last 10 days of names this scan actually qualified:
+watchlist named **"Momentum"** (shared with `volume-rocketing` — not the
+throwaway per-run kind, see conventions §14 — this one is user-visible and persists)
+in sync with names qualified by `gainers-signal` and `volume-rocketing`:
 
 - Every company in today's quality-filtered `gainers` set gets added.
-- A company is removed once **10 calendar days** have passed since it was
-  (re)added.
+- Once **10 calendar days** have passed since a company was (re)added, it is
+  removed **only if** its latest daily close went below its **9-day EMA**
+  (`close < ema9`); otherwise it stays on the watchlist (acting as the
+  Momentum Trading Watchlist).
 - If a company reappears in a later run after having dropped off (removed, or
   never tracked), its day-counter **resets** — today becomes its new
   `addedDate`. Reappearing while still active and within the window does NOT

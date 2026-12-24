@@ -61,16 +61,17 @@ defaults to `<repo>/data/`, secrets to `<repo>/.env`.
 
 Identical to gainers-signal's, with this skill's scanner and classifier:
 
-| Step | What                                               | Where it's documented               |
-| ---- | -------------------------------------------------- | ----------------------------------- |
-| 1    | `node "$SCAN"`                                     | below, then shared §Step 1          |
-| 2    | `node "$RUNTIME/lib/volumeRocketingClassifier.js"` | shared §Step 2                      |
-| 3    | read the research seed                             | shared §Step 3                      |
-| 4    | top-20 trigger research                            | shared §Step 4                      |
-| 5    | **EPS briefs for the top 10**                      | shared §Step 6 — run BEFORE the WHY |
-| 6    | WHY resolution ladder                              | shared §Step 5                      |
-| 7    | compose content overlay, send                      | shared §Step 7 (+ labels below)     |
-| 8    | `yarn data:push`                                   | shared §Step 8                      |
+| Step | What                                               | Where it's documented                            |
+| ---- | -------------------------------------------------- | ------------------------------------------------ |
+| 1    | `node "$SCAN"`                                     | below, then shared §Step 1                       |
+| 1b   | `yarn gainers-watchlist-ttl-sync`                  | `gainers-signal` §Step 1b — "Momentum" watchlist |
+| 2    | `node "$RUNTIME/lib/volumeRocketingClassifier.js"` | shared §Step 2                                   |
+| 3    | read the research seed                             | shared §Step 3                                   |
+| 4    | top-20 trigger research                            | shared §Step 4                                   |
+| 5    | **EPS briefs for the top 10**                      | shared §Step 6 — run BEFORE the WHY              |
+| 6    | WHY resolution ladder                              | shared §Step 5                                   |
+| 7    | compose content overlay, send                      | shared §Step 7 (+ labels below)                  |
+| 8    | `yarn data:push`                                   | shared §Step 8                                   |
 
 ## Step 1 — Scanner and dedupe (what's specific to this skill)
 

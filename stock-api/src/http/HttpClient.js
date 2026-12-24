@@ -26,6 +26,7 @@ const API_LABELS = [
   ['perplexity.ai', 'perplexity'],
   ['tradingview.com', 'tradingview'],
   ['indiamtf.com', 'indiamtf'],
+  ['mtf.trading', 'mtftrading'],
 ];
 
 /** Derive a short API label from a request URL for usage-tracking purposes. */

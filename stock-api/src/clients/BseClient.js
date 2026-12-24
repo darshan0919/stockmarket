@@ -435,6 +435,78 @@ class BseClient {
       clearTimeout(timer);
     }
   }
+
+  /**
+   * Fetch BSE official daily Margin Trading Facility disclosure (`MarginTrading_DDMMYYYY.csv`).
+   * Returns null when unpublished (HTTP 404 or HTML error body).
+   * @param {string} isoDate YYYY-MM-DD
+   * @param {Object} [opts]
+   * @param {number} [opts.timeoutMs=30000]
+   * @returns {Promise<Array<{name:string, isin:string, qty:number, amtLakhs:number, amtCr:number}>|null>}
+   */
+  async getDailyMtf(isoDate, { timeoutMs = 30000 } = {}) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+    if (!m) throw new Error(`Invalid ISO date for BSE MTF: ${isoDate}`);
+    const [, yyyy, mm, dd] = m;
+    const url = `https://www.bseindia.com/downloads/Margin/MarginTrading_${dd}${mm}${yyyy}.csv`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          Referer: 'https://www.bseindia.com/',
+          Accept: '*/*',
+        },
+        signal: controller.signal,
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = new Error(`BSE MTF HTTP ${res.status} for ${isoDate}`);
+        err.status = res.status;
+        throw err;
+      }
+      const text = await res.text();
+      if (!text || /^\s*</.test(text)) return null;
+      return parseBseMtfCsv(text);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 }
 
-module.exports = { BseClient, parseBseSmartSearchHtml };
+/**
+ * Pure parser for BSE `MarginTrading_DDMMYYYY.csv` (`Name,ISIN,Qty,AmtLakhs`).
+ * Handles optional header lines and commas inside company names by indexing from the right.
+ * @param {string} text
+ * @returns {Array<{name:string, isin:string, qty:number, amtLakhs:number, amtCr:number}>}
+ */
+function parseBseMtfCsv(text) {
+  const rows = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split(',');
+    if (parts.length < 4) continue;
+    const amtLakhs = Number(parts[parts.length - 1].trim());
+    const qty = Number(parts[parts.length - 2].trim());
+    const isin = parts[parts.length - 3].trim().toUpperCase();
+    const name = parts
+      .slice(0, parts.length - 3)
+      .join(',')
+      .trim();
+    if (!/^IN[A-Z0-9]{10}$/.test(isin) || !Number.isFinite(qty) || !Number.isFinite(amtLakhs)) {
+      continue;
+    }
+    rows.push({
+      name,
+      isin,
+      qty,
+      amtLakhs,
+      amtCr: Math.round(amtLakhs) / 100,
+    });
+  }
+  return rows;
+}
+
+module.exports = { BseClient, parseBseSmartSearchHtml, parseBseMtfCsv };

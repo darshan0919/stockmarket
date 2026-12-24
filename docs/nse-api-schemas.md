@@ -495,3 +495,24 @@ Array of quarterly/annual filing objects:
 - **Response**: ZIP archive containing a single CSV file with all NSE instruments for that date; HTTP `404` on market holidays (`null` returned). Prices are **unadjusted** for splits/bonuses.
 - **UDiFF Equity Columns**: `TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,...,OpnPric,HghPric,LwPric,ClsPric,...,PrvsClsgPric,...,TtlTradgVol,TtlTrfVal` (`FinInstrmTp === 'STK'`, cash equity `SctySrs` in `EQ|BE|BZ|SM|ST|SZ|BL|BT`).
 - **Legacy Equity Columns**: `SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP[,TOTALTRADES][,ISIN]`.
+
+---
+
+## 9. NSE Security List (`sec_list_DDMMYYYY.csv`)
+
+- **Method / URL**: `GET https://nsearchives.nseindia.com/content/equities/sec_list_{DDMMYYYY}.csv`
+- **Client method**: `NseClient.getSecurityList(isoDate, { timeoutMs })`
+- **Auth**: None (public NSE archives; requires browser `User-Agent` + `Referer: https://www.nseindia.com`). Returns `null` on HTTP `404` (trading holiday / unpublished).
+- **Columns**: `Symbol,Series,Security Name,Band,Remarks`
+  - `Series`: `'EQ' | 'BE' | 'BZ' | 'SM' | 'ST' | ...`
+  - `Band`: `'20' | '10' | '5' | '2' | 'No Band'` (parsed to `bandPct: number|null`)
+  - `Remarks`: `'-'` or surveillance/GSM string (e.g. `'GSM STAGE - II'`)
+
+---
+
+## 10. NSE F&O Permitted Lot Sizes (`fo_mktlots.csv`)
+
+- **Method / URL**: `GET https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv`
+- **Client method**: `NseClient.getFnoLotSizes({ timeoutMs })`
+- **Auth**: None (public NSE archives).
+- **Shape**: Multi-section CSV; index derivatives appear first, followed by a header row `Derivatives on Individual Securities,Symbol,<MMM-YY>,...`. `parseFnoLotSizesCsv()` returns `Array<{ underlying, symbol, lotSize }>` for individual stock derivatives only.

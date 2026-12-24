@@ -103,6 +103,7 @@ skills/
 │   ├── ask-soic/                    # lookup & answer tool for SOIC teaching corpus
 │   ├── ask-anil-lamba/              # lookup & answer tool for Dr. Anil Lamba corpus
 │   ├── ask-stockscans/              # lookup & answer tool for StockScans YouTube tutorials
+│   ├── mtf-analyzer/                # NSE+BSE MTF chart, overhang, and MTF-vs-FA fall attribution
 │   └── ask-expert/                  # multi-expert orchestrator (KB-unit routed: Anil Lamba, SOIC, StockScans, Kushal Lodha, X experts)
 ├── tooling/                         # meta-skills that operate on this repo itself
 │   ├── api-discovery/               # reverse-engineer site UI & APIs via Chrome DevTools extension/MCP → docs/*-api-schemas.md

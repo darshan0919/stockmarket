@@ -13,7 +13,8 @@ Runs at **19:40 IST on weekdays** (staggered after `soic-setups-rotation-daily` 
 
 1. `export STOCKMARKET_JOB_NAME=ta-entry-signals-daily`
 2. Execute script (bash): `yarn ta-entry-signals-daily --save`
-3. Report the summary JSON (`asOfDate`, `regime`, `evaluated`, `stats`, `email.status`).
+3. If `filingStats.tickersToRefresh` is non-empty, this job is **agnostic of upstream signal jobs** — invoke the `rerating-catalysts` skill (brief/incremental merge) for the top priority `ENTER`/`PILOT` tickers with new Stockscans filings since their cached report date, persist updated summaries via `db.saveReport()`, and re-run `yarn ta-entry-signals-daily --no-refresh --no-email` to regenerate `data/assets/ta-entry-daily/index.html` (deploy to Vercel if `TA_ENTRY_DASHBOARD_URL` is configured).
+4. Report the summary JSON (`asOfDate`, `regime`, `ohlcvStatus`, `filingStats`, `evaluated`, `stats`, `dashboardPath`, `email.status`).
 
 Do NOT run any data fetching or formatting directly. Your only job is to execute the script and report the result.
 

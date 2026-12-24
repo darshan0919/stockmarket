@@ -4,20 +4,16 @@
 /**
  * gainersWatchlistTtlSync.js — CLI entry point for
  * lib/gainersWatchlistTtl.js's syncGainersWatchlist(). Reads today's
- * qualified gainers set from the run's gainers_raw_{date}.json (the same
- * quality-filtered `passed` list gainersScanner.js writes — see its Step 1e),
- * syncs the "Daily Gainers" Stockscans watchlist against it, and applies the
- * 10-day TTL / reset-on-reappearance logic documented in that module.
+ * qualified set from `gainers_raw_{date}.json` and/or
+ * `volume_rocketing_raw_{date}.json`, syncs the "Momentum" Stockscans
+ * watchlist against it, and applies the 10-day + 9EMA retention rule
+ * documented in that module.
  *
- * Run as its own step, after gainersScanner.js and before/after the
- * classifier (order doesn't matter relative to the classifier — this reads
- * the raw file, not the classifier's output) — see
- * skills/equity-research/gainers-signal/SKILL.md's Run order table.
+ * Run as Step 1b after gainersScanner.js and/or volumeRocketingScanner.js.
  *
- * Usage: node gainersWatchlistTtlSync.js [--date YYYY-MM-DD] [--env-file <path>]
+ * Usage: node gainersWatchlistTtlSync.js [--date YYYY-MM-DD] [--source both|gainers|volume] [--env-file <path>]
  */
 
-const path = require('path');
 const { stockscans } = require('@stock/api');
 const { loadEnv, argValue } = require('./lib/env');
 const dbV2 = require('./lib/db');
@@ -30,44 +26,63 @@ function log(s) {
   process.stdout.write(s);
 }
 
+/**
+ * Load qualified tickers from a raw scanner DTO (`gainers_raw` or `volume_rocketing_raw`).
+ * @param {string} dtoKind
+ * @param {Date} marketDate
+ * @returns {{found: boolean, jsonPath: string, tickers: string[]}}
+ */
+function readQualifiedFromDto(dtoKind, marketDate) {
+  const { jsonPath } = StorageService.getEventDtoPaths(dtoKind, marketDate);
+  const raw = StorageService.readJson(jsonPath);
+  if (!raw) return { found: false, jsonPath, tickers: [] };
+  const tickers = (raw.gainers || []).map((g) => g.ticker || g.companyId).filter(Boolean);
+  return { found: true, jsonPath, tickers };
+}
+
 async function main() {
   loadEnv(argValue('--env-file'));
   const dateArg = argValue('--date');
+  const source = (argValue('--source') || 'both').toLowerCase();
+  if (!['both', 'gainers', 'volume'].includes(source)) {
+    throw new Error(`Invalid --source "${source}" (expected both|gainers|volume)`);
+  }
 
   const jobName = resolveJobName('daily-gainers-signal-stockmarket');
   if (typeof stockscans.setJobName === 'function') stockscans.setJobName(jobName);
 
   const marketDate = dateArg ? new Date(`${dateArg}T00:00:00Z`) : new Date();
 
-  // Same path construction gainersScanner.js itself uses to WRITE this file
-  // (StorageService.getEventDtoPaths) — hand-rolling the YYYYMMDD suffix
-  // separately risked an off-by-one-day filename, since that helper uses
-  // local getFullYear()/getMonth()/getDate(), not UTC.
-  const { jsonPath } = StorageService.getEventDtoPaths('gainers_raw', marketDate);
-  const rawPath = path.join(dbV2.dataRoot(), jsonPath);
-  // StorageService.saveJson shards runs/gainers_raw_*.json into
-  // runs/gainers-raw-2026.jsonl (see StorageService.parseShardedPath) — a
-  // raw require() of the literal .json path no longer finds the file.
-  // readJson() is sharding-aware and falls back to a literal file read when
-  // the path isn't sharded, so it's correct for both layouts.
-  const raw = StorageService.readJson(jsonPath);
-  if (!raw) {
+  const gainersDto =
+    source === 'both' || source === 'gainers'
+      ? readQualifiedFromDto('gainers_raw', marketDate)
+      : { found: false, jsonPath: null, tickers: [] };
+  const volumeDto =
+    source === 'both' || source === 'volume'
+      ? readQualifiedFromDto('volume_rocketing_raw', marketDate)
+      : { found: false, jsonPath: null, tickers: [] };
+
+  if (!gainersDto.found && !volumeDto.found) {
+    const expected = [gainersDto.jsonPath, volumeDto.jsonPath].filter(Boolean).join(' or ');
     log(
-      `[gainers-watchlist-ttl-sync] could not read ${jsonPath} (resolved: ${rawPath}): not found\n`
+      `[gainers-watchlist-ttl-sync] could not read ${expected} (resolved under ${dbV2.dataRoot()}): not found\n`
     );
-    log('[gainers-watchlist-ttl-sync] run gainersScanner.js first — nothing to sync.\n');
+    log(
+      '[gainers-watchlist-ttl-sync] run gainersScanner.js and/or volumeRocketingScanner.js first — nothing to sync.\n'
+    );
     process.exitCode = 1;
     return;
   }
 
-  // `gainers` is the DTO's quality-filtered/enriched set (gainersScanner.js's
-  // `enriched`, built only from `gainersFiltered`) — already the "qualified"
-  // bar the rest of this pipeline uses; no separate `passed` key exists in
-  // this DTO shape.
-  const qualified = (raw.gainers || []).map((g) => g.ticker || g.companyId).filter(Boolean);
+  const qualified = [...new Set([...gainersDto.tickers, ...volumeDto.tickers])];
+  log(
+    `[gainers-watchlist-ttl-sync] sources: gainers=${gainersDto.found ? gainersDto.tickers.length : 'n/a'} volume=${volumeDto.found ? volumeDto.tickers.length : 'n/a'} merged=${qualified.length}\n`
+  );
 
   if (!qualified.length) {
-    log('[gainers-watchlist-ttl-sync] 0 qualified names in today’s raw file — nothing to sync.\n');
+    log(
+      '[gainers-watchlist-ttl-sync] 0 qualified names in today’s raw file(s) — nothing to sync.\n'
+    );
   }
 
   const result = await syncGainersWatchlist(qualified, {
@@ -78,7 +93,7 @@ async function main() {
   });
 
   log(
-    `[gainers-watchlist-ttl-sync] watchlistId=${result.watchlistId} added=${result.added.length} removed=${result.removed.length} activeAfter=${result.activeAfter}\n`
+    `[gainers-watchlist-ttl-sync] watchlistId=${result.watchlistId} added=${result.added.length} removed=${result.removed.length} keptAboveEma9=${result.keptAboveEma9.length} activeAfter=${result.activeAfter}\n`
   );
   log(
     `[gainers-watchlist-ttl-sync] companies.json: +${result.stateWriteStats.inserted} ~${result.stateWriteStats.updated} =${result.stateWriteStats.unchanged}\n`

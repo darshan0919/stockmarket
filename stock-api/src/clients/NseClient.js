@@ -823,6 +823,255 @@ class NseClient {
       sortBy,
     });
   }
+
+  /**
+   * Fetch NSE official daily Margin Trading Facility disclosure (`mrg_trading_DDMMYY.zip`).
+   * Returns null when unpublished (HTTP 404 or non-ZIP payload).
+   * @param {string} isoDate YYYY-MM-DD
+   * @param {Object} [opts]
+   * @param {number} [opts.timeoutMs=30000]
+   * @returns {Promise<Array<{symbol:string, name:string, qty:number, amtLakhs:number, amtCr:number}>|null>}
+   */
+  async getDailyMtf(isoDate, { timeoutMs = 30000 } = {}) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+    if (!m) throw new Error(`Invalid ISO date for NSE MTF: ${isoDate}`);
+    const [, yyyy, mm, dd] = m;
+    const url = `${NSE_ARCHIVES_BASE}/content/equities/mrg_trading_${dd}${mm}${yyyy.slice(2)}.zip`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          Referer: NSE_HOME_URL,
+          Accept: '*/*',
+        },
+        signal: controller.signal,
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = new Error(`NSE MTF HTTP ${res.status} for ${isoDate}`);
+        err.status = res.status;
+        throw err;
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 22 || buf.readUInt32LE(0) !== 0x04034b50) return null;
+      const csvText = unzipFirstText(buf);
+      return parseNseMtfCsv(csvText);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Fetch NSE daily equity security list (`sec_list_DDMMYYYY.csv`) containing
+   * series (`EQ`/`BE`/`BZ`/`SM`/`ST`), circuit price band (`Band`), and
+   * surveillance remarks (`GSM STAGE - ...`). Returns null on HTTP 404.
+   * @param {string} isoDate YYYY-MM-DD
+   * @param {Object} [opts]
+   * @param {number} [opts.timeoutMs=15000]
+   * @returns {Promise<Array<NseSecurityListEntry>|null>}
+   */
+  async getSecurityList(isoDate, { timeoutMs = 15000 } = {}) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+    if (!m) throw new Error(`NseClient.getSecurityList: invalid date "${isoDate}"`);
+    const [, yyyy, mm, dd] = m;
+    const url = `${NSE_ARCHIVES_BASE}/content/equities/sec_list_${dd}${mm}${yyyy}.csv`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          Referer: NSE_HOME_URL,
+          Accept: 'text/csv,*/*',
+        },
+        signal: controller.signal,
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = new Error(`NSE sec_list HTTP ${res.status} for ${isoDate}`);
+        err.status = res.status;
+        throw err;
+      }
+      const csvText = await res.text();
+      return parseSecurityListCsv(csvText);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Fetch NSE F&O permitted lot sizes (`fo_mktlots.csv`), returning all
+   * individual equity derivative underlyings and their current-month lot size.
+   * @param {Object} [opts]
+   * @param {number} [opts.timeoutMs=15000]
+   * @returns {Promise<Array<NseFnoLotEntry>>}
+   */
+  async getFnoLotSizes({ timeoutMs = 15000 } = {}) {
+    const url = `${NSE_ARCHIVES_BASE}/content/fo/fo_mktlots.csv`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          Referer: NSE_HOME_URL,
+          Accept: 'text/csv,*/*',
+        },
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const err = new Error(`NSE fo_mktlots HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      const csvText = await res.text();
+      return parseFnoLotSizesCsv(csvText);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 }
 
-module.exports = { NseClient, parseFiiDii };
+/**
+ * Split a single RFC-4180 CSV line respecting double-quoted fields.
+ * @param {string} line
+ * @returns {string[]}
+ */
+function splitCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      out.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+/**
+ * @typedef {Object} NseSecurityListEntry
+ * @property {string} symbol - Uppercase NSE symbol
+ * @property {string} series - Trading series (`EQ`, `BE`, `BZ`, `SM`, `ST`, etc.)
+ * @property {string} securityName - Company name
+ * @property {string} band - Raw price band string (e.g. `'20'`, `'10'`, `'5'`, `'2'`, `'No Band'`)
+ * @property {number|null} bandPct - Numeric circuit limit percentage, or `null` for `'No Band'`
+ * @property {string} remarks - Surveillance/GSM remarks (e.g. `'-'` or `'GSM STAGE - II'`)
+ */
+
+/**
+ * Pure parser for NSE `sec_list_DDMMYYYY.csv`.
+ * @param {string} text
+ * @returns {Array<NseSecurityListEntry>}
+ */
+function parseSecurityListCsv(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const cols = splitCsvLine(line);
+    if (cols.length < 4) continue;
+    const symbol = (cols[0] || '').trim().toUpperCase();
+    if (!symbol || symbol === 'SYMBOL') continue;
+    const series = (cols[1] || '').trim().toUpperCase();
+    const securityName = (cols[2] || '').trim();
+    const band = (cols[3] || '').trim();
+    const bandNum = Number(band);
+    const bandPct = band !== '' && Number.isFinite(bandNum) ? bandNum : null;
+    const remarks = (cols[4] || '-').trim() || '-';
+    rows.push({ symbol, series, securityName, band, bandPct, remarks });
+  }
+  return rows;
+}
+
+/**
+ * @typedef {Object} NseFnoLotEntry
+ * @property {string} underlying - Company/underlying name
+ * @property {string} symbol - Uppercase NSE F&O symbol
+ * @property {number|null} lotSize - Nearest-month contract lot size
+ */
+
+/**
+ * Pure parser for NSE `fo_mktlots.csv` (extracts individual stock derivatives).
+ * @param {string} text
+ * @returns {Array<NseFnoLotEntry>}
+ */
+function parseFnoLotSizesCsv(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const rows = [];
+  let inIndividualSection = false;
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const cols = splitCsvLine(line).map((c) => c.trim());
+    if (/^Derivatives on Individual Securities$/i.test(cols[0] || '')) {
+      inIndividualSection = true;
+      continue;
+    }
+    if (!inIndividualSection || cols.length < 3) continue;
+    const symbol = (cols[1] || '').toUpperCase();
+    if (!symbol || symbol === 'SYMBOL') continue;
+    const firstLot = Number(cols[2]);
+    rows.push({
+      underlying: cols[0] || '',
+      symbol,
+      lotSize: cols[2] !== '' && Number.isFinite(firstLot) ? firstLot : null,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Pure parser for NSE `mrg_trading_DDMMYYYY.csv`.
+ * @param {string} text
+ * @returns {Array<{symbol:string, name:string, qty:number, amtLakhs:number, amtCr:number}>}
+ */
+function parseNseMtfCsv(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const parts = line.split(',');
+    if (parts.length < 4) continue;
+    const symbol = parts[0].trim().toUpperCase();
+    const amtLakhs = Number(parts[parts.length - 1].trim());
+    const qty = Number(parts[parts.length - 2].trim());
+    const name = parts
+      .slice(1, parts.length - 2)
+      .join(',')
+      .trim();
+    if (!symbol || !Number.isFinite(qty) || !Number.isFinite(amtLakhs)) continue;
+    rows.push({
+      symbol,
+      name,
+      qty,
+      amtLakhs,
+      amtCr: Math.round(amtLakhs) / 100,
+    });
+  }
+  return rows;
+}
+
+module.exports = {
+  NseClient,
+  parseFiiDii,
+  parseNseMtfCsv,
+  parseSecurityListCsv,
+  parseFnoLotSizesCsv,
+};

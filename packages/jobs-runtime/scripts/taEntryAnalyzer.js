@@ -16,12 +16,14 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { sanitizeCompanyId } = require('@stock/api/utils/companyId');
+const { StorageService } = require('@stock/cloud-utils');
 const db = require('../lib/db');
 const { loadEnv, argValue, hasFlag } = require('../lib/env');
 const { CORPUS_REL_DIR, shardForTicker } = require('../lib/ohlcvCorpus');
 const { buildCompanyContext } = require('../lib/companyContext');
 const signalLedger = require('../lib/signalLedger');
 const { evaluateFullEntry } = require('../lib/taEntryTactics');
+const { loadMtfRiskZones, getMtfRiskForTicker } = require('../lib/mtfRiskDashboard');
 
 const CREATOR = 'technical-analysis-entry';
 
@@ -130,12 +132,16 @@ async function main() {
     // non-fatal if company not in companies.json yet
   }
 
+  StorageService.init();
+  const mtfRisk = getMtfRiskForTicker(companyId, loadMtfRiskZones(StorageService));
+
   const dto = {
     type: 'ta-entry-analysis',
     creator: CREATOR,
     companyId,
     date: analysis.asOfDate || new Date().toISOString().slice(0, 10),
     contextUsed,
+    mtfRisk,
     ...analysis,
   };
 

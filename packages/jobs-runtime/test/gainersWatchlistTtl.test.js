@@ -21,7 +21,7 @@ afterEach(() => {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 });
 
-function fakeClient(initialWatchlistName = 'Daily Gainers', initialId = 'wl1') {
+function fakeClient(initialWatchlistName = 'Momentum', initialId = 'wl1', ohlcvMap = {}) {
   const calls = [];
   const members = new Set();
   return {
@@ -41,7 +41,19 @@ function fakeClient(initialWatchlistName = 'Daily Gainers', initialId = 'wl1') {
         else members.delete(id);
       }
     },
+    async ohlcv(companyId) {
+      return { companyId, prices: ohlcvMap[companyId] || [] };
+    },
   };
+}
+
+/** Build N daily OHLCV bars ending on `endDate` with given closes. */
+function makeBars(closes, startDate = '2026-09-01') {
+  const base = Date.parse(`${startDate}T00:00:00Z`);
+  return closes.map((c, idx) => {
+    const d = new Date(base + idx * 86400000).toISOString().slice(0, 10);
+    return [d, c, c, c, c, 100000];
+  });
 }
 
 describe('syncGainersWatchlist — TTL + reset semantics', () => {
@@ -76,15 +88,29 @@ describe('syncGainersWatchlist — TTL + reset semantics', () => {
     expect(rec.state.gainersWatchlistTtl.lastSeenDate).toBe('2026-09-05');
   });
 
-  test('expires (removed from watchlist) at exactly 10 days since addedDate, not before', async () => {
-    const client = fakeClient();
-    await ttl.syncGainersWatchlist(['NSE:AAA'], {
+  test('expires at >= 10 days ONLY if close < 9EMA; keeps if holding >= 9EMA', async () => {
+    // 10 rising bars (always above 9EMA) + 11th bar that drops sharply below 9EMA
+    const rising = [100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120];
+    const barsAAA = makeBars(rising, '2026-09-01');
+    // On 2026-09-12 (day 11), add a crash bar below 9EMA
+    barsAAA.push(['2026-09-12', 90, 90, 90, 90, 100000]);
+
+    const barsBBB = makeBars(
+      [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111],
+      '2026-09-01'
+    );
+    const client = fakeClient('Momentum', 'wl1', {
+      'NSE:AAA': barsAAA,
+      'NSE:BBB': barsBBB,
+    });
+
+    await ttl.syncGainersWatchlist(['NSE:AAA', 'NSE:BBB'], {
       marketDate: new Date('2026-09-01T00:00:00Z'),
       client,
       creator: 'test',
     });
 
-    // Day 9 since add (2026-09-10) — must NOT be removed yet.
+    // Day 9 (2026-09-10) — neither should be removed yet.
     let r = await ttl.syncGainersWatchlist([], {
       marketDate: new Date('2026-09-10T00:00:00Z'),
       client,
@@ -92,19 +118,55 @@ describe('syncGainersWatchlist — TTL + reset semantics', () => {
     });
     expect(r.removed).toEqual([]);
     expect(client.members.has('NSE:AAA')).toBe(true);
+    expect(client.members.has('NSE:BBB')).toBe(true);
 
-    // Day 10 since add (2026-09-11) — must be removed.
+    // Day 10 (2026-09-11) — both are still >= 9EMA, so BOTH are kept.
     r = await ttl.syncGainersWatchlist([], {
       marketDate: new Date('2026-09-11T00:00:00Z'),
       client,
       creator: 'test',
     });
-    expect(r.removed).toEqual(['NSE:AAA']);
-    expect(client.members.has('NSE:AAA')).toBe(false);
+    expect(r.removed).toEqual([]);
+    expect(r.keptAboveEma9.sort()).toEqual(['NSE:AAA', 'NSE:BBB']);
+    expect(client.members.has('NSE:AAA')).toBe(true);
+    expect(client.members.has('NSE:BBB')).toBe(true);
 
-    const rec = dbV2.get('companies', 'NSE:AAA');
-    expect(rec.state.gainersWatchlistTtl.active).toBe(false);
-    expect(rec.state.gainersWatchlistTtl.removedDate).toBe('2026-09-11');
+    // Day 11 (2026-09-12) — AAA drops below 9EMA -> removed; BBB still above -> kept.
+    r = await ttl.syncGainersWatchlist([], {
+      marketDate: new Date('2026-09-12T00:00:00Z'),
+      client,
+      creator: 'test',
+    });
+    expect(r.removed).toEqual(['NSE:AAA']);
+    expect(r.keptAboveEma9).toEqual(['NSE:BBB']);
+    expect(client.members.has('NSE:AAA')).toBe(false);
+    expect(client.members.has('NSE:BBB')).toBe(true);
+
+    const recAAA = dbV2.get('companies', 'NSE:AAA');
+    expect(recAAA.state.gainersWatchlistTtl.active).toBe(false);
+    expect(recAAA.state.gainersWatchlistTtl.removedDate).toBe('2026-09-12');
+    expect(recAAA.state.gainersWatchlistTtl.removalReason).toBe('below_9ema');
+    expect(recAAA.state.gainersWatchlistTtl.lastClose).toBe(90);
+    expect(recAAA.state.gainersWatchlistTtl.lastEma9).toBeGreaterThan(90);
+  });
+
+  test('fails safe and keeps company at >= 10 days when OHLCV has < 9 bars', async () => {
+    const client = fakeClient('Momentum', 'wl1', {
+      'NSE:SHORT': makeBars([100, 99, 98], '2026-09-01'),
+    });
+    await ttl.syncGainersWatchlist(['NSE:SHORT'], {
+      marketDate: new Date('2026-09-01T00:00:00Z'),
+      client,
+      creator: 'test',
+    });
+    const r = await ttl.syncGainersWatchlist([], {
+      marketDate: new Date('2026-09-11T00:00:00Z'),
+      client,
+      creator: 'test',
+    });
+    expect(r.removed).toEqual([]);
+    expect(r.keptAboveEma9).toEqual(['NSE:SHORT']);
+    expect(client.members.has('NSE:SHORT')).toBe(true);
   });
 
   test('reappearing AFTER expiry resets addedDate to today and re-adds to the watchlist', async () => {
@@ -118,6 +180,7 @@ describe('syncGainersWatchlist — TTL + reset semantics', () => {
       marketDate: new Date('2026-09-11T00:00:00Z'),
       client,
       creator: 'test',
+      checkBelowEma9: async () => ({ below: true, close: 90, ema9: 100 }),
     }); // expires
     expect(client.members.has('NSE:AAA')).toBe(false);
 
@@ -156,8 +219,8 @@ describe('syncGainersWatchlist — TTL + reset semantics', () => {
     expect(rec.state.gainersWatchlistTtl.active).toBe(true);
   });
 
-  test('resolveWatchlistId finds an existing "Daily Gainers" watchlist rather than creating a duplicate', async () => {
-    const client = fakeClient('Daily Gainers', 'existing-wl-id');
+  test('resolveWatchlistId finds an existing "Momentum" watchlist rather than creating a duplicate', async () => {
+    const client = fakeClient('Momentum', 'existing-wl-id');
     const id = await ttl.resolveWatchlistId(client);
     expect(id).toBe('existing-wl-id');
     expect(client.calls.some((c) => c.fn === 'createWatchlist')).toBe(false);

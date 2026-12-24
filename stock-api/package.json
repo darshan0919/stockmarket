@@ -38,6 +38,7 @@
     "growth-triggers-1pager": "node bin/growth-triggers-1pager.js",
     "management-credibility-tracker": "node bin/management-credibility-tracker.js",
     "market-share-analysis": "node bin/market-share-analysis.js",
+    "mtf-analyzer": "node bin/mtf-analyzer.js",
     "orchestrate": "node bin/orchestrate.js",
     "peer-comparison": "node bin/peer-comparison.js",
     "pre-pead-scanner": "node bin/pre-pead-scanner.js",

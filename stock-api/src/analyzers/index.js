@@ -65,4 +65,5 @@ module.exports = {
   ...require('./resultTimingAnalyzer'),
   ...require('./announcementLatencyBenchmark'),
   ...require('./alertLatencyBenchmark'),
+  ...require('./mtfAnalyzer'),
 };

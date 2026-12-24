@@ -35,6 +35,7 @@ const { NseClient } = require('./clients/NseClient');
 const { BseClient, parseBseSmartSearchHtml } = require('./clients/BseClient');
 const { TradingViewClient, MACRO_TICKERS } = require('./clients/TradingViewClient');
 const { IndiaMtfClient, parseLatestDate } = require('./clients/IndiaMtfClient');
+const { MtfTradingClient, parseMtfTradingPayload } = require('./clients/MtfTradingClient');
 const { BlogspotClient } = require('./clients/BlogspotClient');
 const { ScreenerAuth } = require('./auth/screenerAuth');
 const { ScreenerClient, SCREENER_BASE_URL } = require('./clients/ScreenerClient');
@@ -50,6 +51,7 @@ const bse = new BseClient();
 const screener = new ScreenerClient();
 const tradingview = new TradingViewClient();
 const indiamtf = new IndiaMtfClient();
+const mtfTrading = new MtfTradingClient();
 
 module.exports = {
   // Classes (for DI / custom config)
@@ -64,8 +66,10 @@ module.exports = {
   ScreenerClient,
   TradingViewClient,
   IndiaMtfClient,
+  MtfTradingClient,
   BlogspotClient,
   parseLatestDate,
+  parseMtfTradingPayload,
   // Default singletons
   stockscans,
   nse,
@@ -73,6 +77,7 @@ module.exports = {
   screener,
   tradingview,
   indiamtf,
+  mtfTrading,
   nseSession,
   nseMcpSession,
   // Low-level transport (for adapters)

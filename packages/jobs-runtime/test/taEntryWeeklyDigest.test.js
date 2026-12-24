@@ -55,7 +55,8 @@ describe('taEntryWeeklyDigest', () => {
     });
     expect(email.subject).toContain('TA Entry Weekly');
     expect(email.subject).toContain('GREEN');
-    expect(email.html).toContain('NSE:TEST');
+    expect(email.html).toContain('https://www.stockscans.in/company/NSE%3ATEST');
+    expect(email.html).toContain('>TEST<');
     expect(email.html).toContain('1E / 0P');
   });
 });

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "description": "Stockmarket monorepo — Claude skills registry",
+  "description": "Stockmarket monorepo \u2014 Claude skills registry",
   "base_url": "https://raw.githubusercontent.com/darshan0919/stockmarket/main",
   "_note": "Source of truth for generating registry.json and invoker tables.",
   "shared": [
@@ -1913,10 +1913,10 @@
       "shared": ["skills/development/README.md"],
       "aliases": [
         "create verification skill",
-        "generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform"
+        "generate a project-local verification skill that drives your app the way a user does \u2014 any language, framework, or platform"
       ],
       "source": "external",
-      "description": "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+      "description": "Generate a project-local verification skill that drives your app the way a user does \u2014 any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
     },
     "ps-figure-it-out": {
       "skill_md": "skills/development/ps-figure-it-out/SKILL.md",
@@ -2069,10 +2069,10 @@
       "shared": ["skills/development/README.md"],
       "aliases": [
         "technical writing",
-        "layered technical-writing standard: diátaxis structure, google developer style sentences, ste instruction rules, global english syntax"
+        "layered technical-writing standard: di\u00e1taxis structure, google developer style sentences, ste instruction rules, global english syntax"
       ],
       "source": "external",
-      "description": "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
+      "description": "Layered technical-writing standard: Di\u00e1taxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
     },
     "ps-unslop": {
       "skill_md": "skills/development/ps-unslop/SKILL.md",
@@ -2604,6 +2604,27 @@
         "breakout entry check",
         "pullback entry check",
         "episodic pivot entry"
+      ]
+    },
+    "mtf-analyzer": {
+      "skill_md": "skills/equity-research/mtf-analyzer/SKILL.md",
+      "entry": "stock-api/bin/mtf-analyzer.js",
+      "mode": "bundle",
+      "modules": [
+        "stock-api/src/analyzers/mtfAnalyzer.js",
+        "stock-api/src/clients/MtfTradingClient.js",
+        "stock-api/src/clients/NseClient.js",
+        "stock-api/src/clients/BseClient.js"
+      ],
+      "references": ["docs/mtf-api-schemas.md", "docs/mtf-flush-signal/SPEC.md"],
+      "shared": ["skills/_shared/conventions.md"],
+      "aliases": [
+        "mtf analyzer",
+        "mtf data",
+        "mtf chart",
+        "margin trading facility",
+        "mtf unwind",
+        "did it fall due to mtf"
       ]
     }
   },

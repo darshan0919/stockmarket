@@ -19,7 +19,23 @@ const { loadEnv, argValue, hasFlag } = require('./lib/env');
 const { istDate } = require('./lib/ist');
 const signalLedger = require('./lib/signalLedger');
 const { evaluateRegimeGate } = require('./lib/taEntryTactics');
-const { selectCandidatesFromLedger, scanCorpus, bucketResults } = require('./taEntrySignalsDaily');
+const {
+  selectCandidatesFromLedger,
+  mergeEventCandidates,
+  loadCompanyIndustryMap,
+  loadCatalystSummaries,
+  ensureOhlcvFresh,
+  scanCorpus,
+  bucketResults,
+  formatSectorCell,
+  formatTactics,
+  sectorTone,
+  rsTone,
+  slTone,
+  rsiTone,
+  vduTone,
+  tacticTone,
+} = require('./taEntrySignalsDaily');
 
 const CREATOR = 'ta-entry-weekly-digest';
 
@@ -80,8 +96,8 @@ function aggregateWeeklyReports(reports = []) {
   const repeats = [...byTicker.values()].sort((a, b) => {
     if (b.enterDays !== a.enterDays) return b.enterDays - a.enterDays;
     if (b.pilotDays !== a.pilotDays) return b.pilotDays - a.pilotDays;
-    const slA = a.latest?.gate4?.slPct ?? 99;
-    const slB = b.latest?.gate4?.slPct ?? 99;
+    const slA = a.latest?.risk?.slPct ?? a.latest?.gate4?.slPct ?? 99;
+    const slB = b.latest?.risk?.slPct ?? b.latest?.gate4?.slPct ?? 99;
     return slA - slB;
   });
 
@@ -106,28 +122,47 @@ function formatWeeklyEmail({ asOfDate, sinceDate, source, summary, currentRegime
     ? shown
         .map((row) => {
           const it = row.latest || {};
-          const tactics = (it.activeTactics || []).join(', ') || '—';
+          const codes = it.triggeredCodes || it.activeTactics || [];
+          const tactics = formatTactics(codes) || '—';
+          const rs = it.rs != null ? `${Math.round(it.rs)}` : '—';
           const close = it.close != null ? `₹${it.close.toFixed(1)}` : '—';
-          const sl =
-            it.gate4?.slPrice != null
-              ? `₹${it.gate4.slPrice.toFixed(1)} (${it.gate4.slPct}%)`
-              : '—';
-          const size = it.gate4?.positionSizePct != null ? `${it.gate4.positionSizePct}%` : '—';
-          const rsi = it.gate1?.rsi14 != null ? `${it.gate1.rsi14}` : '—';
-          const vdu = it.gate2?.vduRatio != null ? `${it.gate2.vduRatio}x` : '—';
-          return `<tr>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;font-weight:600;">${esc(row.companyId)}</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:center;">${row.enterDays}E / ${row.pilotDays}P</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;">${esc(tactics)}</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right;">${esc(close)}</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right;">${esc(sl)}</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right;">${esc(size)}</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right;">${esc(rsi)}</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right;">${esc(vdu)}</td>
+          const slPrice = it.risk?.suggestedStop ?? it.gate4?.slPrice ?? null;
+          const slPct = it.risk?.slPct ?? it.gate4?.slPct ?? null;
+          const sl = slPrice != null && slPct != null ? `₹${slPrice.toFixed(1)} (${slPct}%)` : '—';
+          const sizeVal = it.risk?.maxPosPctFor1PctRisk ?? it.gate4?.positionSizePct ?? null;
+          const size = sizeVal != null ? `${sizeVal}%` : '—';
+          const rsiVal = it.metrics?.rsi14 ?? it.gate1?.rsi14 ?? null;
+          const rsi = rsiVal != null ? `${Math.round(rsiVal)}` : '—';
+          const vduVal = it.baseQuality?.vduRatio ?? it.gate2?.vduRatio ?? null;
+          const vdu = vduVal != null ? `${vduVal}x` : '—';
+          const stockUrl = `https://www.stockscans.in/company/${encodeURIComponent(row.companyId)}`;
+          const label = String(row.companyId || '').replace(/^(NSE|BSE):/, '');
+          const cat = it.catalyst;
+          const borderBottom = cat ? 'none' : '1px solid #e5e7eb';
+          const mainRow = `<tr>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};font-weight:600;"><a href="${esc(stockUrl)}" style="color:#1d4ed8;text-decoration:none;" target="_blank" rel="noopener">${esc(label)}</a></td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:center;">${row.enterDays}E / ${row.pilotDays}P</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:center;${sectorTone(it.sectorStatus)}">${esc(formatSectorCell(it))}</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:right;${rsTone(it.rs)}">${esc(rs)}</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};${tacticTone(codes)}">${esc(tactics)}</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:right;">${esc(close)}</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:right;${slTone(slPct)}">${esc(sl)}</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:right;">${esc(size)}</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:right;${rsiTone(rsiVal)}">${esc(rsi)}</td>
+            <td style="padding:6px 6px;border-bottom:${borderBottom};text-align:right;${vduTone(vduVal)}">${esc(vdu)}</td>
+          </tr>`;
+          if (!cat) return mainRow;
+          return `${mainRow}<tr>
+            <td colspan="10" style="padding:0 8px 8px 14px;border-bottom:1px solid #e5e7eb;font-size:11.5px;color:#374151;background:#fafafa;">
+              <details>
+                <summary style="cursor:pointer;color:#1d4ed8;font-weight:600;">Catalysts: ${esc(cat.label)} (${esc(cat.date)})</summary>
+                <div style="margin-top:4px;line-height:1.45;">${esc(cat.summary)}</div>
+              </details>
+            </td>
           </tr>`;
         })
         .join('')
-    : `<tr><td colspan="8" style="padding:10px;color:#6b7280;text-align:center;">No ENTER or PILOT appearances in this window.</td></tr>`;
+    : `<tr><td colspan="10" style="padding:10px;color:#6b7280;text-align:center;">No ENTER or PILOT appearances in this window.</td></tr>`;
 
   const regimeColor =
     currentRegime.gate === 'RED'
@@ -157,14 +192,16 @@ function formatWeeklyEmail({ asOfDate, sinceDate, source, summary, currentRegime
     <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
       <thead>
         <tr style="background:#f9fafb;color:#374151;text-align:left;">
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;">Ticker</th>
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;text-align:center;">Hits</th>
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;">Tactics</th>
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;text-align:right;">Close</th>
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;text-align:right;">Hard SL</th>
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;text-align:right;">1%-Risk Size</th>
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;text-align:right;">RSI</th>
-          <th style="padding:6px 8px;border-bottom:2px solid #d1d5db;text-align:right;">VDU</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;">Ticker</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:center;">Hits</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:center;">Industry Trend</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:right;">RS</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;">Setup Trigger</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:right;">Close</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:right;">Stop Loss</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:right;">Max Size</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:right;">RSI</th>
+          <th style="padding:6px 6px;border-bottom:2px solid #d1d5db;text-align:right;">Vol Ratio</th>
         </tr>
       </thead>
       <tbody>${rowsHtml}</tbody>
@@ -190,7 +227,7 @@ async function main() {
   const sinceDate = new Date(now.getTime() - days * 86400000).toISOString().slice(0, 10);
 
   const activeRows = signalLedger.getStates({ activeOnly: true });
-  const { activeMarketSignals, candidateIds, sourceByTicker } =
+  const { activeMarketSignals, candidateIds, sourceByTicker, rsByTicker, sectorSignalsByIndustry } =
     selectCandidatesFromLedger(activeRows);
   const currentRegime = evaluateRegimeGate(activeMarketSignals);
 
@@ -206,7 +243,19 @@ async function main() {
   let source = 'saved daily digests';
   if (recentReports.length === 0) {
     source = 'live snapshot fallback';
-    const scan = await scanCorpus({ candidateIds, activeMarketSignals, sourceByTicker });
+    await ensureOhlcvFresh({ skipRefresh: hasFlag('--no-refresh', argv) });
+    mergeEventCandidates(candidateIds, sourceByTicker);
+    const industryByTicker = loadCompanyIndustryMap();
+    const catalystByTicker = loadCatalystSummaries();
+    const scan = await scanCorpus({
+      candidateIds,
+      activeMarketSignals,
+      sourceByTicker,
+      rsByTicker,
+      sectorSignalsByIndustry,
+      industryByTicker,
+      catalystByTicker,
+    });
     const buckets = bucketResults(scan.results);
     recentReports = [
       {

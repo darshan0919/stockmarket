@@ -36,7 +36,14 @@ const {
 const execFileAsync = promisify(execFile);
 loadEnv();
 
+if (!process.env.PATH || !process.env.PATH.includes('/opt/homebrew/bin')) {
+  process.env.PATH = '/opt/homebrew/bin:' + (process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin');
+}
+
 const API_KEY = process.env.GEMINI_API_KEY;
+
+const YTDLP_BIN = fs.existsSync('/opt/homebrew/bin/yt-dlp') ? '/opt/homebrew/bin/yt-dlp' : 'yt-dlp';
+const FFMPEG_LOC = fs.existsSync('/opt/homebrew/bin/ffmpeg') ? '/opt/homebrew/bin/ffmpeg' : null;
 
 function parseArgs(argv) {
   const getArg = (flag) => {
@@ -74,12 +81,13 @@ async function downloadYoutubeAudio(videoId) {
     '--audio-format',
     'm4a',
     '--no-playlist',
+    ...(FFMPEG_LOC ? ['--ffmpeg-location', FFMPEG_LOC] : []),
     '-o',
     tmpTemplate,
     `https://www.youtube.com/watch?v=${videoId}`,
   ];
 
-  await execFileAsync('yt-dlp', args, { maxBuffer: 10 * 1024 * 1024 });
+  await execFileAsync(YTDLP_BIN, args, { maxBuffer: 10 * 1024 * 1024, env: process.env });
 
   // Locate the output file (could be .m4a or .opus)
   const dir = path.dirname(tmpTemplate);
@@ -123,12 +131,13 @@ async function downloadXVideoAudio(statusUrl) {
     '--audio-format',
     'm4a',
     '--no-playlist',
+    ...(FFMPEG_LOC ? ['--ffmpeg-location', FFMPEG_LOC] : []),
     '-o',
     tmpTemplate,
     statusUrl,
   ];
 
-  await execFileAsync('yt-dlp', args, { maxBuffer: 10 * 1024 * 1024 });
+  await execFileAsync(YTDLP_BIN, args, { maxBuffer: 10 * 1024 * 1024, env: process.env });
 
   const dir = path.dirname(tmpTemplate);
   const basePrefix = path.basename(tmpTemplate).split('.%(ext)s')[0];
