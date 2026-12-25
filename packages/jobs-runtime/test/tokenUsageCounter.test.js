@@ -97,4 +97,26 @@ describe('tokenUsageCounter (job-keyed, no shared "active job" global — mirror
     tokenUsageCounter.resetJob('job-a');
     expect(tokenUsageCounter.activeJobs()).toEqual(['job-b']);
   });
+
+  test('normalizeModelName collapses aliases, casing, and dated snapshots', () => {
+    expect(tokenUsageCounter.normalizeModelName('flash')).toBe('gemini-flash');
+    expect(tokenUsageCounter.normalizeModelName('flash_lite')).toBe('gemini-flash-lite');
+    expect(tokenUsageCounter.normalizeModelName('pro')).toBe('gemini-pro');
+    expect(tokenUsageCounter.normalizeModelName('inherited')).toBe('agent-session');
+    expect(tokenUsageCounter.normalizeModelName('inherit')).toBe('agent-session');
+    expect(tokenUsageCounter.normalizeModelName('unknown')).toBe('agent-session');
+    expect(tokenUsageCounter.normalizeModelName('Antigravity')).toBe('antigravity-gemini');
+    expect(tokenUsageCounter.normalizeModelName('Gemini (Antigravity)')).toBe('antigravity-gemini');
+    expect(tokenUsageCounter.normalizeModelName('claude-3-5-haiku-20241022')).toBe(
+      'claude-3-5-haiku'
+    );
+    expect(tokenUsageCounter.normalizeModelName('Claude-Sonnet-5')).toBe('claude-sonnet-5');
+    tokenUsageCounter.record('norm-job', { model: 'Antigravity', inputTokens: 100 });
+    tokenUsageCounter.record('norm-job', { model: 'Gemini (Antigravity)', inputTokens: 50 });
+    expect(tokenUsageCounter.getSummary('norm-job').byModel['antigravity-gemini']).toEqual({
+      calls: 2,
+      inputTokens: 150,
+      outputTokens: 0,
+    });
+  });
 });

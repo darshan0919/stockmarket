@@ -110,4 +110,25 @@ describe('reviewInsights', () => {
     const p2 = rev.buildPacket();
     expect(p2.counts.delta.notes).toBe(0); // all seeded before `now`
   });
+
+  test('pendingProposals counts and escalates aged or recurring pending proposals', () => {
+    const pdir = path.join(tmpRoot, '_proposals');
+    fs.mkdirSync(pdir, { recursive: true });
+    fs.writeFileSync(
+      path.join(pdir, '2026-07-01-old-item.md'),
+      '---\nid: prop_old\nstatus: pending\n---\n# Old\n'
+    );
+    fs.writeFileSync(
+      path.join(pdir, '2026-12-24-done-item.md'),
+      '---\nid: prop_done\nstatus: dropped\n---\n# Done\n'
+    );
+    fs.writeFileSync(
+      path.join(pdir, '2026-12-24-recurring.md'),
+      '---\nid: prop_rec\nstatus: pending\nrecurrenceCount: 3\n---\n# Recurring\n'
+    );
+    const p = rev.buildPacket();
+    expect(p.counts.pendingProposals.total).toBe(2);
+    expect(p.counts.pendingProposals.escalated).toBe(2);
+    expect(p.signals.pendingProposals.map((x) => x.id).sort()).toEqual(['prop_old', 'prop_rec']);
+  });
 });

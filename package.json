@@ -98,6 +98,7 @@
     "liquidity-supply-daily": "yarn workspace @stock/jobs liquidity-supply-daily",
     "cycle-indicators": "yarn workspace @stock/jobs cycle-indicators",
     "signal-ledger-digest": "yarn workspace @stock/jobs signal-ledger-digest",
+    "decision-card": "yarn workspace @stock/jobs-runtime decision-card",
     "ta-entry-signals-daily": "yarn workspace @stock/jobs-runtime ta-entry-signals-daily",
     "ta-entry-weekly-digest": "yarn workspace @stock/jobs-runtime ta-entry-weekly-digest",
     "job-report-email": "yarn workspace @stock/jobs job-report-email",

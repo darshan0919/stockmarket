@@ -21,6 +21,26 @@ const { classify } = require('./stockmarketKeywords');
 const CREATOR = 'conversation-capture';
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.bmp']);
 
+// Patterns matching duplicate/administrative wrapper filings that self-describe
+// as carrying no incremental information (Proposal #1: dedup-announcement-wrapper-filings).
+const WRAPPER_DUPLICATE_RE =
+  /\b(duplicate\/near[- ]identical|near[- ]identical (?:re-?upload|copy|filing)|no incremental information|integrated filing|administrative wrapper|re-?upload of (?:the )?(?:same|prior))\b/i;
+
+/**
+ * Return true when an extracted note text explicitly self-identifies as a
+ * duplicate or administrative wrapper filing with no incremental signal.
+ *
+ * @param {string|{text?: string, summary?: string}} noteOrText
+ * @returns {boolean}
+ */
+function isDuplicateWrapperNote(noteOrText) {
+  const txt =
+    typeof noteOrText === 'string'
+      ? noteOrText
+      : `${(noteOrText && noteOrText.text) || ''} ${(noteOrText && noteOrText.summary) || ''}`;
+  return WRAPPER_DUPLICATE_RE.test(txt);
+}
+
 // Stable 8-hex suffix from a session id. Strips a leading "local_" and any
 // non-hex chars first, so Cowork keys like "local_5a88b1ac-a4ff-..." yield the
 // session's real entropy ("5a88b1ac") instead of collapsing to "local_5a".
@@ -227,11 +247,17 @@ function extract(conv, { source = 'cloud', extraKeywords = [], llm = null, now =
     _body: { turns: n.turns },
   };
 
+  const notes = (routed.notes || []).map((note) =>
+    note && typeof note === 'object' && isDuplicateWrapperNote(note)
+      ? { ...note, duplicateWrapper: true }
+      : note
+  );
+
   return {
     isStock: true,
     borderline: cls.borderline,
     conversationDto,
-    notes: routed.notes || [],
+    notes,
     reports: routed.reports || [],
     artifacts: n.artifacts,
     companyIds: allCompanyIds,
@@ -240,4 +266,4 @@ function extract(conv, { source = 'cloud', extraKeywords = [], llm = null, now =
   };
 }
 
-module.exports = { normalize, detectCompanyIds, extract, CREATOR };
+module.exports = { normalize, detectCompanyIds, isDuplicateWrapperNote, extract, CREATOR };

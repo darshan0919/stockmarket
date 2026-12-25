@@ -11,7 +11,7 @@
  * 1. Selecting the next batch of uncaptioned YouTube videos and X-posts media.
  * 2. Downloading lightweight audio stream via yt-dlp (for YouTube & X videos).
  * 3. Downloading image files directly (for X photos/screenshots).
- * 4. Transcribing / describing media via Gemini 2.5 Flash (audio transcription + vision).
+ * 4. Transcribing / describing media via Gemini (default: gemini-helium -> gemini-3.5-flash-lite; audio transcription + vision).
  * 5. Storing transcripts in sharded database via db.saveYoutubeTranscript() and db.saveXPosts().
  * 6. Cleaning up temporary files on disk and in Gemini Files storage.
  *
@@ -30,6 +30,7 @@ const {
   uploadFileToGemini,
   transcribeAudio,
   describeImage,
+  getActiveModel,
   QuotaExhaustedError,
 } = require('./lib/geminiMediaTranscriber');
 
@@ -386,7 +387,7 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
           tweet: (item.text || '').slice(0, 200),
           cls: 'video',
           visionText: text.trim(),
-          visionModel: 'gemini-2.5-flash',
+          visionModel: getActiveModel(),
           visionKind: 'inferred',
         });
       } finally {
@@ -423,7 +424,7 @@ async function processXMediaItem(item, { dryRun = false } = {}) {
           tweet: (item.text || '').slice(0, 200),
           cls: 'chart',
           visionText: text.trim(),
-          visionModel: 'gemini-2.5-flash',
+          visionModel: getActiveModel(),
           visionKind: 'inferred',
         });
       } finally {

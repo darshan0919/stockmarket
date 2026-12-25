@@ -43,6 +43,42 @@ const {
 const { printStorageStatsTable } = require('../lib/storageStats');
 
 const DRIVE_ROOT = process.env.DATA_V2_DRIVE_ROOT || 'StockMarket/data/v2';
+const DRIVE_LIST_TIMEOUT_MS = Number(process.env.DATA_DRIVE_LIST_TIMEOUT_MS || 120000);
+
+/**
+ * Wrapper around `listAllFiles` that logs progress immediately and fails loudly
+ * after `DATA_DRIVE_LIST_TIMEOUT_MS` (default 120s) instead of hanging silently
+ * past remote-shell caps (e.g. 180s device-bridge limit).
+ *
+ * @param {object} drive
+ * @param {string} rootPath
+ * @returns {Promise<Map<string, object>>}
+ */
+async function listRemoteMap(drive, rootPath) {
+  const startedAt = Date.now();
+  console.log(`[data] listing Drive root "${rootPath}" (timeout=${DRIVE_LIST_TIMEOUT_MS}ms)...`);
+  let timer;
+  try {
+    const files = await Promise.race([
+      listAllFiles(drive, rootPath),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(
+              new Error(
+                `Drive listing timed out after ${DRIVE_LIST_TIMEOUT_MS}ms for "${rootPath}" — retry with --files <paths> (targeted mode) or increase DATA_DRIVE_LIST_TIMEOUT_MS.`
+              )
+            ),
+          DRIVE_LIST_TIMEOUT_MS
+        );
+      }),
+    ]);
+    console.log(`[data] listed ${files.length} remote file(s) in ${Date.now() - startedAt}ms.`);
+    return new Map(files.map((f) => [f.driveRel, f]));
+  } finally {
+    clearTimeout(timer);
+  }
+}
 // Local-only folders and scratch/temp patterns live in lib/dataSyncPolicy.js (unit-tested).
 const { NEVER_SYNC } = require('../lib/dataSyncPolicy');
 const IS_COLLECTION = (rel) =>
@@ -212,7 +248,7 @@ async function push(opts = {}) {
   // In targeted mode, skip full-drive scan; rely on sync-state cache + per-file resolution for maximum speed.
   let remote = new Map();
   if (!isTargeted) {
-    remote = new Map((await listAllFiles(drive, DRIVE_ROOT)).map((f) => [f.driveRel, f]));
+    remote = await listRemoteMap(drive, DRIVE_ROOT);
   }
 
   let uploaded = 0,
@@ -327,7 +363,7 @@ async function push(opts = {}) {
 
   // Refresh driveModifiedTime in one listing (needed for future drift detection).
   if (!dryRun && uploaded && !isTargeted) {
-    const fresh = new Map((await listAllFiles(drive, DRIVE_ROOT)).map((f) => [f.driveRel, f]));
+    const fresh = await listRemoteMap(drive, DRIVE_ROOT);
     for (const [rel, entry] of Object.entries(state.files)) {
       const f = fresh.get(rel);
       if (f) {

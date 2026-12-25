@@ -23,6 +23,54 @@ const path = require('path');
 const db = require('../lib/db');
 
 const HEAVY_COMPANY_NOTES = 8; // > this ⇒ a consolidation (rollup) candidate
+const PROPOSAL_ESCALATE_DAYS = 14; // pending older than this ⇒ escalated in review packet
+
+/**
+ * Scan `data/_proposals/*.md` for still-pending proposals and flag items that
+ * have aged past {@link PROPOSAL_ESCALATE_DAYS} or recurred >= 2 times, so
+ * weekly reviews escalate stale items instead of silently re-listing them.
+ *
+ * @param {string} nowIso - reference ISO timestamp
+ * @returns {{total: number, escalated: number, items: Array<Object>}}
+ */
+function pendingProposals(nowIso) {
+  const dir = path.join(db.dataRoot(), '_proposals');
+  if (!fs.existsSync(dir)) return { total: 0, escalated: 0, items: [] };
+  const nowMs = Date.parse(nowIso || Date.now());
+  const items = [];
+  for (const file of fs.readdirSync(dir).sort()) {
+    if (!file.endsWith('.md') || file === 'README.md') continue;
+    const raw = fs.readFileSync(path.join(dir, file), 'utf8');
+    const fmMatch = raw.match(/^---\s*\n([\s\S]*?)\n---/);
+    if (!fmMatch) continue;
+    const fm = fmMatch[1];
+    const get = (k) => {
+      const m = fm.match(new RegExp(`^${k}:\\s*(.+)$`, 'm'));
+      return m ? m[1].trim() : null;
+    };
+    const status = (get('status') || '').toLowerCase();
+    if (status !== 'pending') continue;
+    const fileDateMatch = file.match(/^(\d{4}-\d{2}-\d{2})/);
+    const createdDate = get('lastSeen') || (fileDateMatch ? fileDateMatch[1] : null);
+    const createdMs = createdDate ? Date.parse(createdDate) : NaN;
+    const ageDays = Number.isFinite(createdMs) ? Math.floor((nowMs - createdMs) / 86400000) : null;
+    const recurrenceCount = Number(get('recurrenceCount') || 1) || 1;
+    const escalated =
+      (ageDays !== null && ageDays >= PROPOSAL_ESCALATE_DAYS) || recurrenceCount >= 2;
+    items.push({
+      file,
+      id: get('id') || file.replace(/\.md$/, ''),
+      ageDays,
+      recurrenceCount,
+      escalated,
+    });
+  }
+  return {
+    total: items.length,
+    escalated: items.filter((x) => x.escalated).length,
+    items,
+  };
+}
 
 function ledgerPath() {
   return path.join(db.dataRoot(), '_meta', 'review-ledger.json');
@@ -93,9 +141,12 @@ function buildPacket() {
   for (const p of prompts)
     intentHist[p.intent || 'unknown'] = (intentHist[p.intent || 'unknown'] || 0) + 1;
 
+  const now = new Date().toISOString();
+  const pending = pendingProposals(now);
+
   return {
     windowSince: since,
-    now: new Date().toISOString(),
+    now,
     counts: {
       total: {
         notes: notes.length,
@@ -108,6 +159,10 @@ function buildPacket() {
         reports: deltaReports.length,
         prompts: deltaPrompts.length,
         conversations: deltaConvs.length,
+      },
+      pendingProposals: {
+        total: pending.total,
+        escalated: pending.escalated,
       },
     },
     delta: {
@@ -142,6 +197,8 @@ function buildPacket() {
       intentHistogram: intentHist,
       // → consolidation (rollup) candidates to keep context lean
       heavyCompanies,
+      // → stale/recurring pending proposals that need triage instead of silent re-listing
+      pendingProposals: pending.items,
     },
   };
 }
@@ -166,4 +223,10 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildPacket, promptClusters, loadLedger, HEAVY_COMPANY_NOTES };
+module.exports = {
+  buildPacket,
+  promptClusters,
+  pendingProposals,
+  loadLedger,
+  HEAVY_COMPANY_NOTES,
+};

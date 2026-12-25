@@ -124,4 +124,30 @@ describe('conversationExtractor.extract', () => {
       expect(a).toHaveProperty('kind');
     }
   });
+
+  test('isDuplicateWrapperNote detects and tags duplicate/administrative wrapper filings', () => {
+    expect(
+      ex.isDuplicateWrapperNote('Duplicate/near-identical re-upload of Q1 press release')
+    ).toBe(true);
+    expect(
+      ex.isDuplicateWrapperNote({ text: 'Integrated filing — no incremental information' })
+    ).toBe(true);
+    expect(ex.isDuplicateWrapperNote({ text: 'Won ₹450 Cr order for 200 MW solar EPC' })).toBe(
+      false
+    );
+    const llm = {
+      summarize: () => 'summary',
+      route: () => ({
+        notes: [
+          { type: 'announcement', text: 'Integrated filing copy — no incremental information' },
+          { type: 'chat-insight', text: 'Margins expanded 180 bps YoY' },
+        ],
+        reports: [],
+        companyIds: ['NSE:ANANDRATHI'],
+      }),
+    };
+    const r = ex.extract(bwName('Swaraj Engines'), { source: 'cloud', now: NOW, llm });
+    expect(r.notes[0].duplicateWrapper).toBe(true);
+    expect(r.notes[1].duplicateWrapper).toBeUndefined();
+  });
 });

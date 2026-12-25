@@ -19,20 +19,31 @@ Show the 3-5 `questionsFirst` tweets verbatim (date + link). Ask Darshan:
 > patch it prints. Show him, briefly: which lenses he used, which he missed, and one example question
 > per missed lens (from the engine's set). Lean on his `learnerBlindSpots` in later steps.
 
-## 2. Teach-back brief (≤ 5-minute read)
+## 2. Teach-back brief (≤ 5-minute read — tutor mode, not answer box)
 
-5-8 rules max, most-cited and newest first. For each:
+5-8 rules max, most-cited and newest first. Before revealing each rule's verdict, run a quick
+**attempt-first** nudge on 1-2 representative tweets ("What would you do here, and why?") and give
+the smallest hint if stuck — only reveal the rule once Darshan attempts it (avoids the fluency
+illusion and the answer-crutch trap). Then present:
 
 - the rule in one line · 1-2 verbatim tweets with date + link · when it applies / when it doesn't
   (from L5 answers) · how it can lose money (L7) · newer vs older view if they conflict (L6).
 - If a follower asked about it, show "Follower asked … → he answered …" (the expert's own Q&A).
   Mark inferred items `(inferred)`. Never present a tweet as a recommendation.
 
-## 3. Quiz (retrieval practice)
+## 3. Quiz (retrieval practice + missed-item tracking)
 
 5 questions with the quiz widget (`mcp__widgets__quiz_display_v0`) built from real scenarios in his
-tweets ("Stock X: low float, no concalls, strong chart — what does he do?"). Include 1-2 items from
-earlier modules (spacing/interleaving) once ≥2 modules are done.
+tweets ("Stock X: low float, no concalls, strong chart — what does he do?"). Ask one at a time
+without revealing answers until Darshan replies; mix easy and hard. Track any missed questions and
+bring them back at the end of the session (and in future modules). Include 1-2 items from earlier
+modules (spacing/interleaving) once ≥2 modules are done.
+
+## 3b. Role-reversal teach-back (optional, high-leverage)
+
+Before stances, pick the single densest rule in the module and flip roles: ask Darshan to explain
+it as if to a curious beginner, and interrupt with "why?" wherever a gap or vague term appears.
+Every gap caught either becomes a learning insight or a new L1/L4/L5 question for the frontier.
 
 ## 4. Grilling rounds — the frontier
 
@@ -54,6 +65,13 @@ with SOIC/Anil Lamba.
 For every rule-kind unit shown: adopt / adapt (with his edit → `userNote`) / reject / unsure.
 Write `{id, type: "kb-unit", sourceKey, userStance, userNote}` lines and persist with `--patch`.
 If a newer unit supersedes an older one, patch the older one `{status: "superseded", supersededBy}`.
+
+## 5b. Solo test & spaced review (anti-fluency-illusion)
+
+Close the teaching portion with **one solo test**: give a realistic ticker/scenario (without hints)
+and have Darshan apply the module's rules completely on his own. Then emit up to **10 compact
+flashcards** (hardest and missed items first) tagged for review at **+1, +3, +7, and +16 days** so
+future sessions can pull them back on schedule.
 
 ## 6. Close
 

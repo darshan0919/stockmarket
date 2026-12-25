@@ -70,6 +70,7 @@
     "backtest:clubbed": "node backtestEngine.js --mode clubbed",
     "backtest:all": "node backtestEngine.js --mode all",
     "signal-ledger-digest": "node signalLedgerDigest.js",
+    "decision-card": "node decisionCard.js",
     "job-report-email": "node jobReportEmail.js",
     "record-job-failure": "node recordJobFailure.js",
     "audit-job-failures": "node scripts/auditJobFailures.js",

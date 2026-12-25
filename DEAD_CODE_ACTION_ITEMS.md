@@ -1,8 +1,8 @@
 # Dead Code & Coding Practice Action Items
 
-> **Last Updated:** 2026-12-23T17:44:26.989Z
+> **Last Updated:** 2026-12-24T23:00:30.828Z
 > **Status:** Automated Scan Completed
-> **Active Action Items:** 30
+> **Active Action Items:** 31
 
 ---
 
@@ -12,7 +12,7 @@
 | :--- | :---: | :---: |
 | **Committed Stray Artifact** | 1 | High/Medium |
 | **Unused File** | 3 | High/Medium |
-| **Unreferenced Non-Code File** | 25 | High/Medium |
+| **Unreferenced Non-Code File** | 26 | High/Medium |
 | **Data Directory Hanging Node** | 1 | High/Medium |
 
 ## 🗂️ Whole-Directory Findings (sorted by file count — check these first)
@@ -21,6 +21,7 @@
 | :--- | :---: | :--- | :--- |
 | `cache/` | 106 | Unreferenced Non-Code File | `[VERIFY] cache/ — confirm unused, then delete or relocate` |
 | `packages/jobs-runtime/data/` | 8 | Unreferenced Non-Code File | `[VERIFY] packages/jobs-runtime/data/ — confirm unused, then delete or relocate` |
+| `scripts/metrics/__pycache__/` | 1 | Unreferenced Non-Code File | `[VERIFY] scripts/metrics/__pycache__/ — confirm unused, then delete or relocate` |
 
 ---
 
@@ -64,145 +65,151 @@ The following items were identified by analyzing scheduled jobs, skills, workspa
 - **Details:** Every file that exists under packages/jobs-runtime/data/ (recursively, 8 total) is not referenced by any reachable code. Full file list: packages/jobs-runtime/data/runs/gainers_why_20261022.json, packages/jobs-runtime/data/runs/gainers_why_20261023.json, packages/jobs-runtime/data/runs/gainers_why_20261029.json, packages/jobs-runtime/data/runs/new_policy_events.json, packages/jobs-runtime/data/runs/policy-events-new.json, packages/jobs-runtime/data/runs/temp_cycle_add.json, packages/jobs-runtime/data/runs/temp_macro_readings.json, packages/jobs-runtime/data/scratch_policy_event.json
 - **Recommended Action:** `[VERIFY] packages/jobs-runtime/data/ — confirm unused, then delete or relocate`
 
-### 7. [Low] Investigate unreferenced file .mcp.json
+### 7. [Low] Investigate unreferenced folder scripts/metrics/__pycache__/ (1 files, all unreferenced)
+- **Category:** Unreferenced Non-Code File
+- **Target File:** [`scripts/metrics/__pycache__`](file:///Users/darshanpatel/code/stockmarket/scripts/metrics/__pycache__)
+- **Details:** Every file that exists under scripts/metrics/__pycache__/ (recursively, 1 total) is not referenced by any reachable code. Full file list: scripts/metrics/__pycache__/track_invocation.cpython-315.pyc
+- **Recommended Action:** `[VERIFY] scripts/metrics/__pycache__/ — confirm unused, then delete or relocate`
+
+### 8. [Low] Investigate unreferenced file .mcp.json
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`.mcp.json`](file:///Users/darshanpatel/code/stockmarket/.mcp.json)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] .mcp.json — confirm unused, then delete or relocate`
 
-### 8. [Low] Investigate unreferenced file Forward_Guidance_20261011.xlsx
+### 9. [Low] Investigate unreferenced file Forward_Guidance_20261011.xlsx
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`Forward_Guidance_20261011.xlsx`](file:///Users/darshanpatel/code/stockmarket/Forward_Guidance_20261011.xlsx)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] Forward_Guidance_20261011.xlsx — confirm unused, then delete or relocate`
 
-### 9. [Low] Investigate unreferenced file Forward_Guidance_20261012.xlsx
+### 10. [Low] Investigate unreferenced file Forward_Guidance_20261012.xlsx
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`Forward_Guidance_20261012.xlsx`](file:///Users/darshanpatel/code/stockmarket/Forward_Guidance_20261012.xlsx)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] Forward_Guidance_20261012.xlsx — confirm unused, then delete or relocate`
 
-### 10. [Low] Investigate unreferenced file Forward_Guidance_20261014.xlsx
+### 11. [Low] Investigate unreferenced file Forward_Guidance_20261014.xlsx
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`Forward_Guidance_20261014.xlsx`](file:///Users/darshanpatel/code/stockmarket/Forward_Guidance_20261014.xlsx)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] Forward_Guidance_20261014.xlsx — confirm unused, then delete or relocate`
 
-### 11. [Low] Investigate unreferenced file PEAD_Ranking_Upcoming_Results_20261014.xlsx
+### 12. [Low] Investigate unreferenced file PEAD_Ranking_Upcoming_Results_20261014.xlsx
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`PEAD_Ranking_Upcoming_Results_20261014.xlsx`](file:///Users/darshanpatel/code/stockmarket/PEAD_Ranking_Upcoming_Results_20261014.xlsx)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] PEAD_Ranking_Upcoming_Results_20261014.xlsx — confirm unused, then delete or relocate`
 
-### 12. [Low] Investigate unreferenced file _pe_tmp.json
+### 13. [Low] Investigate unreferenced file _pe_tmp.json
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`packages/jobs-runtime/_pe_tmp.json`](file:///Users/darshanpatel/code/stockmarket/packages/jobs-runtime/_pe_tmp.json)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] packages/jobs-runtime/_pe_tmp.json — confirm unused, then delete or relocate`
 
-### 13. [Low] Investigate unreferenced file NSE_KANOHAR_DRHP_2026-01-23.pdf
+### 14. [Low] Investigate unreferenced file NSE_KANOHAR_DRHP_2026-01-23.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_KANOHAR_DRHP_2026-01-23.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_KANOHAR_DRHP_2026-01-23.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_KANOHAR_DRHP_2026-01-23.pdf — confirm unused, then delete or relocate`
 
-### 14. [Low] Investigate unreferenced file NSE_KANOHAR_PPT_202609.pdf
+### 15. [Low] Investigate unreferenced file NSE_KANOHAR_PPT_202609.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_KANOHAR_PPT_202609.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_KANOHAR_PPT_202609.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_KANOHAR_PPT_202609.pdf — confirm unused, then delete or relocate`
 
-### 15. [Low] Investigate unreferenced file NSE_KANOHAR_Result_202609.pdf
+### 16. [Low] Investigate unreferenced file NSE_KANOHAR_Result_202609.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_KANOHAR_Result_202609.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_KANOHAR_Result_202609.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_KANOHAR_Result_202609.pdf — confirm unused, then delete or relocate`
 
-### 16. [Low] Investigate unreferenced file NSE_MRPL_Result_202506.pdf
+### 17. [Low] Investigate unreferenced file NSE_MRPL_Result_202506.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Result_202506.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Result_202506.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Result_202506.pdf — confirm unused, then delete or relocate`
 
-### 17. [Low] Investigate unreferenced file NSE_MRPL_Result_202509.pdf
+### 18. [Low] Investigate unreferenced file NSE_MRPL_Result_202509.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Result_202509.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Result_202509.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Result_202509.pdf — confirm unused, then delete or relocate`
 
-### 18. [Low] Investigate unreferenced file NSE_MRPL_Result_202512.pdf
+### 19. [Low] Investigate unreferenced file NSE_MRPL_Result_202512.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Result_202512.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Result_202512.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Result_202512.pdf — confirm unused, then delete or relocate`
 
-### 19. [Low] Investigate unreferenced file NSE_MRPL_Result_202603.pdf
+### 20. [Low] Investigate unreferenced file NSE_MRPL_Result_202603.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Result_202603.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Result_202603.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Result_202603.pdf — confirm unused, then delete or relocate`
 
-### 20. [Low] Investigate unreferenced file NSE_MRPL_Result_202606.pdf
+### 21. [Low] Investigate unreferenced file NSE_MRPL_Result_202606.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Result_202606.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Result_202606.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Result_202606.pdf — confirm unused, then delete or relocate`
 
-### 21. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202403.pdf
+### 22. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202403.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Transcript_202403.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Transcript_202403.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Transcript_202403.pdf — confirm unused, then delete or relocate`
 
-### 22. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202503.pdf
+### 23. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202503.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Transcript_202503.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Transcript_202503.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Transcript_202503.pdf — confirm unused, then delete or relocate`
 
-### 23. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202506.pdf
+### 24. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202506.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Transcript_202506.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Transcript_202506.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Transcript_202506.pdf — confirm unused, then delete or relocate`
 
-### 24. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202509.pdf
+### 25. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202509.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Transcript_202509.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Transcript_202509.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Transcript_202509.pdf — confirm unused, then delete or relocate`
 
-### 25. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202512.pdf
+### 26. [Low] Investigate unreferenced file NSE_MRPL_Transcript_202512.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_MRPL_Transcript_202512.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_MRPL_Transcript_202512.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_MRPL_Transcript_202512.pdf — confirm unused, then delete or relocate`
 
-### 26. [Low] Investigate unreferenced file NSE_SUPRIYA_PPT_202603.pdf
+### 27. [Low] Investigate unreferenced file NSE_SUPRIYA_PPT_202603.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_SUPRIYA_PPT_202603.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_SUPRIYA_PPT_202603.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_SUPRIYA_PPT_202603.pdf — confirm unused, then delete or relocate`
 
-### 27. [Low] Investigate unreferenced file NSE_SUPRIYA_PPT_202606.pdf
+### 28. [Low] Investigate unreferenced file NSE_SUPRIYA_PPT_202606.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_SUPRIYA_PPT_202606.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_SUPRIYA_PPT_202606.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_SUPRIYA_PPT_202606.pdf — confirm unused, then delete or relocate`
 
-### 28. [Low] Investigate unreferenced file NSE_SUPRIYA_Result_202606.pdf
+### 29. [Low] Investigate unreferenced file NSE_SUPRIYA_Result_202606.pdf
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`stock_documents/NSE_SUPRIYA_Result_202606.pdf`](file:///Users/darshanpatel/code/stockmarket/stock_documents/NSE_SUPRIYA_Result_202606.pdf)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] stock_documents/NSE_SUPRIYA_Result_202606.pdf — confirm unused, then delete or relocate`
 
-### 29. [Low] Investigate unreferenced file test_audio.mp3
+### 30. [Low] Investigate unreferenced file test_audio.mp3
 - **Category:** Unreferenced Non-Code File
 - **Target File:** [`test_audio.mp3`](file:///Users/darshanpatel/code/stockmarket/test_audio.mp3)
 - **Details:** Non-code file path/name not referenced by any reachable code.
 - **Recommended Action:** `[VERIFY] test_audio.mp3 — confirm unused, then delete or relocate`
 
-### 30. [Medium] Verify data/scratch is actually orphaned
+### 31. [Medium] Verify data/scratch is actually orphaned
 - **Category:** Data Directory Hanging Node
 - **Target File:** [`data/scratch`](file:///Users/darshanpatel/code/stockmarket/data/scratch)
 - **Details:** No data-layer file (db.js/jsonlStore.js/wrapper) or data-layer consumer references this collection name ('scratch'). Either it's genuinely orphaned scratch/backup data, or something is reading/writing it by a path pattern this scan cannot statically detect (verify manually before deleting).

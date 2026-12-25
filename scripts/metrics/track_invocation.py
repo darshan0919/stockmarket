@@ -46,7 +46,7 @@ def parse_args():
         required=True,
         help=(
             "Exact model string of the model that executed this invocation's LLM "
-            "steps (e.g. claude-sonnet-5, claude-opus-5, gemini-2.5-pro) — read from "
+            "steps (e.g. claude-sonnet-5, claude-opus-5, gemini-helium) — read from "
             "the running context, never hardcoded. Also the value any DTO this "
             "invocation writes should use for its modelUsed field "
             "(skills/tooling/output-dto-standard/SKILL.md)."
@@ -101,8 +101,9 @@ def main():
     # this repo's job SKILL.md files today.
     job_name = os.environ.get("STOCKMARKET_JOB_NAME") or args.name
 
+    estimation_mode = "heuristic_with_files" if total_chars > 0 else "heuristic_fallback"
     note = (
-        f"estimated via track_invocation.py (char-count heuristic: "
+        f"estimated via track_invocation.py (mode={estimation_mode}; "
         f"{total_chars} context chars across {len(file_list)} file(s), "
         f"{args.output_words} estimated output words)"
     )

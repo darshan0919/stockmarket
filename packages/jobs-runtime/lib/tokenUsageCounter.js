@@ -37,6 +37,34 @@
 const byJob = new Map();
 
 /**
+ * Normalize inconsistent free-form model labels into canonical keys so
+ * token-usage aggregations don't fracture across aliases (`flash`, `Flash`,
+ * `inherited`, `Gemini (Antigravity)`, dated snapshots, etc.).
+ *
+ * @param {string|undefined|null} raw
+ * @returns {string}
+ */
+function normalizeModelName(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return 'agent-session';
+  const low = s.toLowerCase();
+  if (low === 'unknown' || low === 'inherit' || low === 'inherited') return 'agent-session';
+  if (low === 'flash') return 'gemini-flash';
+  if (low === 'flash_lite' || low === 'flash-lite') return 'gemini-flash-lite';
+  if (low === 'pro') return 'gemini-pro';
+  if (
+    low === 'antigravity' ||
+    low === 'antigravity-gemini' ||
+    low === 'gemini (antigravity)' ||
+    low === 'gemini'
+  ) {
+    return 'antigravity-gemini';
+  }
+  if (/^claude-3-5-haiku-\d{8}$/.test(low)) return 'claude-3-5-haiku';
+  return low;
+}
+
+/**
  * Record one self-reported usage observation for a job.
  * @param {string} job - job name this observation is attributed to. A
  *   falsy job is a silent no-op, same as apiUsageCounter.record — tracking
@@ -44,16 +72,15 @@ const byJob = new Map();
  *   didn't resolve a job name.
  * @param {Object} opts
  * @param {string} [opts.model] - model id/label (e.g. 'claude-sonnet-5',
- *   'agent-session'). Defaults to 'agent-session' — self-reported usage
- *   from an agent-executed skill run rarely maps to one exact model id the
- *   way a direct API call would, so an explicit generic default is used
- *   rather than guessing one.
+ *   'agent-session'). Normalized via {@link normalizeModelName}. Defaults to
+ *   'agent-session' — self-reported usage from an agent-executed skill run
+ *   rarely maps to one exact model id the way a direct API call would.
  * @param {number} [opts.inputTokens] - non-negative integer, defaults 0.
  * @param {number} [opts.outputTokens] - non-negative integer, defaults 0.
  */
 function record(job, { model, inputTokens = 0, outputTokens = 0 } = {}) {
   if (!job) return;
-  const key = model || 'agent-session';
+  const key = normalizeModelName(model);
   const jobMap = byJob.get(job) || new Map();
   const entry = jobMap.get(key) || { calls: 0, inputTokens: 0, outputTokens: 0 };
   entry.calls += 1;
@@ -95,4 +122,12 @@ function reset() {
   byJob.clear();
 }
 
-module.exports = { record, totalTokens, getSummary, activeJobs, resetJob, reset };
+module.exports = {
+  record,
+  normalizeModelName,
+  totalTokens,
+  getSummary,
+  activeJobs,
+  resetJob,
+  reset,
+};

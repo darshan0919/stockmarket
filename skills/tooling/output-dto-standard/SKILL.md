@@ -57,9 +57,9 @@ synthesis, classification-by-prompt, or writing (as opposed to deterministic cod
 arithmetic, sorting, regex/keyword matching, template rendering, API/file I/O), the
 record MUST also carry:
 
-| Field       | Type   | Meaning                                                                                                                                         |
-| ----------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `modelUsed` | string | The exact model string that generated the LLM-authored content in this record, e.g. `"claude-sonnet-5"`, `"claude-opus-5"`, `"gemini-2.5-pro"`. |
+| Field       | Type   | Meaning                                                                                                                                        |
+| ----------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modelUsed` | string | The exact model string that generated the LLM-authored content in this record, e.g. `"claude-sonnet-5"`, `"claude-opus-5"`, `"gemini-helium"`. |
 
 Rules:
 

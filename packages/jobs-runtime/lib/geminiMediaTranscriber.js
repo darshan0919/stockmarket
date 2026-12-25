@@ -10,10 +10,19 @@ if (!API_KEY) {
   process.exit(1);
 }
 
-const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-helium';
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 const MODEL_CHAIN = [...new Set([PRIMARY_MODEL, FALLBACK_MODEL].filter(Boolean))];
 let activeModelIdx = 0;
+
+/**
+ * Return the currently active Gemini model name in the fallback chain.
+ *
+ * @returns {string} Active model identifier (e.g. 'gemini-helium').
+ */
+function getActiveModel() {
+  return MODEL_CHAIN[activeModelIdx] || PRIMARY_MODEL;
+}
 
 class QuotaExhaustedError extends Error {
   constructor(message, { retryAfterSec = null, exhaustedModels = [] } = {}) {
@@ -294,4 +303,5 @@ module.exports = {
   buildTranscriptionPrompt,
   QuotaExhaustedError,
   MODEL_CHAIN,
+  getActiveModel,
 };

@@ -362,6 +362,30 @@ Adding a new skill from either pack later: copy its folder into
 `skills/development/README.md`'s matching section — then run
 `yarn antigravity:sync && yarn dead-code:scan` per §9.
 
+## 13. Cognitive & Analytical Rules (10 Mental Models)
+
+Apply these 10 mental models across both **equity research / investment analysis** and **engineering / architecture** in this repository:
+
+1. **Janusian Thinking** — Hold two opposite theses at once without picking a side too early (*"What if the opposite is also true?"*). In research: pair bull and bear drivers side-by-side before concluding. In code: weigh competing designs before locking in.
+2. **Second-Order Thinking** — Trace consequences beyond the immediate result (*"And then what happens after that?"*). In research: trace margin/capex/working-capital knock-on effects. In code: trace downstream callers, data-layer impact, and scheduled-job side effects.
+3. **Inversion** — Start from failure modes and work backward to avoid them (*"How could this go wrong?"*). In research: identify thesis-breakers, governance red flags, and downside scenarios first. In code: design around edge cases, race conditions, and failure paths.
+4. **First Principles** — Strip away borrowed opinions and assumptions down to verified facts (*"What do I know is true here, and what am I just assuming?"*). Verify against primary filings (`[R/D/E]`) and actual code/tests rather than consensus or memory.
+5. **Steelmanning** — Construct the strongest possible version of the opposing view before disagreeing (*"Did I get that right?"*). Stress-test every BUY/HOLD thesis against the strongest bear case, and every architectural choice against its strongest alternative.
+6. **Negative Capability** — Stay calm inside uncertainty without forcing a premature answer (*"Can I stay with this a little longer?"*). When data is incomplete or noisy, tag gaps explicitly instead of guessing.
+7. **Lateral Thinking** — Approach problems from the side when the direct route is blocked (*"What if the usual way is not the only way?"*). Look for non-obvious data sources, adjacent peers, or simpler architectural seams.
+8. **Systems Thinking** — Map feedback loops and connections rather than isolated causes (*"What else is this connected to, and what does it affect?"*). Connect unit economics, sector cycles, and capital allocation; connect `screener-api`, `stock-api`, `jobs-runtime`, and `skills/`.
+9. **Beginner's Mind** — Look at familiar companies, filings, or code as if for the first time (*"What would I notice if this were new?"*). Question long-held assumptions and stale heuristics.
+10. **Metacognition** — Audit your own reasoning and assumptions (*"How did I get to that, and what did I assume?"*). Check for confirmation bias, anchoring, or unverified premises before finalizing any report or diff.
+
+#### Metacognition Protocol (6 Operational Habits)
+
+1. **Predict & Review (Calibration)** — State explicit predictions (e.g., PEAD/earnings estimates, model targets, bug root-cause hypotheses) before checking results, then compare against actuals and track the calibration gap.
+2. **Strategic Questioning** — Pause mid-task and answer with observable evidence (not gut feel): *What strategy am I using? Is it working? What evidence supports that? What will the consequence be?*
+3. **3-Line Reflection** — After major analyses, trades, or refactors, log: *What worked? What didn't? What next?*—and verify the prior "next" was executed.
+4. **Specific Feedback Loops** — Request and give feedback on the **task**, **process**, or **self-regulation** (e.g., *"Which assumption or line broke?"*), never vague praise.
+5. **Process Goals & Checkpoints** — Pair outcome targets with controllable process goals, and stop at planned checkpoints to review *strategy*, not just volume completed.
+6. **Notice, Label, Return** — Catch rabbit-holing, confirmation bias, or drift early, label it explicitly, and return to the primary objective.
+
 ### Future sync enforcement
 
 Whenever modifying or adding any coding rule:

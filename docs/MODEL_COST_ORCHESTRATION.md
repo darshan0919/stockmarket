@@ -345,7 +345,61 @@ Independent of Gemini, these convert model tokens into deterministic code:
 
 ### Sources
 
-- Gemini 2.5 Flash capabilities/context: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash
+- Gemini 2.5 Flash capabilities/context (legacy baseline): https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash
 - Gemini API pricing (Flash / Flash-Lite / Batch, PDF-as-image billing): https://ai.google.dev/gemini-api/docs/pricing
 - Flash-Lite: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite
-- Repo (verified in place): `screener-api/src/core/api/geminiClient.js`, `geminiApi.js`, skill/job SKILL.md files under `skills/` and `jobs/Scheduled/`.
+- Google 2026 AI Tips roundup (Tips #31, #32, #33): https://x.com/NewsFromGoogle/article/2135763894199050439
+- Gemini Docs MCP & Agent Skills: https://aistudio.google.com/docs/coding-agents
+- Gemini API File Slicing Controls: https://blog.google/innovation-and-ai/technology/developers-tools/file-slicing-controls/
+- Gemma 4 Open Models (Apache 2.0): https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/
+- Repo (verified in place): `packages/jobs-runtime/lib/geminiMediaTranscriber.js`, `packages/jobs-runtime/lib/learnystArtifactProcessor.js`, `packages/jobs-runtime/mediaTranscriptBatchWorker.js`, skill/job `SKILL.md` files under `skills/` and `jobs/Scheduled/`.
+
+---
+
+## 9. 2026 Gemini Platform Audit & Updates (Tips #31, #32, #33)
+
+Added 2026-12-25 from Google's 2026 roundup ([70 tips article](https://x.com/NewsFromGoogle/article/2135763894199050439)).
+
+### 9a. Tip #31 — Gemini Docs MCP, Agent Skills & Current Model Audit
+
+The `gemini-api_gemini-api-docs` MCP server and `gemini-api-cli` / `gemini-api-dev` skills are installed in this Antigravity workspace. Use them instead of relying on model training-cutoff memory whenever touching Gemini API code.
+
+**Audit & migration status (deprecated `gemini-2.5-*` — migrated 2026-12-25):**
+
+| File                                                          | Previous Reference                   | Current State (Budget-Conscious Default)                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/jobs-runtime/lib/geminiMediaTranscriber.js:13`      | `PRIMARY_MODEL = 'gemini-2.5-flash'` | Migrated to `gemini-helium` (fast, token-efficient, free-tier friendly) → fallback `gemini-3.5-flash-lite` (high throughput, lowest cost). Env overrides `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL` preserved so callers only escalate (e.g. to `gemini-4-neon`) when required. Added `getActiveModel()`. |
+| `packages/jobs-runtime/mediaTranscriptBatchWorker.js:389,426` | `visionModel: 'gemini-2.5-flash'`    | Migrated to `visionModel: getActiveModel()` so recorded provenance always matches the actual model used.                                                                                                                                                                                                |
+| `skills/tooling/output-dto-standard/SKILL.md:62`              | Example `"gemini-2.5-pro"`           | Updated example to `"gemini-helium"`.                                                                                                                                                                                                                                                                   |
+| `scripts/metrics/track_invocation.py:49`                      | Help text example `gemini-2.5-pro`   | Updated help text example to `gemini-helium`.                                                                                                                                                                                                                                                           |
+
+**Model selection by requirement (avoid over-budgeting):**
+
+- Routine extraction / transcription / image tagging: `gemini-helium` → `gemini-3.5-flash-lite` fallback (existing `fetch` transport kept intentionally — zero extra CLI dependency, no breaking response-shape change).
+- High-stakes / complex reasoning (only when explicitly needed): escalate via `GEMINI_MODEL=gemini-4-neon` (or `gemini-4-carbon` for hardest coding).
+
+> **Governance note:** Per the §4 standing rule (2026-09-04), new jobs/skills should **not** add new API-key-based LLM calls. Treat the audit table above as maintenance for the existing legacy media-transcriber utility and documentation examples only.
+
+### 9b. Tip #32 — Gemini API File Slicing Controls (Token Cost Reduction)
+
+Instead of converting entire PDFs/Office files/videos into full-file uploads or client-side splits (`pdftotext`, `ffmpeg`), **Gemini API file slicing** passes the file once (via Files API URI) and inspects only the requested slice — billing tokens only for what Gemini reads.
+
+| File Type         | Slice Controls                                                                                                             | Best Pattern for This Repo                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PDF / DOCX / PPTX | `start_page` / `end_page` (1-indexed), content layer (`page_text` vs `page_image`), resolution (`low` / `medium` / `high`) | **Skim & Zoom**: read text layer or TOC first, then request `page_image` (`medium`/`high`) only on financial tables, capex slides, or charts.              |
+| XLSX / ODS        | Worksheet tab/index, A1 cell range (`VisibleCells`), layer (`data` vs `formulas` vs `visual`)                              | Pull only the target financial statement tab/range instead of dumping an entire workbook (`learnystArtifactProcessor.js`).                                 |
+| Audio / Video     | Start/end time offsets, layer (`transcript`, `audio`, `frames`), custom FPS (up to 24 fps) & frame resolution              | For long concalls/lectures, request `transcript` or targeted timestamp segments instead of uploading full audio/video bytes (`geminiMediaTranscriber.js`). |
+
+**In agent sessions:** Antigravity's built-in `read_file` tool already exposes these exact slicing knobs (`DocumentOptions`, `SpreadsheetOptions`, `AudioOptions`, `VideoOptions`). Prefer sliced reads over reading entire large filings or spreadsheets into context.
+
+### 9c. Tip #33 — Gemma 4 Offline Local Models (Zero-Cost Option)
+
+For zero-API-cost, offline classification/extraction experiments on local hardware (Apache 2.0):
+
+| Model Size                    | Hardware Fit                             | Potential Repo Use                                                                                   |
+| ----------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `E2B` / `E4B`                 | Edge / lightweight                       | Quick local tagging/classification experiments                                                       |
+| `12B`                         | Laptop with 16 GB VRAM or unified memory | Offline extraction from sanitized text/notes, privacy-sensitive runs                                 |
+| `26B MoE` / `31B` (quantized) | Consumer GPU / high-RAM workstation      | Local coding assistant or batch verbatim extraction (keep deterministic validation rules from §1–§5) |
+
+Available via Hugging Face, Kaggle, or Ollama. Do not route high-stakes investment verdicts or stored thesis decisions to unverified local models (same credibility asymmetry as §7).
