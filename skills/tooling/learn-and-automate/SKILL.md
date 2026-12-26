@@ -67,11 +67,13 @@ rule count, date span) and the follower-question counts per topic; recommend the
 ## session — Phase 6 (one module per session)
 
 Follow `references/session_protocol.md` exactly: open → **questions first** (Darshan writes his own
-questions before any teaching; `lens-score`) → teach-back brief → quiz → **grilling rounds on the
-frontier** → stances → close. Question engine rules: `references/question_lenses.md`; how to find
-answers: `references/answer_ladder.md`. Generate wide, answer most yourself with citations, surface
-only decisions / low-confidence leftovers / teaching items. A module is done only when its frontier is
-empty (answered, decided or parked with reason).
+questions before any teaching; `lens-score`) → **attempt-first** teach-back brief → one-at-a-time quiz
+(track misses) → **role-reversal teach-back** (beginner interrupts with "why?") → **grilling rounds on the
+frontier** → stances → **solo test** (unassisted) + up to 10 spaced-review cards tagged **+1 / +3 / +7 / +16 days** → close.
+Question engine rules: `references/question_lenses.md`; how to find answers: `references/answer_ladder.md`.
+Generate wide, answer most yourself with citations, surface only decisions / low-confidence leftovers / teaching items.
+A module is done only when its frontier is empty (answered, decided or parked with reason).
+_(For one-off single-tweet/article/book lessons instead of a full multi-session handle corpus, follow `docs/TWEET_LEARNINGS_LEDGER.md` and `AGENTS.md` §15.)_
 
 ## frameworks + automate — Phases 7-9
 

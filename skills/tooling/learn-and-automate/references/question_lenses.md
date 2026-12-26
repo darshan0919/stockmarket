@@ -39,3 +39,16 @@ implications, questioning the question), extended with investing + automation le
 - Turn every adjective into a number question (L1), every "always" into a boundary question (L5),
   every success story into a counter-example question (L3).
 - Before adopting a rule, always ask L7 (how it loses money).
+
+## Mental models for deeper interrogation (beyond the 13 lenses)
+
+When a rule or thesis still feels flat after L1–L13, probe it with these cross-disciplinary checks:
+
+- **First principles & Map vs. Territory**: strip inherited labels/ratios down to unit economics and verify the model still matches ground reality.
+- **Second-order thinking**: ask _"and then what?"_ — trace competitor reactions, incentives, and unintended consequences past the immediate result.
+- **Goodhart's law**: when a metric becomes management's or a screen's target (EBITDA margin, order book, subscribers), ask what real underlying quality it might be masking.
+- **Feedback loops & Emergence**: spot self-reinforcing cycles (operating leverage, reflexive dilution, working-capital traps) and system-level effects invisible in single components.
+- **Bayesian updating & Consilience**: treat beliefs as priors updated by evidence ("less wrong," not defending old calls); trust patterns that independent fields/sources converge on.
+- **Power laws & Circle of competence**: concentrate effort on the few asymmetric drivers, and explicitly flag where knowledge turns shallow.
+- **Lindy effect & Antifragility**: weight time-tested rules over bull-market novelties, and ask whether stress/volatility breaks the setup or feeds it.
+- **Adjacent possible & Exaptation**: look for one-step extensions of existing edge, or a proven rule/framework from another domain that solves this problem.

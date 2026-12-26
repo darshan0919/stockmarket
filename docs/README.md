@@ -41,7 +41,10 @@ automation), which run via Claude Code/Cowork. The `screener-api` +
 | [Order Metrics](./ORDER_METRICS.md)                                          | Book-to-bill, execution timing and unexecuted book on order cards                                                                                                                                            |
 | [IPO Float-Unlock Watch](../skills/_shared/ipo-lockin-watch.md)              | Next IPO lock-in expiry (date, days away, size) on cards/reports for ≤24-month listings                                                                                                                      |
 | [Model Cost Orchestration](./MODEL_COST_ORCHESTRATION.md)                    | Model selection and cost strategy across skills/jobs                                                                                                                                                         |
+| [Knowledge Graph](./KNOWLEDGE_GRAPH.md)                                      | Zero-LLM Code + Workflow Knowledge Graph (`yarn kg:build`, `kg:query`, `kg:impact`, `kg:workflow`) for minimal-token navigation                                                                              |
 | [Gemini & Chrome Prompts Cheat Sheet](./GEMINI_CHROME_PROMPTS_CHEATSHEET.md) | Reusable Chrome Skills (`/` / `+`), side-panel prompts, and Gemini Notebook workflows for Stockscans & equity research                                                                                       |
+| [Tweet & External Learnings Ledger](./TWEET_LEARNINGS_LEDGER.md)             | Master ledger of tweet/book/article learnings, where each lesson is applied across rules/skills/jobs/code, and the propagation protocol for future lessons                                                   |
+| [Brain Health Check](../scripts/brain-health-check.js)                       | Zero-LLM audit (`yarn brain:check [--json]`) flagging `>90d` stale docs, unlinked orphans, broken README links, deprecated model contradictions, and accidental secrets                                      |
 | [Skills doc](./SKILLS.md)                                                    | How the `skills/` framework works                                                                                                                                                                            |
 | [`screener-api/` README](../screener-api/README.md)                          | Express REST API for the web app (see also `stock-api/README.md`)                                                                                                                                            |
 | [`stock-api/` README](../stock-api/README.md)                                | Shared external-API clients + skill CLI entry points                                                                                                                                                         |
@@ -54,8 +57,28 @@ automation), which run via Claude Code/Cowork. The `screener-api` +
 > and `docs/ARCHITECTURE.md` describe the current `screener-api`/`screener-web`.
 > Several other docs aren't yet cross-linked from the Quick Links table above
 > because their scope is narrower or they're partially superseded —
-> `CONVERSATION_CAPTURE_PLAN.md`, `COWORK_DRIVE_DATA.md` (marked retired in
-> its own header). Read them directly under `docs/` if you need that history.
+> `CONVERSATION_CAPTURE_PLAN.md`, and archived [`archive/COWORK_DRIVE_DATA.md`](./archive/COWORK_DRIVE_DATA.md) (retired 2026-07-08).
+
+### API Schemas, Runbooks & Design Plans
+
+| Document                                                                  | Description                                                                        |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Calibration Runbook](./CALIBRATION_RUNBOOK.md)                           | How a `document-preprocessor` profile moves from off → trusted by daily skills     |
+| [Learn & Automate Plan](./LEARN_AND_AUTOMATE_PLAN.md)                     | Architecture & milestone status for `skills/tooling/learn-and-automate/`           |
+| [Local Model Extraction](./LOCAL_MODEL_EXTRACTION.md)                     | Tier 3 local-model PDF extraction benchmark runbook                                |
+| [PDF / OCR Extraction Plan](./PDF_OCR_EXTRACTION_PLAN.md)                 | Fallback PDF/OCR extraction design behind XBRL                                     |
+| [Preprocessing Pipeline Plan](./PREPROCESSING_PIPELINE_PLAN.md)           | Daily document pre-processing layer design                                         |
+| [Reuse Architecture Plan](./REUSE_ARCHITECTURE_PLAN.md)                   | Extract-once, judge-many-times filing reuse plan                                   |
+| [SOIC Signal Plan](./SOIC_SIGNAL_PLAN.md)                                 | Design plan for SOIC/Suresh/Shashank/ishmohit signal system                        |
+| [SOIC Signal Taxonomy v1](./SOIC_SIGNAL_TAXONOMY_V1.md)                   | Draft signal taxonomy thresholds & citations                                       |
+| [XBRL Integration Plan](./XBRL_INTEGRATION_PLAN.md)                       | NSE + BSE XBRL integration design (rev 2)                                          |
+| [XBRL Validation Report](./XBRL_VALIDATION_REPORT.md)                     | Phase 5 XBRL validation results against PDF filings                                |
+| [Learnyst API Schemas](./learnyst-api-schemas.md)                         | Payload/response schemas for `learnystTranscriptRefresh.js`                        |
+| [NSE/BSE Historical Deals API](./nse-bse-historical-deals-api.md)         | Bulk/block deals + IPOPlatform anchor API notes for `anchorBulkDealTracker.js`     |
+| [NSE Price/Volume/Deliverable API](./nse-price-volume-deliverable-api.md) | Historical price/volume/delivery API backing `priceSpikeSignals.js`                |
+| [NSE `getSymbolData` Reference](./nse-symbol-data-api.md)                 | Delivery/price field reference for `NseClient.getSymbolData()`                     |
+| [TradingView Scanner API Schemas](./tradingview-api-schemas.md)           | Unofficial public scanner schemas used by `TradingViewClient.js`                   |
+| [YouTube API Schemas](./youtube-api-schemas.md)                           | Payload/response schemas for `youtubeTranscriptRefresh.js`                         |
 
 ## Project Structure
 

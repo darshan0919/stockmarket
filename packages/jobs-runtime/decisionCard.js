@@ -17,7 +17,7 @@
  * Usage:
  *   yarn decision-card
  *   yarn decision-card --email
- *   yarn decision-card --decide NSE:SYMBOL TAKE --note "clean MTF flush + margin delta"
+ *   yarn decision-card --decide NSE:SYMBOL TAKE --why "clean MTF flush + margin delta" --stop 1420 --confidence 65 --premortem "demand slows in Q4"
  */
 
 const fs = require('fs');
@@ -35,6 +35,7 @@ const VALID_ACTIONS = {
   NOISE: { thesisSignal: 'AVOID', label: 'NOISE' },
 };
 const PROVEN_SIGNAL_PRIORITY = new Set(['MTF-flush', 'E2-pullback']);
+const ONE_BREATH_MAX_CHARS = 200;
 
 const STALENESS_LIMITS = {
   validationDays: 7,
@@ -285,7 +286,7 @@ function buildDecisionCard({ maxItems = 5, nowIso } = {}) {
       currentThesis: existingThesis ? existingThesis.signal || 'NONE' : 'NONE',
       latestReportType: latestReport ? latestReport.type || null : null,
       latestReportSummary: latestReport ? String(latestReport.summary || '').slice(0, 180) : null,
-      command: `yarn decision-card --decide ${s.companyId} TAKE --note ""`,
+      command: `yarn decision-card --decide ${s.companyId} TAKE --why "" --stop "" --confidence 60`,
     });
     if (items.length >= maxItems) break;
   }
@@ -317,17 +318,35 @@ function buildDecisionCard({ maxItems = 5, nowIso } = {}) {
 }
 
 /**
- * Record a single 1-word human decision (`TAKE` / `WATCH` / `SKIP` / `NOISE`)
- * into `theses.json` (+ append-only `thesis-history.jsonl`) and `events-YYYY.json`.
+ * Record a single decision (`TAKE` / `WATCH` / `SKIP` / `NOISE`) into
+ * `theses.json` (+ append-only `thesis-history.jsonl`) and `events-YYYY.json`.
+ *
+ * Book-backed guardrails:
+ *   - `TAKE` requires `why` (edge mechanism — Lebron) and `stop` (loss plan — Hougaard).
+ *   - Optional `confidence` (0–100 — Duke) and `premortem` (failure mode — Duke) are
+ *     persisted on both the thesis and the `signal_decision` event for calibration.
  *
  * @param {Object} params
  * @param {string} params.companyId - canonical `EXCH:SYMBOL`
  * @param {string} params.action - one of TAKE, WATCH, SKIP, NOISE
  * @param {string} [params.note]
+ * @param {string} [params.why] - required for TAKE: why this edge exists
+ * @param {string} [params.stop] - required for TAKE: stop price or invalidation trigger
+ * @param {number|null} [params.confidence] - optional 0–100 probability estimate
+ * @param {string} [params.premortem] - optional "imagine this already failed — why?"
  * @param {string} [params.creator]
- * @returns {{companyId: string, action: string, thesisSignal: string, version: number}}
+ * @returns {Object}
  */
-function applyDecision({ companyId, action, note = '', creator = JOB_NAME } = {}) {
+function applyDecision({
+  companyId,
+  action,
+  note = '',
+  why = '',
+  stop = '',
+  confidence = null,
+  premortem = '',
+  creator = JOB_NAME,
+} = {}) {
   const normalizedId = String(companyId || '')
     .trim()
     .toUpperCase();
@@ -344,6 +363,30 @@ function applyDecision({ companyId, action, note = '', creator = JOB_NAME } = {}
     );
   }
 
+  const cleanWhy = String(why || '').trim();
+  const cleanStop = String(stop || '').trim();
+  const cleanPremortem = String(premortem || '').trim();
+
+  if (normalizedAction === 'TAKE') {
+    if (!cleanWhy) {
+      throw new Error(
+        'TAKE requires --why "<edge mechanism>" (if you can\'t say why it works, leave it)'
+      );
+    }
+    if (!cleanStop) {
+      throw new Error('TAKE requires --stop "<price or invalidation>" (plan the loss first)');
+    }
+  }
+
+  let validConfidence = null;
+  if (confidence !== null && confidence !== undefined && confidence !== '') {
+    const n = Number(confidence);
+    if (!Number.isFinite(n) || n < 0 || n > 100) {
+      throw new Error(`Invalid --confidence "${confidence}" — expected a number between 0 and 100`);
+    }
+    validConfidence = Math.round(n);
+  }
+
   const existing = db.get('theses', normalizedId) || {};
   const nextVersion = Number(existing.version || 0) + 1;
   const marketDate = ist.istDate().toISOString().slice(0, 10);
@@ -355,6 +398,10 @@ function applyDecision({ companyId, action, note = '', creator = JOB_NAME } = {}
     lastDecisionAction: spec.label,
     lastDecisionDate: marketDate,
     ...(note ? { lastDecisionNote: note } : {}),
+    ...(cleanWhy ? { lastDecisionWhy: cleanWhy } : {}),
+    ...(cleanStop ? { lastDecisionStop: cleanStop } : {}),
+    ...(validConfidence !== null ? { lastDecisionConfidence: validConfidence } : {}),
+    ...(cleanPremortem ? { lastDecisionPremortem: cleanPremortem } : {}),
   };
   db.saveThesis(normalizedId, thesis, { creator });
 
@@ -370,6 +417,10 @@ function applyDecision({ companyId, action, note = '', creator = JOB_NAME } = {}
         thesisSignal: spec.thesisSignal,
         thesisVersion: nextVersion,
         ...(note ? { note } : {}),
+        ...(cleanWhy ? { why: cleanWhy } : {}),
+        ...(cleanStop ? { stop: cleanStop } : {}),
+        ...(validConfidence !== null ? { confidence: validConfidence } : {}),
+        ...(cleanPremortem ? { premortem: cleanPremortem } : {}),
       },
     ],
     { creator }
@@ -380,6 +431,15 @@ function applyDecision({ companyId, action, note = '', creator = JOB_NAME } = {}
     action: spec.label,
     thesisSignal: spec.thesisSignal,
     version: nextVersion,
+    ...(cleanWhy ? { why: cleanWhy } : {}),
+    ...(cleanStop ? { stop: cleanStop } : {}),
+    ...(validConfidence !== null ? { confidence: validConfidence } : {}),
+    ...(cleanPremortem ? { premortem: cleanPremortem } : {}),
+    ...(cleanWhy.length > ONE_BREATH_MAX_CHARS
+      ? {
+          styleNote: `1-breath nudge: --why is ${cleanWhy.length} chars (target <=${ONE_BREATH_MAX_CHARS}). Cut to plain words + 1 concrete anchor.`,
+        }
+      : {}),
   };
 }
 
@@ -435,7 +495,7 @@ function renderDecisionCardHtml(card) {
       <tbody>${itemRows || '<tr><td colspan="5" style="padding:8px;">No entry-ready setups today.</td></tr>'}</tbody>
     </table>
     <p style="margin-top:12px;font-size:12px;color:#6b7280;">
-      Record a decision: <code>yarn decision-card --decide EXCH:SYMBOL TAKE --note "why"</code>
+      Record a decision: <code>yarn decision-card --decide EXCH:SYMBOL TAKE --why "edge" --stop "level" --confidence 65 --premortem "how it fails"</code>
     </p>
   </div>`;
 }
@@ -451,9 +511,19 @@ async function runCli(argv) {
   if (decideIdx !== -1) {
     const companyId = argv[decideIdx + 1];
     const action = argv[decideIdx + 2];
-    const noteIdx = argv.indexOf('--note');
-    const note = noteIdx !== -1 ? argv[noteIdx + 1] || '' : '';
-    const res = applyDecision({ companyId, action, note });
+    const flagVal = (flag) => {
+      const i = argv.indexOf(flag);
+      return i !== -1 ? argv[i + 1] || '' : '';
+    };
+    const res = applyDecision({
+      companyId,
+      action,
+      note: flagVal('--note'),
+      why: flagVal('--why'),
+      stop: flagVal('--stop'),
+      confidence: flagVal('--confidence'),
+      premortem: flagVal('--premortem'),
+    });
     console.log(JSON.stringify({ status: 'recorded', ...res }, null, 2));
     return;
   }

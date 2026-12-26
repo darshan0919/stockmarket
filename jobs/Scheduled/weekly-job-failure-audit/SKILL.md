@@ -29,8 +29,9 @@ Before doing anything else, run `export STOCKMARKET_JOB_NAME=weekly-job-failure-
    - `cursorHealth`: stale/unreadable/unmapped cursors and uncommitted pending windows > 24h
    - `scheduledJobsAudit`: jobs missing failure-email handling, invocation tracking, or silent (0 runs in window)
    - `pendingProposals`: already-open proposals under `data/_proposals/` (do not duplicate these)
+   - Also run `yarn brain:check --json` (zero LLM, read-only) to flag `>90d` stale docs, unlinked orphans, broken `docs/README.md` links, deprecated model contradictions, and potential secret leaks — raise fixes as `pending` proposals (**never edit alone**).
 
-2. Inspect the root cause in code for each significant cluster/outage/stale cursor (read the relevant failing script/client/SKILL.md lines — never guess from error text alone).
+2. Inspect the root cause in code for each significant cluster/outage/stale cursor (read the relevant failing script/client/SKILL.md lines — never guess from error text alone). Classify agent/job failures by layer (**Harness** = tools/env/permissions/prompts, **Loop** = retries/stops/verification, **Graph** = retrieval/context/stale docs) — **rarely blame the model first** (`@akarixbt`).
 
 3. For each genuine, unresolved issue not already covered by `pendingProposals`, write ONE apply-ready proposal file at `data/_proposals/<YYYY-MM-DD>-<slug>.md` in the exact `skills/tooling/review-proposals/SKILL.md` format:
 
@@ -51,9 +52,11 @@ Before doing anything else, run `export STOCKMARKET_JOB_NAME=weekly-job-failure-
    **How to apply:** <deterministic verification steps + test command>
    ```
 
-4. Write a concise weekly audit digest to `data/_reviews/failure-audit-<YYYY-MM-DD>.md` summarizing:
+4. Write a concise weekly audit digest (**1-Breath headline first**, **1-line action last** per `conventions.md` §36) to `data/_reviews/failure-audit-<YYYY-MM-DD>.md` summarizing:
    - Window audited & headline counts (failures, API outages, delivery issues, stale cursors, silent jobs)
-   - Root-cause breakdown by severity
+   - Root-cause breakdown by severity (**Notice, Label, Return** on any recurring drift/retry loop)
+   - **Repeatable eval candidates:** flag recurring failures that should become regression tests/eval cases (`AGENTS.md` §14.6)
+   - **Weekly Autopilot Interrupts** (`docs/VISION_AND_ROADMAP.md`): note any zero-decision/dead-weight digests to pause or merge (`1-in, 1-out`)
    - Proposals raised (title, target, file path) + pending backlog carried over
    - Reminder that proposals await Darshan's tick-to-apply (`review-proposals` skill)
 

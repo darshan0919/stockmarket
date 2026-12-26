@@ -13,13 +13,13 @@ auto-applied.
 
 ## Commands & parameters
 
-| Invocation                    | When                                                                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `run` (default)               | nightly: validate the latest notes file, write ledger + proposals, email                                               |
-| `fetch-delivery [DDMMYYYY]`   | debug: summarise the NSE delivery file for a date                                                                      |
-| `score <SYMBOL>`              | debug: print structural metrics for one NSE symbol                                                                     |
-| `show-ledger`                 | print accumulated per-category validation stats                                                                        |
-| `validate-gainers [DDMMYYYY]` | debug: run the gainers-signal D+2 follow-up validation on demand for a given source date (default: 2 trading days ago) |
+| Invocation                    | When                                                                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `run` (default)               | nightly: validate the latest notes file, write ledger + proposals, email                                                                       |
+| `fetch-delivery [DDMMYYYY]`   | debug: summarise the NSE delivery file for a date                                                                                              |
+| `score <SYMBOL>`              | debug: print structural metrics for one NSE symbol                                                                                             |
+| `show-ledger`                 | print accumulated per-category validation stats, including `outcomeStats` (expectancy, win rate, payoff ratio) and `calibration` (Brier score) |
+| `validate-gainers [DDMMYYYY]` | debug: run the gainers-signal D+2 follow-up validation on demand for a given source date (default: 2 trading days ago)                         |
 
 The default nightly behaviour is exactly `run` with no arguments (it auto-selects the
 latest notes file and skips files already validated). `run` now ALSO performs the

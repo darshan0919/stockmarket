@@ -94,29 +94,65 @@ describe('decisionCard', () => {
     expect(alerts.some((a) => a.code === 'STALE_SIGNAL_COHORT')).toBe(true);
   });
 
-  test('applyDecision persists thesis version + signal_decision event', () => {
+  test('applyDecision persists thesis version + signal_decision event with book guardrails', () => {
     const r1 = dc.applyDecision({
       companyId: 'nse:tcs',
       action: 'take',
       note: 'clean pullback',
+      why: 'margin inflection + delivery-backed accumulation',
+      stop: '3420',
+      confidence: 70,
+      premortem: 'US BFS spend delays',
     });
     expect(r1).toEqual({
       companyId: 'NSE:TCS',
       action: 'TAKE',
       thesisSignal: 'BUY',
       version: 1,
+      why: 'margin inflection + delivery-backed accumulation',
+      stop: '3420',
+      confidence: 70,
+      premortem: 'US BFS spend delays',
     });
     const r2 = dc.applyDecision({ companyId: 'NSE:TCS', action: 'SKIP', note: 'valuation' });
     expect(r2.version).toBe(2);
-    expect(db.get('theses', 'NSE:TCS').signal).toBe('AVOID');
+    const saved = db.get('theses', 'NSE:TCS');
+    expect(saved.signal).toBe('AVOID');
+    expect(saved.lastDecisionConfidence).toBe(70);
+    expect(saved.lastDecisionStop).toBe('3420');
     const events = db.find('events', { type: 'signal_decision' });
     expect(events.length).toBe(2);
     expect(events.map((e) => e.action).sort()).toEqual(['SKIP', 'TAKE']);
+    const takeEvt = events.find((e) => e.action === 'TAKE');
+    expect(takeEvt.confidence).toBe(70);
+    expect(takeEvt.why).toBe('margin inflection + delivery-backed accumulation');
+    expect(takeEvt.premortem).toBe('US BFS spend delays');
   });
 
-  test('applyDecision rejects invalid companyId or action', () => {
+  test('applyDecision enforces --why and --stop on TAKE and bounds --confidence', () => {
     expect(() => dc.applyDecision({ companyId: 'BAD', action: 'TAKE' })).toThrow(/EXCH:SYMBOL/);
     expect(() => dc.applyDecision({ companyId: 'NSE:TCS', action: 'MAYBE' })).toThrow(/Invalid/);
+    expect(() => dc.applyDecision({ companyId: 'NSE:TCS', action: 'TAKE', stop: '100' })).toThrow(
+      /--why/
+    );
+    expect(() =>
+      dc.applyDecision({ companyId: 'NSE:TCS', action: 'TAKE', why: 'catalyst' })
+    ).toThrow(/--stop/);
+    expect(() =>
+      dc.applyDecision({
+        companyId: 'NSE:TCS',
+        action: 'WATCH',
+        confidence: 150,
+      })
+    ).toThrow(/--confidence/);
+    const longWhy = 'a'.repeat(220);
+    const res = dc.applyDecision({
+      companyId: 'NSE:INFY',
+      action: 'TAKE',
+      why: longWhy,
+      stop: '1500',
+    });
+    expect(res.styleNote).toMatch(/1-breath nudge/);
   });
 
   test('renderDecisionCardHtml escapes HTML in summaries and alerts', () => {

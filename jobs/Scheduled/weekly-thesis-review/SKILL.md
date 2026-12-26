@@ -16,7 +16,7 @@ You are running the weekly Investment Thesis review for Darshan's stockmarket pr
    - Flag stale theses (no pillar re-scored in >1 quarter) and trigger decay (all HIGH-conviction triggers done/derailed with nothing new for 2 quarters).
    - Recompute signals deterministically; a signal moves at most one notch unless a hard gate (forensic RED, auditor resignation, pledge>30%+D/E>0.7, credibility ≤ -2) fires.
 4. Sync all updated thesis files back to Drive and append history lines.
-5. Deliver a briefing: table Ticker | Signal (Δ vs last week) | Conviction | Valuation anchor (CMP, PE) | Breached monitorables | Stale? | Next catalyst — followed by 3-5 sentences on the most important changes and a "What could be wrong with this analysis?" note.
+5. Deliver a briefing (**1-Breath headline first**, **1-line action/stop trigger last** per `conventions.md` §36): table Ticker | Signal (Δ vs last week) | Conviction / `confidence_pct` | Valuation anchor (CMP, PE) | Breached monitorables | Pre-mortem / steelman bear risk | Stale? | Next catalyst — followed by 3-5 sentences on the most important changes, a **process-vs-outcome check** (audit winning calls for luck too), a **3-Line Reflection** (_What worked? What didn't? What next?_), and a "What could be wrong with this analysis?" note.
 
 Rules: every claim dated and cited; no invented events; research aid, not investment advice.
 

@@ -17,6 +17,10 @@
   "signal": "ACCUMULATE",
   "prev_signal": "HOLD",
   "conviction": 7,
+  "confidence_pct": 65,
+  "edge_mechanism": "1-breath plain-English reason this edge exists, anchored by 1 filing fact",
+  "counterparty_note": "Who is selling and why (bulk/block, SAST, pledge, MTF/FPI flow)",
+  "pre_mortem": "Imagine this fails in 6 months — why did it fail?",
   "position_bucket": "Standard",
   "pillars": {
     "theme": {

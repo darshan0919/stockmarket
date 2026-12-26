@@ -168,3 +168,31 @@ describe('quality review', () => {
     expect(cr.mismatches.length).toBe(1);
   });
 });
+
+describe('computeOutcomeStats', () => {
+  test('computes expectancy, payoff ratio, and Brier score while ignoring provisional rows', () => {
+    const out = v.computeOutcomeStats([
+      { live_ret: 6, verdict: 'confirmed', confidence: 80 },
+      { live_ret: -2, verdict: 'overrated', confidence: 20 },
+      { live_ret: 100, verdict: 'confirmed', confidence: 100, provisional: true },
+      { live_ret: -4, verdict: 'soft' },
+    ]);
+    expect(out.outcomeStats.returnSamples).toBe(3);
+    expect(out.outcomeStats.winRatePct).toBeCloseTo(33.3, 1);
+    expect(out.outcomeStats.avgWinPct).toBe(6);
+    expect(out.outcomeStats.avgLossPct).toBe(-3);
+    expect(out.outcomeStats.payoffRatio).toBe(2);
+    expect(out.outcomeStats.expectancyPct).toBe(0);
+    expect(out.calibration.calibratedSamples).toBe(2);
+    expect(out.calibration.brierScore).toBeCloseTo(0.04, 4);
+  });
+
+  test('returns nulls cleanly on empty or unlabelled input', () => {
+    const out = v.computeOutcomeStats([{ verdict: 'underrated', confidence: 70 }]);
+    expect(out.outcomeStats.returnSamples).toBe(0);
+    expect(out.outcomeStats.expectancyPct).toBeNull();
+    expect(out.outcomeStats.payoffRatio).toBeNull();
+    expect(out.calibration.calibratedSamples).toBe(0);
+    expect(out.calibration.brierScore).toBeNull();
+  });
+});

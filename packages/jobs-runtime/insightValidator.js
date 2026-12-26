@@ -1187,6 +1187,77 @@ function renderGainersValidationSection(run) {
 }
 
 // ── Ledger + proposals (v2: validation collection via lib/db.js) ─────────────
+/**
+ * Pure expectancy & confidence-calibration stats for EOD-confirmed validation rows.
+ * - Expectancy > hit rate (Best Loser Wins): win% * avgWin + loss% * avgLoss (avgLoss <= 0).
+ * - Calibration (Thinking in Bets): Brier score over rows with numeric confidence (0–100).
+ */
+function computeOutcomeStats(records = []) {
+  const rets = [];
+  const wins = [];
+  const losses = [];
+  let brierSum = 0;
+  let brierN = 0;
+
+  for (const r of records) {
+    if (!r || r.provisional) continue;
+    const ret = Number(r.live_ret);
+    if (
+      r.live_ret !== null &&
+      r.live_ret !== undefined &&
+      r.live_ret !== '' &&
+      Number.isFinite(ret)
+    ) {
+      rets.push(ret);
+      if (ret > 0) wins.push(ret);
+      else if (ret < 0) losses.push(ret);
+    }
+    const rawConf = r.confidence ?? r.confidence_pct;
+    const conf = Number(rawConf);
+    if (
+      rawConf !== null &&
+      rawConf !== undefined &&
+      rawConf !== '' &&
+      Number.isFinite(conf) &&
+      conf >= 0 &&
+      conf <= 100
+    ) {
+      let y = null;
+      if (r.verdict === 'confirmed') y = 1;
+      else if (r.verdict === 'overrated' || r.verdict === 'noise_move' || r.verdict === 'soft')
+        y = 0;
+      if (y !== null) {
+        const p = conf / 100;
+        brierSum += (p - y) * (p - y);
+        brierN += 1;
+      }
+    }
+  }
+
+  const returnSamples = rets.length;
+  const winRate = returnSamples ? wins.length / returnSamples : null;
+  const avgWin = wins.length ? wins.reduce((a, b) => a + b, 0) / wins.length : null;
+  const avgLoss = losses.length ? losses.reduce((a, b) => a + b, 0) / losses.length : null;
+  const payoffRatio =
+    avgWin !== null && avgLoss !== null && avgLoss !== 0 ? avgWin / Math.abs(avgLoss) : null;
+  const expectancy = returnSamples ? rets.reduce((a, b) => a + b, 0) / returnSamples : null;
+
+  return {
+    outcomeStats: {
+      returnSamples,
+      winRatePct: winRate === null ? null : round(winRate * 100, 1),
+      avgWinPct: avgWin === null ? null : round(avgWin, 2),
+      avgLossPct: avgLoss === null ? null : round(avgLoss, 2),
+      payoffRatio: payoffRatio === null ? null : round(payoffRatio, 2),
+      expectancyPct: expectancy === null ? null : round(expectancy, 2),
+    },
+    calibration: {
+      calibratedSamples: brierN,
+      brierScore: brierN ? round(brierSum / brierN, 4) : null,
+    },
+  };
+}
+
 // The ledger blob {days, byCategory, validatedNotesFiles} is RECOMPOSED from
 // validation.json records: one record per result (verdict rows), one
 // type:"day-meta" record per day, one type:"ledger-state" record for the
@@ -1194,6 +1265,7 @@ function renderGainersValidationSection(run) {
 // non-provisional result records — it is never stored, so it can't drift.
 function loadLedger() {
   const led = { days: {}, byCategory: {}, validatedNotesFiles: [] };
+  const resultRows = [];
   const records = dbV2.find('validation', { since: '1900-01-01' });
   for (const r of records) {
     if (r.type === 'ledger-state') {
@@ -1209,6 +1281,7 @@ function loadLedger() {
       };
       continue;
     }
+    resultRows.push(r);
     (led.days[r.date] ||= { results: [] }).results ||= [];
     led.days[r.date].results.push(r);
     // Derived learning stats (EOD-confirmed reads only; see updateLedger note).
@@ -1229,6 +1302,9 @@ function loadLedger() {
       c.sector_driven += 1;
     else if (r.sector_label === 'against-sector') c.against_sector += 1;
   }
+  const { outcomeStats, calibration } = computeOutcomeStats(resultRows);
+  led.outcomeStats = outcomeStats;
+  led.calibration = calibration;
   return led;
 }
 
@@ -2094,6 +2170,7 @@ module.exports = {
   tradingDaysAgo,
   validateGainersPicks,
   upsertGainersLedger,
+  computeOutcomeStats,
   runCli,
   runValidation,
   fetchSectorContext,

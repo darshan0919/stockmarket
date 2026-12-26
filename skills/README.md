@@ -115,6 +115,7 @@ skills/
 │   ├── concept-transcript-integrator/
 │   ├── learn-and-automate/          # interactive learn → frameworks → automation engine (question-first)
 │   ├── token-usage-analyzer/
+│   ├── knowledge-graph/             # zero-LLM Code + Workflow Knowledge Graph (kg:query, kg:impact, kg:workflow)
 │   ├── render-pdf/
 │   └── output-dto-standard/         # a written standard, not an invocable skill
 └── development/                     # generic engineering-practice skills (Cursor/Claude Code, not Claude Web)

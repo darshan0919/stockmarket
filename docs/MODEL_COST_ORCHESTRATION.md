@@ -200,9 +200,9 @@ Only split where extraction is the bulk of the tokens (long PDFs, many conversat
 For tiny jobs, either keep them whole on Claude or push the whole thing to a script — don't
 introduce a two-hop for a job that reads one short JSON.
 
-## 5. Improved Gemini prompts (tuned to Gemini's strengths/weaknesses)
+## 5. Improved extraction prompts (tuned to budget-tier model strengths/weaknesses)
 
-Gemini 2.5 Flash is excellent at structured extraction but will happily hallucinate narrative
+Budget-tier extraction models (e.g. `gemini-helium` / `gemini-3.5-flash-lite` — see §9) are excellent at structured extraction but will happily hallucinate narrative
 if you let it and is weaker than Claude at "should I trust this." So: **give it a rigid JSON
 schema, forbid inference, force `null` for missing, demand source anchors, ban prose** — chosen
 so the output needs only a light Claude glance, not a re-derivation.
@@ -403,3 +403,8 @@ For zero-API-cost, offline classification/extraction experiments on local hardwa
 | `26B MoE` / `31B` (quantized) | Consumer GPU / high-RAM workstation      | Local coding assistant or batch verbatim extraction (keep deterministic validation rules from §1–§5) |
 
 Available via Hugging Face, Kaggle, or Ollama. Do not route high-stakes investment verdicts or stored thesis decisions to unverified local models (same credibility asymmetry as §7).
+
+**External candidates to evaluate later (not installed — `@rosenacry` 2026-12-26):**
+
+- `INK-Q/agy-fast` — Antigravity speed plugin claiming ~34% fewer model turns; audit source/permissions before trying.
+- `google-gemma/gemma-skills` — Google's skills for open Gemma models; relevant when benchmarking offline local extraction (`docs/LOCAL_MODEL_EXTRACTION.md`).

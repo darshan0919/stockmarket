@@ -483,4 +483,10 @@ add-note` (`watchlist-insights`, `announcement-insights`, `announcement-info-cla
 
 35. **IPO float-unlock line on every output about a ≤24-month listing.** Any card, brief or report about a company listed on NSE/BSE (mainboard or SME) within the last 24 months MUST state the next IPO lock-in expiry — date, days away, and how much it releases (shares, % of equity, ₹ value, % of tradable float). Email cards get it automatically from `lib/thesisCardEmail.js` (`attachIpoLockins`); agent-written reports run `yarn ipo-lockin show <companyId> --mcap <marketCapCr>` and print its first line. Never hand-compute lock-in dates in a skill — the schedule lives in `lib/ipoLockins.js` (exact records in the `ipos` collection, `type: 'ipo-lockin'`; date-only estimates in `data/cache/ipo-lockin-estimates.json`, rebuilt with `yarn ipo-lockin build`). Spec, data model, upgrade path from estimate to exact, and limits: `skills/_shared/ipo-lockin-watch.md`.
 
+36. **1-Breath Output Rule (`Cut → Translate → Picture → Frame`).** Never be short of an answer — be short enough to be paid attention to. Across every skill summary, email digest, and decision card:
+    - **Cut:** Lead with the single core point in **one breath** (`<= 200` chars). If a digest or signal cannot state _why it matters_ in one line, treat it as noise.
+    - **Translate:** Swap jargon and filler phrases for plain dinner-table words (_"sales rose 25% on fixed plants, so profit jumped 48%"_ over _"operating leverage expansion"_).
+    - **Picture:** Anchor every key thesis/edge claim with **one concrete fact or filing example** rather than a pile of floating ratios.
+    - **Frame:** Apply the Pyramid Principle — **headline/verdict first, 1-line action or stop trigger last, then stop**.
+
 These conventions ensure that skills can execute in any environment: Cowork, Antigravity, local terminal, or Claude web.

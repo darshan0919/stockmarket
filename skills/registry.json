@@ -1338,6 +1338,15 @@
         "model selection FinOps"
       ]
     },
+    "knowledge-graph": {
+      "skill_md": "skills/tooling/knowledge-graph/SKILL.md",
+      "entry": "scripts/knowledge-graph.js",
+      "mode": "bundle",
+      "modules": ["scripts/reachability-graph.js"],
+      "references": ["docs/KNOWLEDGE_GRAPH.md"],
+      "shared": ["skills/_shared/conventions.md"],
+      "aliases": ["knowledge graph", "graphify", "query graph", "blast radius", "trace workflow"]
+    },
     "ipo-subscription-ranker": {
       "skill_md": "skills/equity-research/ipo-subscription-ranker/SKILL.md",
       "entry": null,

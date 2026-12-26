@@ -106,9 +106,7 @@ Re-anchor market data, recompute signal from recorded scores. No document work.
 
 ## Output
 
-Always: updated `{TICKER}_thesis.md` (the human memo — signal badge, conviction /10,
-pillar scoreboard, top 3 triggers, top 3 risks, monitorables table, "what would change this
-thesis", full evidence log at the bottom) + one-paragraph chat summary of what changed.
+Always: updated `{TICKER}_thesis.md` (the human memo — **1-Breath headline first** per `conventions.md` Rule 36, signal badge, conviction /10 + explicit `confidence_pct` `0–100%`, pillar scoreboard, top 3 triggers anchored by concrete filing facts, top 3 risks, monitorables table, "what would change this thesis", **1-line pre-mortem & counterparty check**, full evidence log at the bottom, and **1-line action/stop trigger last**) + one-paragraph plain-English chat summary of what changed.
 End every memo with the mandatory section **"What could be wrong with this analysis?"**
 
 ## Rules
@@ -121,6 +119,11 @@ End every memo with the mandatory section **"What could be wrong with this analy
 - **This is not investment advice** — the memo footer must carry the standard disclaimer;
   final decisions are Darshan's.
 - Position-sizing language is allowed only as: High conviction / Standard / Tracking.
+- **Bet-Sizing & Process Guardrails (`@goshawktrades` book synthesis):**
+  - _Thinking in Bets_: record explicit `confidence_pct` (`0–100`) on signal updates/decisions for Brier calibration; write a 1-sentence `pre_mortem` (_"Imagine this fails in 6 months — why?"_); audit **winning** calls for luck too, not just losers for mistakes.
+  - _The Laws of Trading_: before initiating/adding, record the **edge mechanism** (1 plain line) and **counterparty/intent check** (_"who is selling to me and why?"_ — bulk/block, SAST, pledge, FPI/MTF flow).
+  - _Best Loser Wins_: plan the loss/invalidation **before** entry (`exit_plan.price_stop` / thesis breaker); **add only to winners** after thesis + delivery-backed confirmation — never average down on a broken thesis.
+  - _1-Breath Output Rule (`conventions.md` §36)_: verdict first (`<=200` chars), plain words over jargon, 1 concrete filing anchor, 1-line stop/action last.
 - **Valuation & Hold/Exit Guardrails (`@dhruvbajaj184`):** Anchor low-margin names with `OPM < 10% → ideal P/S ≤ 1x` (prefer P/S or P/B over PEG for cyclicals/low-margin turns), sanity-check public multiples against M&A Guideline Transaction Method (GTM) comps, and be cautious initiating above **40–45x normalized P/E**. Do **not** exit growth stocks purely on temporary headwinds if the long-term thesis is intact (pause adding until clarity returns), and do **not** sell purely on valuation unless rotating into a clearly superior opportunity.
 
 ## IPO lock-in line (≤24-month listings) — mandatory
